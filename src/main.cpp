@@ -94,6 +94,8 @@ int main (int argc, char ** argv)
     return STATUS_USER_ERR;
   }
 
+  script.issues->dump_warnings(std::cout, *script.src);
+
   return execute(std::span<char *> {argv, static_cast<size_t>(argc)});
 }
 

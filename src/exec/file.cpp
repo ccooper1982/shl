@@ -7,10 +7,28 @@
 
 namespace file
 {
+  fs::path expand_path (const std::string_view path)
+  {
+    if (path.starts_with("~/") || path == "~")
+    {
+      if (const char * home = std::getenv("HOME"))
+      {
+        if (path == "~") {
+          return fs::path{home};
+        }
+
+        return fs::path{home} / std::string{path.substr(2)};
+      }
+    }
+
+    return path;
+  }
+
+
   /// Create the file, including parent directories.
   VarValue file_create(RuntimeContext& rc, const std::span<const VarValue> args)
   {
-    const fs::path path {std::get<ShlString>(args[0])};
+    const fs::path path {expand_path(std::get<ShlString>(args[0]))};
 
     if (path.has_parent_path())
     {
@@ -28,7 +46,7 @@ namespace file
 
   VarValue dir_create(RuntimeContext& rc, const std::span<const VarValue> args)
   {
-    const fs::path path {std::get<ShlString>(args[0])};
+    const fs::path path {expand_path(std::get<ShlString>(args[0]))};
 
     fs::create_directories(path, rc.err_code);
     return !rc.err_code;
@@ -36,27 +54,25 @@ namespace file
 
   VarValue path_exists(RuntimeContext& rc, const std::span<const VarValue> args)
   {
-    const fs::path path {std::get<ShlString>(args[0])};
-
-    rc.err_code.clear();
-    return !rc.err_code && fs::exists(path, rc.err_code);
+    const fs::path path {expand_path(std::get<ShlString>(args[0]))};
+    return fs::exists(path, rc.err_code) && !rc.err_code;
   }
 
   VarValue path_rmv(RuntimeContext& rc, const std::span<const VarValue> args)
   {
-    fs::remove(std::get<ShlString>(args[0]), rc.err_code);
+    fs::remove(expand_path(std::get<ShlString>(args[0])), rc.err_code);
     return !rc.err_code;
   }
 
   VarValue path_rmv_dir(RuntimeContext& rc, const std::span<const VarValue> args)
   {
-    fs::remove_all(std::get<ShlString>(args[0]), rc.err_code);
+    fs::remove_all(expand_path(std::get<ShlString>(args[0])), rc.err_code);
     return !rc.err_code;
   }
 
   VarValue path_is_file(RuntimeContext& rc, const std::span<const VarValue> args)
   {
-    const bool result = fs::is_regular_file(std::get<ShlString>(args[0]), rc.err_code);
+    const bool result = fs::is_regular_file(expand_path(std::get<ShlString>(args[0])), rc.err_code);
 
     if (rc.err_code == std::errc::no_such_file_or_directory) {
       rc.err_code.clear();
@@ -66,7 +82,7 @@ namespace file
 
   VarValue path_is_dir(RuntimeContext& rc, const std::span<const VarValue> args)
   {
-    const bool result = fs::is_directory(std::get<ShlString>(args[0]), rc.err_code);
+    const bool result = fs::is_directory(expand_path(std::get<ShlString>(args[0])), rc.err_code);
 
     if (rc.err_code == std::errc::no_such_file_or_directory) {
       rc.err_code.clear();

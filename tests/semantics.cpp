@@ -336,6 +336,267 @@ TEST(Semantics, FuncDef_ReturnInvalid)
   }
 }
 
+TEST(Semantics, FuncDef_ReturnPaths_Ok)
+{
+  {
+    const std::string_view src = R"(
+      fn foo0(a: int) -> int
+      {
+        return 1;
+      }
+
+      fn foo1(a: int) -> int
+      {
+        if (a == 0) {
+          return 0;
+        }
+
+        return 42;
+      }
+
+      fn foo2(a: int) -> int
+      {
+        if (a == 0) {
+          return 0;
+        }
+        else {
+          return 42;
+        }
+      }
+
+      fn foo3(a: int) -> int
+      {
+        if (a == 0) {
+          return 0;
+        }
+        else if (a == 1) {
+          return 1;
+        }
+        else {
+          return 42;
+        }
+      }
+
+      fn foo4(a: int) -> int
+      {
+        if (a == 0) {
+          return 0;
+        }
+        else if (a == 1) {
+          return 1;
+        }
+        else if (a == 2) {
+          return 2;
+        }
+        else {
+          return 42;
+        }
+      }
+
+      fn foo5(a: int) -> int
+      {
+        if (a == 0) {
+          return 0;
+        }
+        else if (a == 1) {
+          return 1;
+        }
+        else if (a == 2) {
+          return 2;
+        }
+
+        return 42;
+      }
+
+      fn foo6(a: int) -> int
+      {
+        if (a == 0) {
+          return 0;
+        }
+        else if (a == 2) {
+          return 2;
+        }
+        else {
+
+        }
+
+        if (a == 3) {
+          return 3;
+        }
+
+        return 42;
+      }
+    )";
+
+    Parser parser;
+    auto script = parser.parse(src);
+
+    Semantics sem;
+    sem.process(script);
+
+    ASSERT_FALSE(script.issues->have_errors());
+    ASSERT_FALSE(script.issues->have_warnings());
+  }
+}
+
+TEST(Semantics, FuncDef_ReturnPaths_Fail)
+{
+  {
+    const std::string_view src = R"(
+      fn foo(a: int) -> int
+      {
+        if (a == 0) {
+          return 0;
+        }
+      }
+    )";
+
+    Parser parser;
+    Semantics sem;
+
+    auto script = parser.parse(src);
+    sem.process(script);
+
+    ASSERT_FALSE(script.issues->have_errors());
+    ASSERT_TRUE(script.issues->have_warnings());
+    ASSERT_EQ(script.issues->get_count(ErrorCode::FunctionReturnPaths), 1);
+  }
+
+  {
+    const std::string_view src = R"(
+      fn foo(a: int) -> int
+      {
+        if (a == 0) {
+          return 0;
+        }
+        else {
+
+        }
+      }
+    )";
+
+    Parser parser;
+    Semantics sem;
+
+    auto script = parser.parse(src);
+    sem.process(script);
+
+    ASSERT_FALSE(script.issues->have_errors());
+    ASSERT_TRUE(script.issues->have_warnings());
+    ASSERT_EQ(script.issues->get_count(ErrorCode::FunctionReturnPaths), 1);
+  }
+
+  {
+    const std::string_view src = R"(
+      fn foo(a: int) -> int
+      {
+        if (a == 0) {
+          return 0;
+        }
+        else if (a == 1) {
+
+        }
+        else {
+          return 42;
+        }
+      }
+    )";
+
+    Parser parser;
+    Semantics sem;
+
+    auto script = parser.parse(src);
+    sem.process(script);
+
+    ASSERT_FALSE(script.issues->have_errors());
+    ASSERT_TRUE(script.issues->have_warnings());
+    ASSERT_EQ(script.issues->get_count(ErrorCode::FunctionReturnPaths), 1);
+  }
+
+  {
+    const std::string_view src = R"(
+      fn foo(a: int) -> int
+      {
+        if (a == 0) {
+          return 0;
+        }
+        else if (a == 1) {
+          return 1;
+        }
+        else if (a == 2) {
+          return 2;
+        }
+        else {
+
+        }
+      }
+    )";
+
+    Parser parser;
+    Semantics sem;
+
+    auto script = parser.parse(src);
+    sem.process(script);
+
+    ASSERT_FALSE(script.issues->have_errors());
+    ASSERT_TRUE(script.issues->have_warnings());
+    ASSERT_EQ(script.issues->get_count(ErrorCode::FunctionReturnPaths), 1);
+  }
+
+  {
+    const std::string_view src = R"(
+      fn foo(a: int) -> int
+      {
+        if (a == 0) {
+          return 0;
+        }
+        else if (a == 2) {
+          return 2;
+        }
+        else {
+
+        }
+
+        if (a == 3) {
+          return 3;
+        }
+      }
+    )";
+
+    Parser parser;
+    Semantics sem;
+
+    auto script = parser.parse(src);
+    sem.process(script);
+
+    ASSERT_FALSE(script.issues->have_errors());
+    ASSERT_TRUE(script.issues->have_warnings());
+    ASSERT_EQ(script.issues->get_count(ErrorCode::FunctionReturnPaths), 1);
+  }
+
+  {
+    // this is not actually a problem, but the analyser doesn't do full control flow analysis
+    const std::string_view src = R"(
+      fn foo(a: int) -> int
+      {
+        if (true) {
+          return 42;
+        }
+      }
+    )";
+
+    Parser parser;
+    Semantics sem;
+
+    auto script = parser.parse(src);
+    sem.process(script);
+
+    ASSERT_FALSE(script.issues->have_errors());
+    ASSERT_TRUE(script.issues->have_warnings());
+    ASSERT_EQ(script.issues->get_count(ErrorCode::FunctionReturnPaths), 1);
+  }
+}
+
 
 TEST(Semantics, VariableDecl_UnknownType)
 {
