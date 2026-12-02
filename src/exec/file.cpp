@@ -28,7 +28,7 @@ namespace file
   /// Create the file, including parent directories.
   VarValue file_create(RuntimeContext& rc, const std::span<const VarValue> args)
   {
-    const fs::path path {std::get<ShlString>(args[0])};
+    const fs::path path {expand_path(std::get<ShlString>(args[0]))};
 
     if (path.has_parent_path())
     {
