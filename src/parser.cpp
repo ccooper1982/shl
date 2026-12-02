@@ -2,7 +2,6 @@
 #include <shl/ast/expressions.hpp>
 #include <shl/common.hpp>
 #include <shl/issues.hpp>
-#include <shl/modules.hpp>
 #include <shl/parser.hpp>
 
 #include "tree_sitter/api.h"

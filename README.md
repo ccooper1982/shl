@@ -2,13 +2,24 @@
 SHell Language, an alternative for shell scripting.
 
 ```
+# Count numbers containing the digit 5
 pipeline := proc("seq", 1, 100)
-          | proc("grep", 5)
-          | proc("wc", "-l");
+         | proc("grep", 5)
+         | proc("wc", "-l");
 
 result := exec(pipeline);
+println("Matching numbers: ", exec::stdout_trim(result));
 
-print(result);
+# Generate a random number between 1 and 100
+result = exec(proc("shuf", "-i", "1-100", "-n", 1));
+number := to_int(exec::stdout_trim(result));
+
+if (number > 50) {
+    println(number, " - You win!");
+}
+else {
+    println(number, " - Better luck next time!");
+}
 ```
 
 # Aim

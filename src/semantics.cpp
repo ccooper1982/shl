@@ -4,7 +4,6 @@
 #include <shl/ast/ast.hpp>
 #include <shl/ast/expressions.hpp>
 #include <shl/issues.hpp>
-#include <shl/modules.hpp>
 #include <shl/semantics.hpp>
 
 #include <cstddef>
@@ -326,12 +325,6 @@ void Semantics::process_variable_assign(Context& ctx, const NodeBlock& block, co
 
 VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const NodeBlock& block, const FunctionCall& call)
 {
-  if (!call.module.empty() && !Modules::exist(call.module))
-  {
-    issue::module_not_exist(ctx.issues, call, call.module);
-    return unresolved_type;
-  }
-
   const bool is_native_function = m_symbol_table.has_native_function(call.name);
 
   if (!m_symbol_table.has_function(call.name) && !is_native_function)

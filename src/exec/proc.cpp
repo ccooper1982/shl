@@ -4,8 +4,6 @@
 #include <shl/functional.hpp>
 #include <cstdio>
 #include <cstring>
-#include <exception>
-#include <print>
 #include <stdexcept>
 #include <sys/types.h>
 #include <shl/exec/proc.hpp>

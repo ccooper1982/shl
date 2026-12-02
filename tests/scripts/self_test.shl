@@ -36,7 +36,7 @@ fn sequence ()
     script := scripts_path + "/sequence.shl";
 
     pipeline := proc(shl, script);
-    result := to_int(exec_stdout(exec(pipeline)));
+    result := to_int(exec::stdout(exec(pipeline)));
 
     check_int(19, result);
 }
@@ -45,7 +45,7 @@ fn environment ()
 {
     script := scripts_path + "/env.shl";
     pipeline := proc(shl, script);
-    result := exec_stdout_trim(exec(pipeline));
+    result := exec::stdout_trim(exec(pipeline));
 
     check_str("hello world", result);
 }
@@ -56,18 +56,18 @@ fn filesystem_create ()
     check_bool(true, rmv_wd(wd_dir, false));
 
     # create
-    check_bool(false, path_exists(wd_dir));
-    check_bool(true, dir_create(wd_dir));
-    check_bool(true, path_exists(wd_dir));
+    check_bool(false, path::exists(wd_dir));
+    check_bool(true, dir::create(wd_dir));
+    check_bool(true, path::exists(wd_dir));
 
     # attempt when root required
     need_root_path := "/etc/i_need_root";
 
-    check_bool(false, file_create(need_root_path));
+    check_bool(false, file::create(need_root_path));
     check_int(13, error_code());
     check_str("Permission denied", error_message());
 
-    check_bool(false, file_create(need_root_path));
+    check_bool(false, file::create(need_root_path));
     check_int(13, error_code());
     check_str("Permission denied", error_message());
 }
@@ -77,24 +77,24 @@ fn filesystem_rmv ()
     wd := tests_wd + "/fs_rmv";
     check_bool(true, rmv_wd(wd, true));
 
-    # check_bool(true, dir_create(wd));
+    # check_bool(true, dir::create(wd));
 
     # delete a file
-    check_bool(true, file_create(wd+"/foo.txt"));
-    check_bool(true, path_exists(wd+"/foo.txt"));
-    check_bool(true, path_rmv(wd+"/foo.txt"));
-    check_bool(false, path_exists(wd+"/foo.txt"));
+    check_bool(true, file::create(wd+"/foo.txt"));
+    check_bool(true, path::exists(wd+"/foo.txt"));
+    check_bool(true, path::rmv(wd+"/foo.txt"));
+    check_bool(false, path::exists(wd+"/foo.txt"));
 
-    # delete an empty dir with path_rmv()
-    check_bool(true, dir_create(wd+"/foo"));
-    check_bool(true, path_exists(wd+"/foo"));
-    check_bool(true, path_rmv(wd+"/foo"));
-    check_bool(false, path_exists(wd+"/foo"));
+    # delete an empty dir with path::rmv()
+    check_bool(true, dir::create(wd+"/foo"));
+    check_bool(true, path::exists(wd+"/foo"));
+    check_bool(true, path::rmv(wd+"/foo"));
+    check_bool(false, path::exists(wd+"/foo"));
 
-    # delete a dir containing a file (file_create() creates intermediate dirs)
-    check_bool(true, file_create(wd+"/foo/foo.txt"));
-    check_bool(true, path_rmv_dir(wd+"/foo"));
-    check_bool(false, path_exists(wd+"/foo"));
+    # delete a dir containing a file (file::create() creates intermediate dirs)
+    check_bool(true, file::create(wd+"/foo/foo.txt"));
+    check_bool(true, path::rmv_dir(wd+"/foo"));
+    check_bool(false, path::exists(wd+"/foo"));
 }
 
 fn filesystem_type ()
@@ -102,20 +102,20 @@ fn filesystem_type ()
     wd := tests_wd + "/fs_type";
     check_bool(true, rmv_wd(wd, true));
 
-    check_bool(true, dir_create(wd));
-    check_bool(true, path_is_dir(wd));
-    check_bool(false, path_is_file(wd));
+    check_bool(true, dir::create(wd));
+    check_bool(true, path::is_dir(wd));
+    check_bool(false, path::is_file(wd));
 
-    check_bool(true, file_create(wd+"/file1.txt"));
-    check_bool(false, path_is_dir(wd+"/file1.txt"));
-    check_bool(true, path_is_file(wd+"/file1.txt"));
+    check_bool(true, file::create(wd+"/file1.txt"));
+    check_bool(false, path::is_dir(wd+"/file1.txt"));
+    check_bool(true, path::is_file(wd+"/file1.txt"));
 }
 
 fn format()
 {
     script := scripts_path + "/fmt.shl";
     pipeline := proc(shl, script);
-    result := exec_stdout_trim(exec(pipeline));
+    result := exec::stdout_trim(exec(pipeline));
 
     check_str("1+2=3 true 3.14", result);
 }
@@ -124,7 +124,7 @@ fn for_each()
 {
     script := scripts_path + "/foreach.shl";
     pipeline := proc(shl, script);
-    result := exec_stdout_trim(exec(pipeline));
+    result := exec::stdout_trim(exec(pipeline));
 
     check_str("abc\n123", result);
 }
@@ -133,7 +133,7 @@ fn arrays()
 {
     script := scripts_path + "/array.shl";
     pipeline := proc(shl, script, "one", "two");
-    result := exec_stdout_trim(exec(pipeline));
+    result := exec::stdout_trim(exec(pipeline));
 
     check_str("hello world\n[one, two]", result);
 }
@@ -144,12 +144,12 @@ fn rmv_wd(wd: str, create: bool) -> bool
 {
     # delete working dirs via `rm` rather than shl's functions, since
     # we're testing shl
-    rmv_result := exec_success(exec(proc("rm", "-rf", wd)));
+    rmv_result := exec::success(exec(proc("rm", "-rf", wd)));
 
     ok := rmv_result;
 
     if (ok && create) {
-        ok = dir_create(wd) && error_code() == 0;
+        ok = dir::create(wd) && error_code() == 0;
     }
 
     return ok;
