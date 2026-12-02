@@ -194,8 +194,11 @@ export default grammar({
     ),
 
     qualified_name: ($) => seq(
-      optional(seq($.identifier, "::")),
-      $.identifier,
+        $.identifier,
+        optional(seq(
+            token.immediate("::"),
+            token.immediate(/[a-zA-Z_][a-zA-Z0-9_]*/)
+        ))
     ),
 
     expression: ($) => choice(

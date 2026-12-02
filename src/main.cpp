@@ -3,7 +3,6 @@
 #include <shl/exceptions.hpp>
 #include <shl/exec/executor.hpp>
 #include <shl/parser.hpp>
-#include <shl/modules.hpp>
 #include <shl/semantics.hpp>
 
 #include <exception>
@@ -67,8 +66,6 @@ int main (int argc, char ** argv)
   if (!startup_valid(argc, argv)) {
     return STATUS_USER_ERR;
   }
-
-  Modules::initialise();
 
   try
   {

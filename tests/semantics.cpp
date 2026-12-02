@@ -210,21 +210,6 @@ TEST(Semantics, FuncCall)
     ASSERT_TRUE(script.issues->have_errors());
     ASSERT_EQ(script.issues->get_count(ErrorCode::FunctionCallArgType), 3);
   }
-
-  {
-    const std::string_view src = R"(
-      module_name_not_exist::hello();
-    )";
-
-    Parser parser;
-    auto script = parser.parse(src);
-
-    Semantics sem;
-    sem.process(script);
-
-    ASSERT_TRUE(script.issues->have_errors());
-    ASSERT_EQ(script.issues->get_count(ErrorCode::ModuleNotExist), 1);
-  }
 }
 
 
