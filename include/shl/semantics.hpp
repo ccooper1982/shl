@@ -49,7 +49,6 @@ private:
 
   // blocks
   void process_block(Context& ctx, const AstNode& parent, const NodeBlock& block, const bool add_scope = true);
-  // void process_block(Context& ctx, const AstNode& parent, const NodeBlock& block, const bool add_scope = true, const bool add_func_vars = true);
   void process_function_block(Context& ctx, const FunctionDef& def);
   void process_loop_block(Context& ctx, const AstNode& parent, const LoopWhile& loop);
   void process_loop_block(Context& ctx, const AstNode& parent, const LoopForEach& loop, const VarType element_type);
@@ -58,6 +57,8 @@ private:
   void process_function_signatures(Context& ctx);
   void process_function_bodies(Context& ctx, const NodeBlock& block);
   bool process_function_call_argument(Context& ctx, const AstNode& parent, const NodeBlock& block, const FunctionCall& call, const size_t param_index);
+  void process_function_return_paths(Context& ctx);
+  bool has_return();
 
   // variables
   void process_variable_declaration(Context& ctx, const NodeBlock& block, const VariableDecl& decl);
@@ -118,12 +119,16 @@ private:
   template<typename ExprT>
     requires std::derived_from<ExprT, Expression> &&
              std::convertible_to<decltype(ExprT::ExprType), ExpressionType>
-  size_t expression_count (const NodeBlock& block)
+  size_t expression_count (const NodeBlock& block, const bool recurse = true)
   {
     size_t count{};
     walk_expressions<ExprT>(block, [&]([[maybe_unused]] const ExprT& expr){ ++count; });
 
-    // TODO walk_nodes() cannot accept multiple node types
+    if (!recurse){
+       return count;
+    }
+
+    // TODO walk_nodes() does not accept multiple node types
     for (const auto& node : block.nodes())
     {
       if (node->is_node_type(NodeType::NodeBlock)){
@@ -146,6 +151,11 @@ private:
       else if (node->is_node_type(NodeType::LoopWhile))
       {
         const auto& loop = static_cast<const LoopWhile&> (*node);
+        count += expression_count<ExprT>(loop.body);
+      }
+      else if (node->is_node_type(NodeType::LoopForEach))
+      {
+        const auto& loop = static_cast<const LoopForEach&> (*node);
         count += expression_count<ExprT>(loop.body);
       }
     }

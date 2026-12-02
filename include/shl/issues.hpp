@@ -26,6 +26,7 @@ enum class ErrorCode
   FunctionCallParamRefTypeInvalid,
   FunctionReturnExpression,
   FunctionReturnExprExpected,
+  FunctionReturnPaths,
   UnknownParamType,
   UnknownReturnType,
   UnknownVarType,
@@ -78,8 +79,9 @@ struct Issue
 
 class Issues
 {
-  static constexpr std::string_view ColorRed   = "\033[31m";
-  static constexpr std::string_view ColorReset = "\033[0m";
+  static constexpr std::string_view ColorRed    = "\033[31m";
+  static constexpr std::string_view ColorYellow = "\033[33m";
+  static constexpr std::string_view ColorReset  = "\033[0m";
 
 public:
   Issues() = default;
@@ -101,17 +103,48 @@ public:
     m_errors.emplace_back(msg, from, to, ec);
   }
 
-  bool have_errors() const { return !m_errors.empty(); }
+  void add_warning(const std::string_view msg, const ErrorCode ec)
+  {
+    m_warnings.emplace_back(msg, ec);
+  }
+
+  void add_warning(const std::string_view msg, const SourceRegion& sr, const ErrorCode ec)
+  {
+    m_warnings.emplace_back(msg, sr, ec);
+  }
+
+  bool have_errors() const
+  {
+    return !m_errors.empty();
+  }
+
+  bool have_warnings() const
+  {
+    return !m_warnings.empty();
+  }
+
+  bool have_issues() const
+  {
+    return have_errors() || have_warnings();
+  }
 
   size_t get_count(const ErrorCode ec) const
   {
-    return rg::count(m_errors, ec, &Issue::code);
+    return rg::count(m_errors, ec, &Issue::code) + rg::count(m_warnings, ec, &Issue::code);
   }
 
-  void dump(std::ostream& os, std::string_view src) const
+
+  void dump (std::ostream& os, std::string_view src) const
   {
-    if (m_errors.empty())
+    dump_errors(os, src);
+    dump_warnings(os, src);
+  }
+
+  void dump_errors(std::ostream& os, std::string_view src) const
+  {
+    if (m_errors.empty()) {
       return;
+    }
 
     os << src_path.string() << ":\n";
     os << ColorRed << "ERRORS " << ColorReset << '\n';
@@ -124,9 +157,27 @@ public:
     }
   }
 
+  void dump_warnings(std::ostream& os, std::string_view src) const
+  {
+    if (m_warnings.empty()) {
+      return;
+    }
+
+    os << src_path.string() << ":\n";
+    os << ColorYellow << "WARNINGS " << ColorReset << '\n';
+
+    for (const auto& err : m_warnings)
+    {
+      os << "-> " << err.msg << '\n';
+      if (err.src)
+        os << std::setw(4) << "> " << src.substr(err.src->start, err.src->end - err.src->start) << '\n';
+    }
+  }
+
 private:
   fs::path src_path;
   std::vector<Issue> m_errors;
+  std::vector<Issue> m_warnings;
 };
 
 // TODO review these:
@@ -232,6 +283,11 @@ namespace issue
   inline void func_arg_ref_type (Issues& issues, const AstNode& node)
   {
     issues.add_error("A ref parameter must be a variable", node.source, ErrorCode::FunctionCallParamRefTypeInvalid);
+  }
+
+  inline void func_return_path (Issues& issues, const std::string_view func_name)
+  {
+    issues.add_warning(std::format("Function '{}' may not return a value on all paths", func_name), ErrorCode::FunctionReturnPaths);
   }
 
   inline void return_type_from_func (Issues& issues, const AstNode& node)

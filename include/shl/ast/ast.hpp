@@ -61,6 +61,8 @@ protected:
 
 struct ConditionIf : public AstNode
 {
+  static constexpr NodeType Type = NodeType::ConditionIf;
+
   struct Condition
   {
     std::unique_ptr<Expression> condition;
@@ -73,7 +75,9 @@ struct ConditionIf : public AstNode
   const NodeBlock& if_body () const { return if_.body; }
   size_t if_body_node_count() const { return if_body().nodes().size() ; }
   size_t else_if_count () const { return else_if.size(); }
+
   bool have_else() const { return else_body.has_value(); }
+  bool have_else_if() const { return !else_if.empty(); }
 
   void dump (std::ostream& os, const uint8_t tab = 0) const override
   {
@@ -117,6 +121,8 @@ struct ConditionIf : public AstNode
 // Loops //
 struct LoopWhile : public AstNode
 {
+  static constexpr NodeType Type = NodeType::LoopWhile;
+
   LoopWhile() : AstNode(NodeType::LoopWhile)
   {}
 
@@ -134,6 +140,8 @@ struct LoopWhile : public AstNode
 
 struct LoopForEach : public AstNode
 {
+  static constexpr NodeType Type = NodeType::LoopForEach;
+
   LoopForEach() : AstNode(NodeType::LoopForEach)
   {}
 

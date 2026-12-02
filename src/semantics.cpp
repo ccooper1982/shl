@@ -1,3 +1,4 @@
+#include <iostream>
 #include <shl/ast/ast_node.hpp>
 #include "shl/functional.hpp"
 #include <shl/ast/ast.hpp>
@@ -39,9 +40,73 @@ void Semantics::process(Script& script)
   process_block(ctx, ctx.ast, ctx.ast.block, false);
   process_function_bodies(ctx, ctx.ast.block);
 
+  if (!ctx.issues.have_errors()) {
+    process_function_return_paths(ctx);
+  }
+
   m_symbol_table.exit_scope();
 }
 
+void Semantics::process_function_return_paths(Context& ctx)
+{
+  auto has_return = [this](const NodeBlock& block, const bool recurse)
+  {
+    return expression_count<Return>(block, recurse) > 0;
+  };
+
+  walk_nodes<FunctionDef>(ctx.ast.block.nodes(), [&ctx, has_return, this](const FunctionDef& def)
+  {
+    const auto ret_type = m_symbol_table.get_function(def.name).return_type;
+
+    if (ret_type == NativeType::Void || has_return(def.body, false))
+      return;
+
+    // there is not a return statement at the function's root. So if/elseif/else must contain a return.
+    // Loops can also contain return, but we don't know if they will be executed, so we ignore them, but it means
+    // this is considered is a not returning:
+    // ```
+    //  fn foo1(a: int, b: int) -> int
+    //  {
+    //      while (true) {
+    //          return 1;
+    //      }
+    //  }
+    // ```
+
+    auto condition_nodes = def.body.nodes() | vw::filter([](const NodePtr<AstNode>& n){ return n->is_node_type(NodeType::ConditionIf); });
+
+    bool returns{};
+    for (const auto& node : condition_nodes)
+    {
+      bool all_paths_return{};
+
+      const auto& condition = static_cast<const ConditionIf&>(*node);
+
+      all_paths_return = has_return(condition.if_body(), true);
+
+      for(const auto& elif : condition.else_if) {
+        all_paths_return &= has_return(elif.body, true);
+      }
+
+      if (condition.have_else()) {
+        all_paths_return &= has_return(*condition.else_body, true);
+      }
+      else {
+        all_paths_return = false; // no else, so the if/elseif is not gauranteed to return
+      }
+
+      returns = all_paths_return;
+
+      if (all_paths_return)
+        return;
+    }
+
+
+    if (!returns) {
+      issue::func_return_path(ctx.issues, def.name);
+    }
+  });
+}
 
 // blocks //
 
