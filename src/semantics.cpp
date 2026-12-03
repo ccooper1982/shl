@@ -219,7 +219,7 @@ void Semantics::process_function_signatures(Context& ctx)
     // user defined function with same name as a native function
     if (m_symbol_table.has_native_function(def.name))
     {
-      issue::func_core_exists(ctx.issues, def, def.name);
+      issue::func_native_exists(ctx.issues, def, def.name);
       return;
     }
 
@@ -227,7 +227,7 @@ void Semantics::process_function_signatures(Context& ctx)
     for (const auto& param : def.get_params())
     {
       if (const auto type = m_symbol_table.get_type(param.type_name); type) {
-        resolved_params.emplace_back(param.param_name, *type, param.is_ref);
+        resolved_params.emplace_back(param.param_name, type, param.is_ref);
       }
       else
       {
@@ -239,8 +239,11 @@ void Semantics::process_function_signatures(Context& ctx)
     if (const auto return_type = m_symbol_table.get_type(def.return_type); !return_type) {
       issue::unknown_return_type(ctx.issues, def.name, def.return_type);
     }
+    else if (return_type.is_array() && return_type == NativeType::Void) {
+      issue::unknown_return_type(ctx.issues, def.name, def.return_type);
+    }
     else {
-      m_symbol_table.add_function(def, std::move(resolved_params), *return_type);
+      m_symbol_table.add_function(def, std::move(resolved_params), return_type);
     }
   });
 }
@@ -277,7 +280,7 @@ void Semantics::process_variable_declaration(Context& ctx, const NodeBlock& bloc
       issue::var_init_void(ctx.issues, decl);
     }
     else {
-      var_type = *type;
+      var_type = type;
     }
   }
 
@@ -529,7 +532,7 @@ VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const
   {
     const auto expr_ret_type = handle_expression(ctx, parent, block, *ret_expr.return_expr);
 
-    if (expr_ret_type != resolved_func.return_type)
+    if (expr_ret_type != resolved_func.return_type || expr_ret_type.is_array() != resolved_func.return_type.is_array())
     {
       issue::return_type_from_func(ctx.issues, ret_expr);
       ret_type = unresolved_type;
@@ -554,7 +557,8 @@ VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const
   {
     auto element_type_valid = [&ctx](const Expression& expr)
     {
-      if (expr.is_literal() || expr.is_expr_type(ExpressionType::FuncCall) || expr.is_expr_type(ExpressionType::IndexedVariable)) {
+      // nested arrays not permitted
+      if (!expr.is_expr_type(ExpressionType::Array)) {
         return true;
       }
 
@@ -562,14 +566,14 @@ VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const
       return false;
     };
 
-    const std::span<const NodePtr<Expression>> items {expr.items} ;
+    const std::span items {expr.items};
 
     if (!element_type_valid(*items.front())) {
       return unresolved_type;
     }
 
     // the type of each element must be equal, so get the first and check remaining are equal
-    const auto element_type = handle_expression(ctx, parent, block, *items.front());
+    auto element_type = handle_expression(ctx, parent, block, *items.front());
 
     for (const auto& item : items.subspan(1))
     {
@@ -584,6 +588,7 @@ VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const
       }
     }
 
+    element_type.is_array(true);
     return element_type;
   }
 }

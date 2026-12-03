@@ -85,7 +85,7 @@ public:
 
   void add_variable(const FunctionParam& param, const uint32_t position)
   {
-    add_variable(param.param_name, *get_type(param.type_name), position);
+    add_variable(param.param_name, get_type(param.type_name), position);
   }
 
   // Check the current scope for variable. Does not check parents.
@@ -99,7 +99,7 @@ public:
   // Returns false if not found.
   bool has_visible_variable(const std::string_view name, const NodeBlock& block, const uint32_t position) const;
 
-  std::optional<NativeType> get_type(const std::string_view type_name) const;
+  VarType get_type(std::string_view type_name) const;
 
   const ResolvedFunction& get_function(const std::string_view name) const;
 

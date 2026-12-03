@@ -209,10 +209,10 @@ inline std::string_view to_string(const NativeType t)
 }
 
 
-inline std::string_view to_string(const VarType& t)
+inline std::string to_string(const VarType& t)
 {
   if (t.is_type<NativeType>()) {
-    return to_string(std::get<NativeType>(t.value()));
+    return std::format("{}{}", to_string(std::get<NativeType>(t.value())), (t.is_array() ? "[]" : "")) ;
   }
   else {
      throw std::runtime_error{"UserType not implemented"};

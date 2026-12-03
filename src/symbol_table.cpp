@@ -1,3 +1,4 @@
+#include "shl/functional.hpp"
 #include <shl/symbol_table.hpp>
 #include <stdexcept>
 
@@ -20,20 +21,28 @@ void SymbolTable::add_variable(const std::string_view name, const VarType type, 
   m_scope_tracker.top()->vars.emplace(name, ResolvedSymbol{.name = name, .type = type, .position = position });
 }
 
-
 bool SymbolTable::has_visible_variable(const std::string_view name, const NodeBlock& block, const uint32_t position) const
 {
   const auto resolved = get_resolved_variable(name, &block, true);
   return resolved != nullptr && resolved->position < position;
 }
 
-std::optional<NativeType> SymbolTable::get_type(const std::string_view type_name) const
+VarType SymbolTable::get_type(std::string_view type_name) const
 {
-  const auto it = NativeTypes.find(type_name) ;
-  if (it == rg::end(NativeTypes))
-   return std::nullopt;
+  const bool is_array = type_name.ends_with("[]");
 
-  return it->second;
+  if (is_array) {
+    type_name.remove_suffix(2);
+  }
+
+  const auto it = NativeTypes.find(type_name);
+
+  if (it == rg::end(NativeTypes))
+   return unresolved_type;
+
+  VarType vt {it->second};
+  vt.is_array(is_array);
+  return vt;
 }
 
 const ResolvedFunction& SymbolTable::get_function(const std::string_view name) const
