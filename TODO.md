@@ -25,23 +25,19 @@
 
 # Language
 
-## Arrays
+## Array Functions
 
-- All elements must have the same type
-- Variable size (implemented with an `std::list` or `std::vector`)
-- Denoted with `[` and `]`
-- 
 ```
 names := ["bob", "jim", "alf"];
 
 # "bob", "jim", "alf"
-list_append(names, "mary", "john");
+array::append(names, "mary", "john");
 "bob", "jim", "alf", "mary", "john"
-list_rmv(names, 1);
+array::rmv_at(names, 1);
 "bob", "alf", "mary", "john"
-list_rmv(names, "john");
+array::rmv(names, "john");
 # "bob", "alf", "mary",
-list_rmv(names, ["alf", "mary"]);
+array::rmv(names, ["alf", "mary"]);
 # "bob"
 ```
 

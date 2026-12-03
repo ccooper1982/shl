@@ -272,23 +272,60 @@ TEST(Semantics, FuncCall_RefInvalid)
 
 TEST(Semantics, FuncDef_ReturnValid)
 {
-  const std::string_view src = R"(
-    fn foo1() -> int {}
-    fn foo2() {}
-  )";
+  {
+    const std::string_view src = R"(
+      fn foo1() -> str[]
+      {
+        return ["a", "b"];
+      }
+    )";
 
-  Parser parser;
-  auto script = parser.parse(src);
+    Parser parser;
+    Semantics sem;
 
-  Semantics sem;
-  sem.process(script);
+    auto script = parser.parse(src);
+    sem.process(script);
 
-  ASSERT_TRUE(script.issues->have_errors());
-  ASSERT_EQ(script.issues->get_count(ErrorCode::FunctionReturnExprExpected), 1);
+    ASSERT_FALSE(script.issues->have_errors());
+  }
+
+  {
+    const std::string_view src = R"(
+      fn foo1() -> int[]
+      {
+        return [1,2,3];
+      }
+    )";
+
+    Parser parser;
+    Semantics sem;
+
+    auto script = parser.parse(src);
+    sem.process(script);
+
+    ASSERT_FALSE(script.issues->have_errors());
+  }
 }
+
 
 TEST(Semantics, FuncDef_ReturnInvalid)
 {
+  {
+    const std::string_view src = R"(
+      fn foo1() -> int {}
+      fn foo2() {}
+    )";
+
+    Parser parser;
+    auto script = parser.parse(src);
+
+    Semantics sem;
+    sem.process(script);
+
+    ASSERT_TRUE(script.issues->have_errors());
+    ASSERT_EQ(script.issues->get_count(ErrorCode::FunctionReturnExprExpected), 1);
+  }
+
   {
     const std::string_view src = R"(
       fn foo1() -> int { return "one"; }
@@ -307,7 +344,63 @@ TEST(Semantics, FuncDef_ReturnInvalid)
 
   {
     const std::string_view src = R"(
-      fn foo1() -> str[] { return ["a", "b"] ; }
+      fn foo1() -> str[]
+      {
+        return "a";
+      }
+    )";
+
+    Parser parser;
+    Semantics sem;
+
+    auto script = parser.parse(src);
+    sem.process(script);
+
+    ASSERT_TRUE(script.issues->have_errors());
+    ASSERT_EQ(script.issues->get_count(ErrorCode::FunctionReturnExpression), 1);
+  }
+
+  {
+    const std::string_view src = R"(
+      fn foo1() -> str[]
+      {
+        return [1,2];
+      }
+    )";
+
+    Parser parser;
+    Semantics sem;
+
+    auto script = parser.parse(src);
+    sem.process(script);
+
+    ASSERT_TRUE(script.issues->have_errors());
+    ASSERT_EQ(script.issues->get_count(ErrorCode::FunctionReturnExpression), 1);
+  }
+
+  {
+    const std::string_view src = R"(
+      fn bad3() -> str
+      {
+          return ["hello"];
+      }
+    )";
+
+    Parser parser;
+    Semantics sem;
+
+    auto script = parser.parse(src);
+    sem.process(script);
+
+    ASSERT_TRUE(script.issues->have_errors());
+    ASSERT_EQ(script.issues->get_count(ErrorCode::FunctionReturnExpression), 1);
+  }
+
+  {
+    const std::string_view src = R"(
+      fn bad4() -> void[]
+      {
+      }
     )";
 
     Parser parser;
@@ -692,9 +785,9 @@ TEST(Semantics, VariableDecl_ArrayValid)
   )";
 
   Parser parser;
-  auto script = parser.parse(src);
-
   Semantics sem;
+
+  auto script = parser.parse(src);
   sem.process(script);
 
   ASSERT_FALSE(script.issues->have_errors());
@@ -707,7 +800,7 @@ TEST(Semantics, VariableDecl_ArrayInvalid)
       a := ["a", "b", "c"];
       b := ["a", 1];
       c := ["a", true];
-      d := [["a"]];
+      d := [["a"]]; # item type: nested arrays not permitted
       e := ["c", a];
       f := [a, "c"];
     )";
@@ -720,7 +813,7 @@ TEST(Semantics, VariableDecl_ArrayInvalid)
 
     ASSERT_TRUE(script.issues->have_errors());
     ASSERT_EQ(script.issues->get_count(ErrorCode::ArrayItemTypeMismatch), 2);
-    ASSERT_EQ(script.issues->get_count(ErrorCode::ArrayItemType), 3);
+    ASSERT_EQ(script.issues->get_count(ErrorCode::ArrayItemType), 1);
   }
 
   {

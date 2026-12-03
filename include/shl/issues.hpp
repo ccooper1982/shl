@@ -245,7 +245,7 @@ namespace issue
     issues.add_error(std::format("Function already defined: {}", func), node.source, ErrorCode::FunctionDuplicate);
   }
 
-  inline void func_core_exists (Issues& issues, const AstNode& node, const std::string_view func)
+  inline void func_native_exists (Issues& issues, const AstNode& node, const std::string_view func)
   {
     issues.add_error(std::format("Function defined in core: {}", func), node.source, ErrorCode::FunctionDuplicate);
   }
