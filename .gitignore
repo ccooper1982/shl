@@ -3,5 +3,6 @@ build/
 
 subprojects/*
 !subprojects/tree-sitter.wrap
+!subprojects/fmt.wrap
 
 grammar/src
