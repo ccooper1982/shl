@@ -15,5 +15,5 @@ namespace array
 
 inline const std::map<std::string_view, NativeFunctionDef> NativeArrayFunctions
 {
-  create_var_function<array::append>("array::append", NativeType::Int, 2, array::append_validate),
+  create_var_function<array::append>("array::append",  {make_variadic_param("dest", true)}, NativeType::Int, 2, array::append_validate),
 };
