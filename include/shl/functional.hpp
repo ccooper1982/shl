@@ -42,17 +42,19 @@ using ShlInt = int64_t;
 using ShlDec = double;
 using ShlBool = bool;
 using ShlString = std::string;
+using ShlArrayPtr = std::shared_ptr<ShlArray>;
 
 using VarName = std::string_view;
 using VarValue = std::variant<std::monostate,
                               ShlString, ShlInt, ShlDec, ShlBool,
                               Process, Pipeline, ExecResult,
-                              std::shared_ptr<ShlArray>>;
+                              ShlArrayPtr>;
 
 struct ShlArray
 {
   std::vector<VarValue> items;
 };
+
 
 template<typename T1, typename T2, typename ShlType>
 concept AreSame = std::is_same_v<T1, ShlType> && std::is_same_v<T2, ShlType> ;
@@ -301,36 +303,41 @@ struct RuntimeContext
 
 
 using NativeFunction = VarValue (*)(RuntimeContext&, const std::span<const VarValue>);
+using NativeArgValidator = bool (*)(std::span<const VarType>);
 
 struct NativeFunctionDef
 {
   ResolvedFunction signature;
   NativeFunction implementation;
   size_t min_args{};
+  NativeArgValidator validator{};
 };
 
 
 template<auto F>
-auto create_function(std::string_view name, std::initializer_list<ResolvedSymbol> params, NativeType return_type, ParamMode param_mode = ParamMode::Fixed, size_t min_args = 0)
+auto create_function(std::string_view name, std::initializer_list<ResolvedSymbol> args, NativeType return_type)
 {
   using FunctionEntry = std::pair<std::string_view, NativeFunctionDef>;
 
-  ResolvedFunction func {std::vector<ResolvedSymbol>{params}, return_type, param_mode};
-  return FunctionEntry {name, {std::move(func), F, min_args}};
+  ResolvedFunction func {std::vector<ResolvedSymbol>{args}, return_type, ParamMode::Fixed};
+  return FunctionEntry {name, {std::move(func), F}};
 }
 
-/// Create a function without any Fixed params, or a function with Variadic params.
-/// The params for a variadic function are not listed because each param needs a type, which
-/// is not known until script execution, so only the min_args are needed
+/// Create a Fixed params function with no args
 template<auto F>
-auto create_function(std::string_view name, NativeType return_type, ParamMode param_mode = ParamMode::Fixed, size_t min_args = 0)
+auto create_function(std::string_view name, NativeType return_type)
+{
+  return create_function<F>(name, {}, return_type);
+}
+
+template<auto F>
+auto create_var_function(std::string_view name, NativeType return_type, size_t min_args = 0, NativeArgValidator&& validator = nullptr)
 {
   using FunctionEntry = std::pair<std::string_view, NativeFunctionDef>;
 
-  ResolvedFunction func {.params = {}, .return_type = return_type, .param_mode = param_mode};
-  return FunctionEntry {name, {std::move(func), F, min_args}};
+  ResolvedFunction func {.params = {}, .return_type = return_type, .param_mode = ParamMode::VariadicAny};
+  return FunctionEntry {name, {std::move(func), F, min_args, validator}};
 }
-
 
 inline ShlString unescape_string(const std::string_view input)
 {

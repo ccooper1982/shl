@@ -374,20 +374,23 @@ bool Semantics::process_function_call_argument(Context& ctx, const AstNode& pare
   const auto arg_is_ref = call.args[param_index].is_ref;
   const auto& arg_expr = *call.args[param_index].expr;
 
-  if (!is_variadic) // core functions never have ref params
+  if (!is_variadic) // native functions never have ref params
   {
+    // arg is not a ref but function parameter is a ref
     if (!arg_is_ref && resolved_func.params[param_index].is_ref)
     {
       issue::func_arg_ref_required(ctx.issues, arg_expr);
       return false;
     }
 
+    // arg is ref but function parameter is not ref
     if (arg_is_ref && !resolved_func.params[param_index].is_ref)
     {
       issue::func_arg_not_ref(ctx.issues, arg_expr);
       return false;
     }
 
+    // looking for: `foo(ref 4)` , i.e. ref is not a variable
     if (arg_is_ref && !arg_expr.is_expr_type(ExpressionType::VariableUse))
     {
       issue::func_arg_ref_type(ctx.issues, arg_expr);
