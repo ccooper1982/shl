@@ -292,6 +292,16 @@ struct VariableDecl : public AstNode
     return has_initialiser() && initialiser->is_literal();
   }
 
+  bool is_array() const
+  {
+    return array;
+  }
+
+  void is_array(const bool v)
+  {
+    array = v;
+  }
+
   void dump (std::ostream& os, [[maybe_unused]] const uint8_t tab = 0) const override
   {
     os << var_name << ':';
@@ -307,10 +317,10 @@ struct VariableDecl : public AstNode
   std::string_view var_name;
   std::string_view var_type;
   std::unique_ptr<Expression> initialiser;
-  bool is_array{};
 
   private:
     DeclType decl_type;
+    bool array{};
 };
 
 

@@ -167,8 +167,25 @@ void Executor::execute (const NodeBlock& block, const VariableDecl& decl)
   if (decl.is_literal_initialised()) {
     var.value() = value_from_literal_expr(*decl.initialiser);
   }
-  else if (decl.has_initialiser()) {
-    var.value() = execute(block, *decl.initialiser).value;
+  else if (decl.has_initialiser())
+  {
+    auto value = execute(block, *decl.initialiser).value;
+
+    // if var initialised from an array var:
+    //   a := ["1", "2", "3"];
+    //   b := a;
+    // we create a new array for `b` and copy items, otherwise `b` refers to `a`
+    if (decl.initialiser->is_expr_type(ExpressionType::VariableUse) && std::holds_alternative<ShlArrayPtr>(value)) {
+      var.value() = copy_array(value);
+    }
+    else {
+      var.value() = std::move(value) ;
+    }
+  }
+  else if (decl.is_array())
+  {
+    // an array without an initialiser, must intiialise the array manually
+    var.value() = std::make_shared<ShlArray>();
   }
 }
 
@@ -180,8 +197,16 @@ void Executor::execute (const NodeBlock& block, const VariableAssign& assign)
   if (assign.expr->is_literal()) {
     var.value() = value_from_literal_expr(*assign.expr);
   }
-  else {
-    var.value() = execute(block, *assign.expr).value;
+  else
+  {
+    auto value = execute(block, *assign.expr).value;
+
+    if (assign.expr->is_expr_type(ExpressionType::VariableUse) && std::holds_alternative<ShlArrayPtr>(value)) {
+      var.value() = copy_array(value);
+    }
+    else {
+      var.value() = std::move(value) ;
+    }
   }
 }
 
@@ -287,8 +312,8 @@ ExecutionResult Executor::execute (const NodeBlock& block, const FunctionCall& c
 
     for (size_t i = 0 ; i < call.args.size() ; ++i)
     {
-      auto frame = execute(block, *call.args[i].expr);
-      values.push_back(std::move(frame.value));
+      auto arg_result = execute(block, *call.args[i].expr);
+      values.push_back(std::move(arg_result.value));
     }
 
     return m_sym_table.get_native_function(call.name).implementation(m_rt_context, values);

@@ -222,15 +222,17 @@ NodePtr<VariableDecl> Parser::parse_variable_decl(const TSNode& ts_node)
 
   if (have_type)
   {
+    const auto array_node = child_by_field_name(type_node, "array");
     var_decl = make_node<VariableDecl>(VariableDecl::create_explicit(have_init ? parse_expression(init_node) : nullptr));
     var_decl->var_type = from_source(type_node);
+    var_decl->is_array(!ts_node_is_null(array_node));
   }
   else {
     var_decl = make_node<VariableDecl>(VariableDecl::create_inferred(parse_expression(init_node)));
   }
 
   if (var_decl->has_initialiser()) {
-    var_decl->is_array = var_decl->initialiser->is_expr_type(ExpressionType::Array);
+    var_decl->is_array(var_decl->initialiser->is_expr_type(ExpressionType::Array));
   }
 
   var_decl->var_name = from_source(name_node);

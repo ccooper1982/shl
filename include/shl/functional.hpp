@@ -268,6 +268,13 @@ inline VarValue make_void_value()
   return std::monostate{};
 }
 
+inline VarValue copy_array(const VarValue src)
+{
+  auto array = std::make_shared<ShlArray>();
+  array->items = std::get<ShlArrayPtr>(src)->items;
+  return array;
+}
+
 struct ResolvedSymbol
 {
   std::string_view name;
@@ -303,7 +310,7 @@ struct RuntimeContext
 
 
 using NativeFunction = VarValue (*)(RuntimeContext&, const std::span<const VarValue>);
-using NativeArgValidator = bool (*)(std::span<const VarType>);
+using NativeArgValidator = bool (*)(const std::span<const VarType>);
 
 struct NativeFunctionDef
 {
