@@ -4,5 +4,6 @@ build/
 subprojects/*
 !subprojects/tree-sitter.wrap
 !subprojects/fmt.wrap
+!subprojects/gtest.wrap
 
 grammar/src

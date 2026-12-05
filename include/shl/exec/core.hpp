@@ -54,9 +54,9 @@ inline const std::map<std::string_view, NativeFunctionDef> NativeCoreFunctions
 
   // environment
   create_function<core::home>("home", NativeType::String),
-  create_function<core::env>("env", {{"name", NativeType::String}}, NativeType::String),
-  create_function<core::env_set>("env_set", {{"name", NativeType::String},{"value", NativeType::String}}, NativeType::Void),
-  create_function<core::env_exists>("env_exists", {{"name", NativeType::String}}, NativeType::Bool),
+  create_function<core::env>("env::get", {{"name", NativeType::String}}, NativeType::String),
+  create_function<core::env_set>("env::set", {{"name", NativeType::String},{"value", NativeType::String}}, NativeType::Void),
+  create_function<core::env_exists>("env::exists", {{"name", NativeType::String}}, NativeType::Bool),
 
   // conversion
   // TODO max_args = 1

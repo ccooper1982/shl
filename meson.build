@@ -62,11 +62,18 @@ shl_tests = executable(
   cpp_args: ['-DCPY_UNIT_TESTS'],
 )
 
+
+# this is for the self test, which runs `shl tests/scripts/self_test.shl`
 test('shl tests', shl_tests, workdir: meson.project_source_root())
 
-test_tmp = meson.project_build_root() / 'shl_test_tmp'
-test('shl_self_test',
-    shl_exec,
-    args: [meson.project_source_root() / 'tests' / 'scripts' / 'self_test.shl'],
-    env: ['SHL_TEST_TMP=' + test_tmp],
-    workdir: meson.project_source_root())
+self_test_env = environment()
+self_test_env.set('SHL_TEST_SCRIPTS', meson.project_source_root() / 'tests/scripts')
+self_test_env.set('SHL_TEST_EXE', shl_exec.full_path())
+self_test_env.set('SHL_TEST_TMP', meson.project_build_root() / 'tmp')
+
+test(
+  'shl-self-test',
+  shl_exec,
+  args: [meson.project_source_root() / 'tests/scripts/self_test.shl'],
+  env: self_test_env
+)
