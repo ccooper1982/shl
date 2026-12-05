@@ -4,14 +4,11 @@
 Use a shl script to test shl, marking its own homework.
 #/
 
-scripts_path := home()+"/projects/shl/tests/scripts";
-shl := home()+"/projects/shl/build/shl";
-tests_wd := home()+"/projects/shl/build/tmp";
-
 # meson.build sets a path when running tests
-if (env_exists("SHL_TEST_TMP")) {
-    tests_wd = env("SHL_TEST_TMP");
-}
+scripts_path := env::get("SHL_TEST_SCRIPTS");
+shl := env::get("SHL_TEST_EXE");
+tests_wd := env::get("SHL_TEST_TMP");
+
 
 # clear working directory
 println("Clearing working dir: ", tests_wd);
