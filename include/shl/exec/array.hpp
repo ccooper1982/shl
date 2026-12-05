@@ -1,0 +1,19 @@
+#pragma once
+
+
+#include <shl/common.hpp>
+#include <shl/functional.hpp>
+
+namespace array
+{
+  VarValue append(RuntimeContext&, const std::span<const VarValue> args);
+
+  // validators
+  bool append_validate(const std::span<const VarType> args);
+}
+
+
+inline const std::map<std::string_view, NativeFunctionDef> NativeArrayFunctions
+{
+  create_var_function<array::append>("array::append", NativeType::Int, 2, array::append_validate),
+};

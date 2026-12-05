@@ -47,7 +47,7 @@ export default grammar({
     type_name: ($) =>
       seq(
         $.identifier,
-        optional(seq("[", "]")),
+        optional(field("array", seq("[", "]"))),
       ),
     ref_modifier: ($) => "ref",
     return_type: ($) =>

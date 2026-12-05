@@ -19,6 +19,7 @@ gtest = dependency('gtest')
 gtest_main = dependency('gtest_main')
 
 shl_sources = files(
+  'src/exec/array.cpp',
   'src/exec/core.cpp',
   'src/exec/proc.cpp',
   'src/exec/executor.cpp',
@@ -49,6 +50,7 @@ shl_tests = executable(
         'src/parser.cpp',
         'src/semantics.cpp',
         'src/symbol_table.cpp',
+        'src/exec/array.cpp',
         'src/exec/core.cpp',
         'src/exec/proc.cpp',
         'src/exec/executor.cpp',

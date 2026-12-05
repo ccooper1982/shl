@@ -267,7 +267,7 @@ void Semantics::process_variable_declaration(Context& ctx, const NodeBlock& bloc
 
   VarType var_type, init_type;
 
-  var_type.is_array(decl.is_array);
+  var_type.is_array(decl.is_array());
 
   if (decl.has_explicit_type())
   {
@@ -287,7 +287,6 @@ void Semantics::process_variable_declaration(Context& ctx, const NodeBlock& bloc
   if (decl.has_initialiser())
   {
     init_type = handle_expression(ctx, decl, block, *decl.initialiser);
-    init_type.is_array(decl.is_array);
 
     if (init_type == NativeType::Void)
     {
@@ -299,6 +298,7 @@ void Semantics::process_variable_declaration(Context& ctx, const NodeBlock& bloc
     }
   }
 
+  // initialiser type and explicit type must agree: `a :int = "borked"`
   if (decl.has_initialiser() && decl.has_explicit_type() && var_type != init_type) {
     issue::var_init_type_differ(ctx.issues, decl);
   }
@@ -349,18 +349,43 @@ VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const
     return unresolved_type;
   }
 
+  std::vector<VarType> arg_types;
+  arg_types.reserve(call.args.size());
+
   for (size_t i = 0 ; i < call.args.size() ; ++i)
   {
-    if (!process_function_call_argument(ctx, parent, block, call, i)) {
+    if (const auto arg_type = process_function_call_argument(ctx, parent, block, call, i); !arg_type) {
       return unresolved_type;
     }
+    else {
+      arg_types.emplace_back(arg_type);
+    }
+  }
+
+  if (is_native_function && is_variadic)
+  {
+    const auto& validator = m_symbol_table.get_native_function(call.name).validator;
+    if (validator)
+    {
+      if (!validator(arg_types))
+      {
+          issue::func_arg(ctx.issues, call, "");
+          return unresolved_type;
+      }
+    }
+    // if (validator && !validator(arg_types))
+    // {
+    //   issue::func_arg(ctx.issues, call, "");
+    //   return unresolved_type;
+    // }
   }
 
   return resolved_func.return_type;
 }
 
 
-bool Semantics::process_function_call_argument(Context& ctx, const AstNode& parent, const NodeBlock& block, const FunctionCall& call, const size_t param_index)
+// TODO this became confusing when variadic functions were added, then more confusing when variadic validators were added
+VarType Semantics::process_function_call_argument(Context& ctx, const AstNode& parent, const NodeBlock& block, const FunctionCall& call, const size_t param_index)
 {
   const auto& resolved_func = m_symbol_table.get_function(call.name);
   const bool is_variadic = resolved_func.param_mode == ParamMode::VariadicAny;
@@ -368,30 +393,35 @@ bool Semantics::process_function_call_argument(Context& ctx, const AstNode& pare
   const auto param_name = is_variadic ? std::to_string(param_index) : std::string(resolved_func.params[param_index].name);
 
   if (!is_variadic && !arg_type) {
-    return false;
+    return unresolved_type;
   }
 
   const auto arg_is_ref = call.args[param_index].is_ref;
   const auto& arg_expr = *call.args[param_index].expr;
+  VarType expr_type;
 
-  if (!is_variadic) // core functions never have ref params
+  // check ref params: native functions never have ref params
+  if (!is_variadic)
   {
+    // arg is not a ref but function parameter is a ref
     if (!arg_is_ref && resolved_func.params[param_index].is_ref)
     {
       issue::func_arg_ref_required(ctx.issues, arg_expr);
-      return false;
+      return unresolved_type;
     }
 
+    // arg is ref but function parameter is not ref
     if (arg_is_ref && !resolved_func.params[param_index].is_ref)
     {
       issue::func_arg_not_ref(ctx.issues, arg_expr);
-      return false;
+      return unresolved_type;
     }
 
+    // looking for: `foo(ref 4)` , i.e. ref is not a variable
     if (arg_is_ref && !arg_expr.is_expr_type(ExpressionType::VariableUse))
     {
       issue::func_arg_ref_type(ctx.issues, arg_expr);
-      return false;
+      return unresolved_type;
     }
   }
 
@@ -399,72 +429,84 @@ bool Semantics::process_function_call_argument(Context& ctx, const AstNode& pare
   {
     const auto& func_call = static_cast<const FunctionCall&>(arg_expr);
 
-    if (const auto ret_type = process_expression(ctx, call, block, func_call); !ret_type) {
-      return false;
+    if (expr_type= process_expression(ctx, call, block, func_call); !expr_type) {
+      return unresolved_type;
     }
-    else if (ret_type == NativeType::Void)
+    else if (expr_type == NativeType::Void)
     {
       issue::func_arg_void(ctx.issues, arg_expr, param_name);
-      return false;
+      return unresolved_type;
     }
-    else if (!is_variadic && ret_type != *arg_type)
+    else if (!is_variadic && expr_type != *arg_type)
     {
       issue::func_arg(ctx.issues, arg_expr, param_name);
-      return false;
+      return unresolved_type;
     }
   }
   else if (arg_expr.is_expr_type(ExpressionType::Unary))
   {
     const auto& expr = static_cast<const UnaryExpression&>(arg_expr);
-    if (!process_expression(ctx, parent, block, expr))
-      return false;
+    if (expr_type = process_expression(ctx, parent, block, expr); !expr_type)
+      return unresolved_type;
   }
   else if (arg_expr.is_expr_type(ExpressionType::Binary))
   {
     const auto& expr = static_cast<const BinaryExpression&>(arg_expr);
-    if (!process_expression(ctx, parent, block, expr))
-      return false;
+    if (expr_type = process_expression(ctx, parent, block, expr); !expr_type)
+      return unresolved_type;
   }
   else if (arg_expr.is_expr_type(ExpressionType::VariableUse))
   {
     const auto& var = static_cast<const VariableUse&>(arg_expr);
-    const auto var_type = process_expression(ctx, call, block, var);
+    expr_type = process_expression(ctx, call, block, var);
 
     // if the variable is unknown, process_expression() creates an issue
-    if (var_type == unresolved_type) {
-      return false;
+    if (expr_type == unresolved_type) {
+      return unresolved_type;
     }
-    else if (!is_variadic && var_type != *arg_type)
+    else if (!is_variadic && expr_type != *arg_type)
     {
       issue::func_arg(ctx.issues, call, param_name);
-      return false;
+      return unresolved_type;
     }
   }
   else if (arg_expr.is_expr_type(ExpressionType::IndexedVariable))
   {
     const auto& var = static_cast<const IndexedVariable&>(arg_expr);
 
-    const auto array_type = process_expression(ctx, parent, block, var);
-    if (!is_variadic && array_type != *arg_type)
+    expr_type = process_expression(ctx, parent, block, var);
+    if (!is_variadic && expr_type != *arg_type)
     {
       issue::func_arg(ctx.issues, call, param_name);
-      return false;
+      return unresolved_type;
     }
 
     const auto index_type = handle_expression(ctx, parent, block, *var.index_expr);
     if (index_type != NativeType::Int)
     {
       issue::array_index_type(ctx.issues, var);
-      return false;
+      return unresolved_type;
     }
   }
-  else if (!is_variadic && !arg_expr.is_convertible_to(*arg_type))
+  else if (arg_expr.is_expr_type(ExpressionType::Array))
   {
-    issue::func_arg(ctx.issues, call, param_name);
-    return false;
+    const auto& array_literal = static_cast<const ArrayLiteral&>(arg_expr);
+    expr_type = process_expression(ctx, parent, block, array_literal);
+  }
+  else
+  {
+    // literal
+     if (!is_variadic && !arg_expr.is_convertible_to(*arg_type))
+     {
+       issue::func_arg(ctx.issues, call, param_name);
+       return unresolved_type;
+     }
+     else {
+       expr_type = arg_expr.get_var_type();
+     }
   }
 
-  return true;
+  return expr_type;
 }
 
 

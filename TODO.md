@@ -1,16 +1,16 @@
 # TODO
-
 - Add optional `max_args` to variadic functions, i.e. for conversion functions (`to_int()`, etc)
- 
+- May need a refactor/review/redesign
+
 # Library
 
 ## filesystem
-- `file_create_sym(src: str, target: str)`
-- `file_set_perms(path: str, perms: int)` - set permissions
-- `path_perms(path: str) -> int` - get permissions
+- `file::create_sym(src: str, target: str)`
+- `file::set_perms(path: str, perms: int)` - set permissions
+- `path::perms(path: str) -> int` - get permissions
 
 ### Future
-- `dir_list(path: str) -> array<str>` - requires arrays
+- `path::list(path: str) -> array<str>`
 
 ## string
 - `str_empty() -> bool`
@@ -18,10 +18,10 @@
 - `str_contains() -> bool`
 
 ## Time
-- `time() -> int` 
-- `time_add() -> int`
-- `time_add_seconds() -> int`
-- `time_add_days() -> int`
+- `time::now() -> int` 
+- `time::add() -> int`
+- `time::add_seconds() -> int`
+- `time::add_days() -> int`
 
 # Language
 
@@ -41,13 +41,6 @@ array::rmv(names, ["alf", "mary"]);
 # "bob"
 ```
 
-## for each
-```
-for ([variable_decl_assign_expr] in [variable:list])
-{
-  <NodeBlock>
-}
-```
 
 ## for
 ```

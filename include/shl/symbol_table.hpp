@@ -1,6 +1,5 @@
 #pragma once
 
-
 #include <cstdint>
 #include <map>
 #include <optional>
@@ -10,9 +9,7 @@
 #include <vector>
 
 #include <shl/ast/ast.hpp>
-#include <shl/exec/core.hpp>
-#include <shl/exec/file.hpp>
-#include <shl/exec/proc.hpp>
+#include <shl/exec/native_functions.hpp>
 #include <shl/functional.hpp>
 
 
@@ -59,6 +56,8 @@ class SymbolTable
     {"void",  NativeType::Void}
   };
 
+  // static const std::vector<
+
 public:
   SymbolTable() = default;
   ~SymbolTable() = default;
@@ -78,7 +77,8 @@ public:
 
   bool has_native_function(const std::string_view name) const
   {
-    return NativeCoreFunctions.contains(name) || NativeProcFunctions.contains(name) || NativeFileFunctions.contains(name);
+    return NativeFunctions.contains(name);
+    // return NativeCoreFunctions.contains(name) || NativeProcFunctions.contains(name) || NativeFileFunctions.contains(name);
   }
 
   void add_variable(const std::string_view name, const VarType type, const uint32_t position);
@@ -108,20 +108,9 @@ public:
     return get_native_function(name).min_args;
   }
 
-  const NativeFunctionDef& get_native_function(const std::string_view name) const
+  inline const NativeFunctionDef& get_native_function(const std::string_view name) const
   {
-    auto get_native = [&name](const std::map<std::string_view, NativeFunctionDef>& natives) -> auto
-    {
-      return natives.find(name);
-    };
-
-    if (auto it = get_native(NativeCoreFunctions); it != rg::end(NativeCoreFunctions)) {
-      return it->second;
-    }
-    else if (it = get_native(NativeProcFunctions); it != rg::end(NativeProcFunctions)) {
-      return it->second;
-    }
-    else if (it = get_native(NativeFileFunctions); it != rg::end(NativeFileFunctions)) {
+    if (const auto it = NativeFunctions.find(name); it != rg::end(NativeFunctions)) {
       return it->second;
     }
 
