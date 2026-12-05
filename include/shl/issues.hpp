@@ -180,11 +180,9 @@ private:
   std::vector<Issue> m_warnings;
 };
 
-// TODO review these:
-// - each function have param `std::string_view additional=""`
-// - add specific parameters to include important information
-//
-// And line numbers.
+
+
+// TODO improve diagnostic messages
 namespace issue
 {
   inline void syntax_error (Issues& issues, const TSNode& node)

@@ -365,19 +365,11 @@ VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const
   if (is_native_function && is_variadic)
   {
     const auto& validator = m_symbol_table.get_native_function(call.name).validator;
-    if (validator)
+    if (validator && !validator(arg_types))
     {
-      if (!validator(arg_types))
-      {
-          issue::func_arg(ctx.issues, call, "");
-          return unresolved_type;
-      }
+      issue::func_arg(ctx.issues, call, "");
+      return unresolved_type;
     }
-    // if (validator && !validator(arg_types))
-    // {
-    //   issue::func_arg(ctx.issues, call, "");
-    //   return unresolved_type;
-    // }
   }
 
   return resolved_func.return_type;
@@ -400,8 +392,7 @@ VarType Semantics::process_function_call_argument(Context& ctx, const AstNode& p
   const auto& arg_expr = *call.args[param_index].expr;
   VarType expr_type;
 
-  // check ref params: native functions never have ref params
-  if (!is_variadic)
+  if (param_index < resolved_func.params.size())
   {
     // arg is not a ref but function parameter is a ref
     if (!arg_is_ref && resolved_func.params[param_index].is_ref)
@@ -423,6 +414,15 @@ VarType Semantics::process_function_call_argument(Context& ctx, const AstNode& p
       issue::func_arg_ref_type(ctx.issues, arg_expr);
       return unresolved_type;
     }
+  }
+  else if (is_variadic && arg_is_ref)
+  {
+    // function is a variadic, but this parameter has not been defined. All we can do is
+    // confirm it's not a reference (refs are explicit), i.e.
+    //   `array::append(ref a, ref b);`
+    // array::append() says the first param must be a ref.
+    issue::func_arg_not_ref(ctx.issues, arg_expr);
+    return unresolved_type;
   }
 
   if (arg_expr.is_expr_type(ExpressionType::FuncCall))

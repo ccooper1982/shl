@@ -1,14 +1,27 @@
-strs := ["a", "b", "c"];
+names: str[];
 
-for (str in strs) {
-    print(str);
-}
+array::append(ref names, ["bob", "alice"]); # Valid
+array::append(ref names, [1, 2, 3]);       # Compile error
 
-# fn foo() -> str[]
-# {
-#    return ["a", "b"];
-# }
 
-# for (a in foo()) {
-#    println(a);
-#}
+/#
+names: str[];
+array::append(names, "bob", "jim");
+println(names);
+#/
+
+/#
+
+a := ["1", "2", "3"];
+
+# Individual elements
+array::append(a, "4", "5");
+
+# Multiple arrays
+array::append(a, ["6", "7"], ["8"]);
+
+# Mixed arguments
+array::append(a, "9", ["10", "11"]);
+
+println(a);
+#/

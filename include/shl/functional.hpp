@@ -280,9 +280,9 @@ struct ResolvedSymbol
   std::string_view name;
   VarType type;
   bool is_ref{};
-  // bool is_array{};
   uint32_t position{};
 };
+
 
 enum class ParamMode
 {
@@ -320,6 +320,13 @@ struct NativeFunctionDef
   NativeArgValidator validator{};
 };
 
+inline ResolvedSymbol make_variadic_param (const std::string_view name, const bool is_ref)
+{
+  // the type is not set because it's not known until runtime, but we may want a reference
+  ResolvedSymbol sym{.name = name, .type = NativeType::Unset};
+  sym.is_ref = is_ref;
+  return sym;
+}
 
 template<auto F>
 auto create_function(std::string_view name, std::initializer_list<ResolvedSymbol> args, NativeType return_type)
@@ -337,14 +344,25 @@ auto create_function(std::string_view name, NativeType return_type)
   return create_function<F>(name, {}, return_type);
 }
 
+
+// Create variadic function with defined parameters
 template<auto F>
-auto create_var_function(std::string_view name, NativeType return_type, size_t min_args = 0, NativeArgValidator&& validator = nullptr)
+auto create_var_function(std::string_view name, std::initializer_list<ResolvedSymbol> args, NativeType return_type, size_t min_args, NativeArgValidator&& validator)
 {
   using FunctionEntry = std::pair<std::string_view, NativeFunctionDef>;
 
-  ResolvedFunction func {.params = {}, .return_type = return_type, .param_mode = ParamMode::VariadicAny};
+  ResolvedFunction func {std::vector<ResolvedSymbol>{args}, return_type, ParamMode::VariadicAny};
   return FunctionEntry {name, {std::move(func), F, min_args, validator}};
 }
+
+
+// Create variadic function
+template<auto F>
+auto create_var_function(std::string_view name, NativeType return_type, size_t min_args = 0, NativeArgValidator&& validator = nullptr)
+{
+  return create_var_function<F>(name, {}, return_type, min_args, std::move(validator));
+}
+
 
 inline ShlString unescape_string(const std::string_view input)
 {

@@ -334,8 +334,17 @@ ExecutionResult Executor::execute (const NodeBlock& block, const FunctionCall& c
         const auto& var_ref = static_cast<const VariableUse&>(*call.args[i].expr);
         variable.set_ref_target(&get_variable(var_ref.name));
       }
-      else {
-        variable.value() = execute(block, *call.args[i].expr).value;
+      else
+      {
+        // must copy arrays
+        auto result = execute(block, *call.args[i].expr);
+
+        if (std::holds_alternative<ShlArrayPtr>(result.value)) {
+          variable.value() = copy_array(result.value);
+        }
+        else {
+          variable.value() = execute(block, *call.args[i].expr).value;
+        }
       }
 
       args.emplace(def.params[i].name, std::move(variable));
