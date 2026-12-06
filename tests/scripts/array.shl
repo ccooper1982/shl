@@ -19,3 +19,16 @@ println(data[0], " ", data[get_index()]);
 
 from_argv := [arg_str(0), arg_str(1)];
 println(from_argv);
+
+# when array::contains() is implemented, use it to
+# check the array contains the expected values
+
+names := ["bob", "jim"];
+
+array::append(ref names, ["bob"], "alice");
+
+size := array::remove(ref names, ["bob", "alice"]);
+
+if (size != 1) {
+ exit(1);
+}

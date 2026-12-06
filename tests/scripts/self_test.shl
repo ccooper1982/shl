@@ -130,9 +130,12 @@ fn arrays()
 {
     script := scripts_path + "/array.shl";
     pipeline := proc(shl, script, "one", "two");
-    result := exec::stdout_trim(exec(pipeline));
 
-    check_str("hello world\n[one, two]", result);
+    exec_result := exec(pipeline);
+    output := exec::stdout_trim(exec_result);
+
+    check_int(0, exec::exit_code(exec_result));
+    check_str("hello world\n[one, two]", output);
 }
 
 
@@ -154,7 +157,7 @@ fn rmv_wd(wd: str, create: bool) -> bool
 
 
 # report result
-# - don't support overloading, templates or variants so need this abomination
+# - don't support overloading or templates so need this abomination
 
 fn check_bool(expected: bool, result: bool)
 {

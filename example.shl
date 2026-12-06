@@ -1,8 +1,11 @@
-names: str[];
+names := ["bob", "jim"];
 
-array::append(ref names, ["bob", "alice"]); # Valid
-array::append(ref names, [1, 2, 3]);       # Compile error
+array::append(ref names, ["bob"], "alice");
 
+size := array::remove(ref names, ["bob", "alice"]);
+
+println(size);
+println(names);
 
 /#
 names: str[];
