@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <shl/common.hpp>
 #include <shl/functional.hpp>
 

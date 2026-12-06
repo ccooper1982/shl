@@ -317,12 +317,15 @@ struct NativeFunctionDef
   ResolvedFunction signature;
   NativeFunction implementation;
   size_t min_args{};
+  std::optional<size_t> max_args{};
   NativeArgValidator validator{};
 };
 
 inline ResolvedSymbol make_variadic_param (const std::string_view name, const bool is_ref)
 {
-  // the type is not set because it's not known until runtime, but we may want a reference
+  // the type is not set because it's not generally known until runtime, but we may want a reference
+  // there are functions, such as array::remove_at() where all three param types are known but the validator
+  // checks that
   ResolvedSymbol sym{.name = name, .type = NativeType::Unset};
   sym.is_ref = is_ref;
   return sym;
@@ -345,22 +348,29 @@ auto create_function(std::string_view name, NativeType return_type)
 }
 
 
-// Create variadic function with defined parameters
+// Create variadic function with defined params
 template<auto F>
-auto create_var_function(std::string_view name, std::initializer_list<ResolvedSymbol> args, NativeType return_type, size_t min_args, NativeArgValidator&& validator)
+auto create_var_function(std::string_view name, std::initializer_list<ResolvedSymbol> params, NativeType return_type, size_t min_args, std::optional<size_t> max_params, NativeArgValidator&& validator)
 {
   using FunctionEntry = std::pair<std::string_view, NativeFunctionDef>;
 
-  ResolvedFunction func {std::vector<ResolvedSymbol>{args}, return_type, ParamMode::VariadicAny};
-  return FunctionEntry {name, {std::move(func), F, min_args, validator}};
+  ResolvedFunction func {std::vector<ResolvedSymbol>{params}, return_type, ParamMode::VariadicAny};
+  return FunctionEntry {name, {std::move(func), F, min_args, max_params, validator}};
 }
 
 
-// Create variadic function
+// Create variadic function with unlimited params
 template<auto F>
-auto create_var_function(std::string_view name, NativeType return_type, size_t min_args = 0, NativeArgValidator&& validator = nullptr)
+auto create_var_function(std::string_view name, NativeType return_type, size_t min_params = 0, NativeArgValidator&& validator = nullptr)
 {
-  return create_var_function<F>(name, {}, return_type, min_args, std::move(validator));
+  return create_var_function<F>(name, {}, return_type, min_params, std::nullopt, std::move(validator));
+}
+
+// Create variadic function with min and max params
+template<auto F>
+auto create_var_function(std::string_view name, NativeType return_type, size_t min_params, size_t max_params, NativeArgValidator&& validator = nullptr)
+{
+  return create_var_function<F>(name, {}, return_type, min_params, max_params, std::move(validator));
 }
 
 

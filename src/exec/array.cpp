@@ -1,4 +1,5 @@
 #include "shl/functional.hpp"
+#include <cstdlib>
 #include <shl/exec/array.hpp>
 
 #include <algorithm>
@@ -24,7 +25,7 @@ namespace array
           //   my_array := ["a", "b"];
           //   append::array(my_array, my_array);
           // src and dest are the same array, so easy solution is to copy the src so we're
-          // not iterating over the same vector as std::back_instert() is mutating
+          // not iterating over the same vector as std::back_insterter() is mutating
           const auto items = src->items;
           rg::copy(items, std::back_inserter(dest->items));
         }
@@ -42,7 +43,7 @@ namespace array
 
   bool append_validate(const std::span<const VarType> args)
   {
-    if (args.size() < 2 || !args.front().is_array()) {
+    if (!args.front().is_array()) {
       return false;
     }
 
@@ -74,8 +75,7 @@ namespace array
     {
       if (std::holds_alternative<ShlArrayPtr>(args[i]))
       {
-        //  array::remove(ref data, data);
-        // if removing self, just clear
+        // if removing the same array:  `array::remove(ref data, data);`
         if (const auto& to_rmv = std::get<ShlArrayPtr>(args[i]); to_rmv == array) {
           array->items.clear();
         }
@@ -93,7 +93,7 @@ namespace array
 
   bool remove_validate(const std::span<const VarType> args)
   {
-    if (args.size() < 2 || !args.front().is_array()) {
+    if (!args.front().is_array()) {
       return false;
     }
 
@@ -102,5 +102,53 @@ namespace array
            {
              return type == element_type;
            });
+  }
+
+  // remove at //
+
+  // arg0: array from which to remove items
+  // arg1: start index. Caan be negative, meaning relative to end()
+  // arg2 [optional]: how many, default 1
+  VarValue remove_at(RuntimeContext&, const std::span<const VarValue> args)
+  {
+    const auto& array = std::get<ShlArrayPtr>(args[0]);
+    auto& items = array->items;
+    auto index = std::get<ShlInt>(args[1]);
+
+    const auto size = std::ssize(items);
+    if (index < 0) {
+      index += size;
+    }
+
+    if (index < 0 || index >= size) {
+      throw RuntimeError("Array index out of bounds");
+    }
+
+    const auto count = args.size() == 2 ? ShlInt{1} : std::get<ShlInt>(args[2]);
+
+    if (count < 0) {
+      throw RuntimeError("Removal count cannot be negative");
+    }
+
+    const auto clamped_count = std::min<ShlInt>(count, size - index);
+    const auto start = std::next(items.cbegin(), index);
+
+    items.erase(start, std::next(start, clamped_count));
+
+    return make_value(items.size());
+  }
+
+  bool remove_at_validate(const std::span<const VarType> args)
+  {
+    if (!args.front().is_array()) {
+      return false;
+    }
+    if (args[1] != NativeType::Int) {
+      return false;
+    }
+    if (args.size() == 3 && args[2] != NativeType::Int) {
+      return false;
+    }
+    return true;
   }
 }

@@ -1,30 +1,46 @@
-names := ["bob", "jim"];
-
-array::append(ref names, ["bob"], "alice");
-
-size := array::remove(ref names, ["bob", "alice"]);
-
-println(size);
-println(names);
-
 /#
-names: str[];
-array::append(names, "bob", "jim");
-println(names);
+a := [1,2,3,4,5];
+array::remove_at(ref a, 2);
+println(a); # [1,2,4,5]
+
+a = [1,2,3,4,5];
+array::remove_at(ref a, 1, 2);
+println(a); # [1,4,5]
+
+a = [1,2,3,4,5];
+array::remove_at(ref a, -1);
+println(a); # [1,2,3,4]
+
+a = [1,2,3,4,5];
+array::remove_at(ref a, -5);
+println(a); # [2,3,4,5]
 #/
 
 /#
+a := [1,2,3];
+array::remove_at(ref a, 1, 100);
+println(a); # [1]
 
-a := ["1", "2", "3"];
+a = [1,2,3];
+array::remove_at(ref a, 0, 3);
+println(a); # []
 
-# Individual elements
-array::append(a, "4", "5");
+a = [1,2,3];
+array::remove_at(ref a, 1, 0);
+println(a); # [1,2,3]
 
-# Multiple arrays
-array::append(a, ["6", "7"], ["8"]);
+a = [1];
+size := array::remove_at(ref a, 0);
+println(size); # 0
+println(a); # []
+#/
 
-# Mixed arguments
-array::append(a, "9", ["10", "11"]);
-
-println(a);
+/#
+a := [1,2,3,4,5];
+array::remove_at(a, 0);            # Missing ref
+array::remove_at(ref a);           # Too few arguments
+array::remove_at(ref a, 0, 1, 2);  # Too many arguments
+array::remove_at(ref a, "bob");    # Invalid index type
+array::remove_at(ref a, 0, 1.5);   # Invalid count type
+array::remove_at(ref [1,2], 0);    # Reference to temporary
 #/
