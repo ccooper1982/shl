@@ -1,62 +1,14 @@
 
-/#
-a := [1,2,3,4,5];
-array::remove_at(ref a, 2);
-println(a); # [1,2,4,5]
+pipeline := proc("/home/callum/projects/shl/build/shl", "/home/callum/projects/shl/tests/scripts/array.shl");
 
-a = [1,2,3,4,5];
-array::remove_at(ref a, 1, 2);
-println(a); # [1,4,5]
+exec_result := exec(pipeline);
+println(exec::exit_code(exec_result));
 
-a = [1,2,3,4,5];
-array::remove_at(ref a, -1);
-println(a); # [1,2,3,4]
-
-a = [1,2,3,4,5];
-array::remove_at(ref a, -5);
-println(a); # [2,3,4,5]
-#/
-
-/#
-a := [1,2,3];
-array::remove_at(ref a, 1, 100);
-println(a); # [1]
-
-a = [1,2,3];
-array::remove_at(ref a, 0, 3);
-println(a); # []
-
-a = [1,2,3];
-array::remove_at(ref a, 1, 0);
-println(a); # [1,2,3]
-
-a = [1];
-size := array::remove_at(ref a, 0);
-println(size); # 0
-println(a); # []
-#/
 
 /#
 a := [1,2,3,4,5];
-array::remove_at(a, 0);            # Missing ref
-array::remove_at(ref a);           # Too few arguments
-array::remove_at(ref a, 0, 1, 2);  # Too many arguments
-array::remove_at(ref a, "bob");    # Invalid index type
-array::remove_at(ref a, 0, 1.5);   # Invalid count type
-array::remove_at(ref [1,2], 0);    # Reference to temporary
+assert(array::size(a) == 6, fmt("Expected {} elements, got {}", 6, array::size(a)));
 #/
-
-/#
-fn is_svc_running(name: str) -> bool
-{
-    result := exec(proc("systemctl", "show", name, "-p", "SubState", "--value"));
-    return exec::stdout_trim(result) == "running";
-}
-
-println(is_svc_running("iwd"));
-println(is_svc_running("sshd"));
-#/
-
 
 /# Need str::split() for this
 fn get_running_services() -> str[]

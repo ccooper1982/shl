@@ -316,6 +316,7 @@ ExecutionResult Executor::execute (const NodeBlock& block, const FunctionCall& c
       values.push_back(std::move(arg_result.value));
     }
 
+    m_rt_context.call_node = &call;
     return m_sym_table.get_native_function(call.name).implementation(m_rt_context, values);
   }
   else
@@ -350,6 +351,7 @@ ExecutionResult Executor::execute (const NodeBlock& block, const FunctionCall& c
       args.emplace(def.params[i].name, std::move(variable));
     }
 
+    m_rt_context.call_node = &call;
     return execute(def.ast->body, std::move(args));
   }
 }

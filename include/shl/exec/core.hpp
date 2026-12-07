@@ -1,6 +1,5 @@
 #pragma once
 
-#include <optional>
 #include <shl/common.hpp>
 #include <shl/functional.hpp>
 
@@ -13,7 +12,11 @@ namespace core
 
   VarValue fmt (RuntimeContext&, const std::span<const VarValue> args);
 
+  // general
   VarValue exit(RuntimeContext&, const std::span<const VarValue> args);
+
+  VarValue script_assert(RuntimeContext& rc, const std::span<const VarValue> args);
+  bool assert_validate(const std::span<const VarType> args);
 
   // errors
   VarValue error_code(RuntimeContext& rc, const std::span<const VarValue>);
@@ -48,6 +51,8 @@ inline const std::map<std::string_view, NativeFunctionDef> NativeCoreFunctions
   create_var_function<core::fmt>("fmt", NativeType::String, 1),
 
   create_function<core::exit>("exit", {{"status", NativeType::Int}}, NativeType::Void),
+
+  create_var_function<core::script_assert>("assert", NativeType::Void, 1, 2, core::assert_validate),
 
   // error
   create_function<core::error_code>("error_code",  NativeType::Int),

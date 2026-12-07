@@ -74,11 +74,3 @@ fn is_empty()
 
     assert(!array::is_empty([1]));
 }
-
-
-fn assert(cond: bool)
-{
-    if (!cond) {
-        exit(1);
-    }
-}

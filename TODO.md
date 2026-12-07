@@ -6,8 +6,6 @@
 - `prompt(msg: str) -> str` - read user input
 
 ## Array
-- `array::size()`
-- `array::is_empty()`
 - `array::contains()`
 - `array::sort(array: T[])`
 - `array::intersect(a: T[], b: T[]) -> T[]`
@@ -34,7 +32,7 @@
 # Language
 
 ## Operators
-- `+=` for number primitives and string, probably arrays too
+- `+=` for number primitives and string
 - `-=` for number primitives
 
 ## Diagnostic Messages

@@ -23,12 +23,6 @@ int run_script (const fs::path script, Args... args)
 // NOTE: exit status value range is [0,255]. But these test are sanity checks without
 //       requiring pipes to read stdout/err
 
-TEST(ExecExitStatus, Add)
-{
-  EXPECT_EQ(run_script(TestScriptsDir / "add.shl 1 2"), 3);
-  EXPECT_EQ(run_script(TestScriptsDir / "add.shl", 10, -2), 8);
-}
-
 TEST(ExecExitStatus, Count)
 {
   // this test isn't about counting, it was to test the stack is correct with

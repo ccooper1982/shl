@@ -10,7 +10,9 @@
 #include <shl/common.hpp>
 #include <shl/exceptions.hpp>
 
-struct FunctionDef; // forward decl
+// forward decl
+struct FunctionDef;
+struct FunctionCall;
 
 struct Process
 {
@@ -306,6 +308,7 @@ struct RuntimeContext
 {
   std::vector<std::string> argv;
   std::error_code err_code{};
+  const FunctionCall * call_node{};
 };
 
 

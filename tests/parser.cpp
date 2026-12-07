@@ -24,7 +24,7 @@ TEST(Parser, File_Exist)
   Parser parser;
   Script script;
 
-  ASSERT_NO_THROW(script = parser.parse(TestScriptsDir / "simple.shl"));
+  ASSERT_NO_THROW(script = parser.parse(TestScriptsDir / "self_test.shl"));
   ASSERT_TRUE(script.ast->block.node_count() > 0);
 }
 

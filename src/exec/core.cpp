@@ -134,6 +134,31 @@ VarValue fmt (RuntimeContext&, const std::span<const VarValue> args)
   }
 }
 
+VarValue script_assert(RuntimeContext& rc, const std::span<const VarValue> args)
+{
+  if (const auto& cond = std::get<ShlBool>(args[0]); !cond)
+  {
+    const auto& msg = args.size() == 2 ? std::get<ShlString>(args[1]) : "";
+    SourceRegion region;
+
+    if (rc.call_node) {
+      region = rc.call_node->source;
+    }
+    throw ScriptAssert{msg, region};
+  }
+
+  return make_void_value();
+}
+
+bool assert_validate(const std::span<const VarType> args)
+{
+  if (args[0] != NativeType::Bool) {
+    return false;
+  }
+
+  return (args.size() < 2) || (args.size() == 2 && args[1] == NativeType::String);
+}
+
 
 // env //
 VarValue env(RuntimeContext&, const std::span<const VarValue> args)

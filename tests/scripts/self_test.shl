@@ -19,7 +19,7 @@ if (scripts_path == "" || shl == "" || tests_wd == "")
 println("Clearing working dir: ", tests_wd);
 exec(proc("rm", "-rf", tests_wd));
 
-
+procs();
 sequence();
 environment();
 filesystem_create();
@@ -33,6 +33,29 @@ exec(proc("rm", "-rf", tests_wd));
 
 
 # tests
+
+fn procs()
+{
+    result := exec(proc("true"));
+    assert(exec::exit_code(result) == 0);
+
+    result = exec(proc("false"));
+    assert(exec::exit_code(result) == 1);
+    assert(!exec::success(result));
+
+    result = exec(proc("sh", "-c", "exit 42"));
+    assert(exec::exit_code(result) == 42);
+
+    result = exec(proc("true") | proc("false"));
+    assert(exec::exit_code(result) == 1);
+
+    result = exec(proc("false") | proc("true"));
+    assert(exec::exit_code(result) == 0);
+
+    result = exec(proc("sh", "-c", "kill -TERM $$"));
+    assert(exec::exit_code(result) == 143);
+}
+
 fn sequence ()
 {
     script := scripts_path + "/sequence.shl";
@@ -137,8 +160,7 @@ fn arrays()
     pipeline := proc(shl, script);
 
     exec_result := exec(pipeline);
-    output := exec::stdout_trim(exec_result);
-
+    println(exec::exit_code(exec_result));
     check_int(0, exec::exit_code(exec_result));
 }
 
