@@ -151,4 +151,26 @@ namespace array
     }
     return true;
   }
+
+  // size //
+  VarValue size(RuntimeContext&, const std::span<const VarValue> args)
+  {
+    return make_value(std::ssize(std::get<ShlArrayPtr>(args[0])->items));
+  }
+
+  bool size_validate(const std::span<const VarType> args)
+  {
+    return args.front().is_array();
+  }
+
+  // empty //
+  VarValue is_empty(RuntimeContext&, const std::span<const VarValue> args)
+  {
+    return make_value(std::get<ShlArrayPtr>(args[0])->items.empty());
+  }
+
+  bool is_empty_validate(const std::span<const VarType> args)
+  {
+    return args.front().is_array();
+  }
 }

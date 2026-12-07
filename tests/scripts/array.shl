@@ -13,6 +13,9 @@ fn get_index() -> int
 init();
 remove();
 remove_at();
+size();
+is_empty();
+
 
 fn init()
 {
@@ -27,9 +30,7 @@ fn init()
         joined = joined + s; # TODO really need +=
     }
 
-    if (joined != "hello world !") {
-        exit(1);
-    }
+    assert (joined == "hello world !");
 }
 
 fn remove()
@@ -37,11 +38,9 @@ fn remove()
     names := ["bob", "jim"];
 
     array::append(ref names, ["bob"], "alice");
-    size := array::remove(ref names, ["bob", "alice"]);
 
-    if (size != 1) {
-     exit(1);
-    }
+    size := array::remove(ref names, ["bob", "alice"]);
+    assert (size == 1);
 }
 
 fn remove_at()
@@ -49,12 +48,37 @@ fn remove_at()
     names := ["bob", "jim", "bob", "alice"];
 
     size := array::remove_at(ref names, 0); # ["jim", "bob", "alice"]
-    if (size != 3) {
-     exit(1);
-    }
+    assert (size == 3);
 
     size = array::remove_at(ref names, -2); # ["jim", "alice"]
-    if (size != 2) {
-     exit(1);
+    assert (size == 2);
+}
+
+fn size()
+{
+    data := [1,2,3,4,5];
+    assert(array::size(data) == 5);
+
+    size := array::remove_at(ref data, 0, 3);
+    assert(array::size(data) == 2);
+    assert(array::size(data) == size);
+}
+
+fn is_empty()
+{
+    data := [1,2,3,4,5];
+    assert(!array::is_empty(data));
+
+    array::remove_at(ref data, 0, array::size(data));
+    assert(array::is_empty(data));
+
+    assert(!array::is_empty([1]));
+}
+
+
+fn assert(cond: bool)
+{
+    if (!cond) {
+        exit(1);
     }
 }
