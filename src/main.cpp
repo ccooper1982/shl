@@ -124,7 +124,7 @@ static int execute (std::span<char *> argv)
       std::cerr << "\n " << src->substr(start, end - start) << '\n';
     }
     else {
-      std::cerr << "Assertion failed at " << script.file.stem().string() << ':' << assrt.what() << '\n';
+      std::cerr << "Assertion failed at " << script.file.filename().string() << ':' << assrt.what() << '\n';
     }
 
     exit_status = STATUS_USER_ERR;
