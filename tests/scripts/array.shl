@@ -15,7 +15,7 @@ remove();
 remove_at();
 size();
 is_empty();
-
+contains();
 
 fn init()
 {
@@ -73,4 +73,25 @@ fn is_empty()
     assert(array::is_empty(data));
 
     assert(!array::is_empty([1]));
+}
+
+fn contains()
+{
+    ints := [1,2,3,4,5];
+    assert(array::contains(ints, 3));
+    assert(!array::contains(ints, 3, 10));
+    assert(array::contains(ints, 3, 3));
+    assert(array::contains(ints, 3, 5));
+    assert(array::contains(ints, 5, 3));
+    assert(!array::contains(ints, 10));
+    assert(!array::contains(ints, 10, 2));
+
+    strs := ["mary", "bob", "jim", "fred"];
+    assert(array::contains(strs, "jim"));
+    assert(array::contains(strs, "jim", "fred"));
+    assert(!array::contains(strs, "batman"));
+    assert(!array::contains(strs, "batman", "fred"));
+
+    empty: int[];
+    assert(!array::contains(empty, 1));
 }

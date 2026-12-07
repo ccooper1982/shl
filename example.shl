@@ -1,8 +1,7 @@
 
-pipeline := proc("/home/callum/projects/shl/build/shl", "/home/callum/projects/shl/tests/scripts/array.shl");
 
-exec_result := exec(pipeline);
-println(exec::exit_code(exec_result));
+data := [1,2,3,4,5];
+println(array::contains(data, 3, 5));
 
 
 /#

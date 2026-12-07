@@ -173,4 +173,26 @@ namespace array
   {
     return args.front().is_array();
   }
+
+  // contains //
+  VarValue contains(RuntimeContext&, const std::span<const VarValue> args)
+  {
+    const auto& array = std::get<ShlArrayPtr>(args[0]);
+
+    auto lookup = [&array](const VarValue& value) { return rg::contains(array->items, value); };
+    return make_value(rg::all_of(args.subspan(1), lookup));
+  }
+
+  bool contains_validate(const std::span<const VarType> args)
+  {
+    if (!args.front().is_array()) {
+      return false;
+    }
+
+    const auto element_type = args.front();
+    return rg::all_of(args.subspan(1), [&element_type](const VarType& type)
+           {
+             return type == element_type;
+           });
+  }
 }

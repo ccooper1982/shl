@@ -6,9 +6,9 @@
 - `prompt(msg: str) -> str` - read user input
 
 ## Array
-- `array::contains()`
 - `array::sort(array: T[])`
 - `array::intersect(a: T[], b: T[]) -> T[]`
+- `array::contains_sorted()` - implemented with binary_search()
 
 ## Filesystem
 - `path::list(path: str, filename_only: bool = true) -> str[]` - not recursive
