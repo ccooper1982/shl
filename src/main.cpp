@@ -103,15 +103,31 @@ static int execute (std::span<char *> argv)
 
   RuntimeContext rt_context {.argv = get_script_args(argv)};
 
-  Executor exec {semantics.symbol_table(), rt_context};
-
   try
   {
+    Executor exec {semantics.symbol_table(), rt_context};
     exec.execute(script.ast->block);
   }
   catch (const ScriptExit& exit)
   {
     exit_status = exit.exit_status();
+  }
+  catch (const ScriptAssert& assrt)
+  {
+    if (assrt.has_region())
+    {
+      const auto& src = script.src;
+      const auto [start, end] = assrt.region();
+      const auto line = 1 + std::count(src->cbegin(), src->cbegin() + start, '\n');
+
+      std::cerr << "Assertion failed at " << script.file.filename().string() << ':' << line << ": " << assrt.what();
+      std::cerr << "\n " << src->substr(start, end - start) << '\n';
+    }
+    else {
+      std::cerr << "Assertion failed at " << script.file.stem().string() << ':' << assrt.what() << '\n';
+    }
+
+    exit_status = STATUS_USER_ERR;
   }
   catch (const RuntimeError& ex_run)
   {

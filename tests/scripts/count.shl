@@ -14,5 +14,4 @@ fn foo(n: int) -> int
     return 99;
 }
 
-
 exit(foo(5));

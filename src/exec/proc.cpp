@@ -77,10 +77,9 @@ namespace proc {
     return pids;
   }
 
-  static bool wait_for_process (const pid_t pid, std::error_code& ec)
+  static bool wait_for_process (const pid_t pid, int& exit_status, std::error_code& ec)
   {
-    int status{};
-    while (waitpid(pid, &status, 0) == -1)
+    while (waitpid(pid, &exit_status, 0) == -1)
     {
       ec.clear();
 
@@ -145,10 +144,18 @@ namespace proc {
     close(pipes.back().read);
 
     int exit_status{}; // exit status of the final process
-    bool wait_success{};
+    bool wait_success{true};
 
-    for (const auto pid : pids) {
-      wait_success = wait_for_process(pid, rc.err_code);
+    for (const auto pid : pids)
+    {
+      std::error_code ec;
+      if (!wait_for_process(pid, exit_status, ec))
+      {
+        if (wait_success) {
+          rc.err_code = ec;
+        }
+        wait_success = false;
+      }
     }
 
     if (!wait_success) {
@@ -208,7 +215,7 @@ namespace proc {
   VarValue exec_success (RuntimeContext&, const std::span<const VarValue> args)
   {
     if (std::holds_alternative<std::monostate>(args[0]))
-      return false;
+      return ShlInt{0};
 
     return static_cast<ShlInt>(std::get<ExecResult>(args[0]).exit_status) == 0;
   }
@@ -216,7 +223,7 @@ namespace proc {
   VarValue exit_status (RuntimeContext&, const std::span<const VarValue> args)
   {
     if (std::holds_alternative<std::monostate>(args[0]))
-      return false;
+      return ShlInt{0};
 
     return static_cast<ShlInt>(std::get<ExecResult>(args[0]).exit_status);
   }
@@ -224,7 +231,7 @@ namespace proc {
   VarValue exec_stdout (RuntimeContext&, const std::span<const VarValue> args)
   {
     if (std::holds_alternative<std::monostate>(args[0]))
-      return false;
+      return ShlString{};
 
     return std::get<ExecResult>(args[0]).stdout; // TODO this copies
   }
@@ -232,7 +239,7 @@ namespace proc {
   VarValue exec_stdout_trim (RuntimeContext&, const std::span<const VarValue> args)
   {
     if (std::holds_alternative<std::monostate>(args[0]))
-      return false;
+      return ShlString{};
 
     auto trimmed = trim_ws(std::get<ExecResult>(args[0]).stdout);
     return ShlString{trimmed}; // TODO this copies

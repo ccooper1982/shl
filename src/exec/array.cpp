@@ -1,4 +1,5 @@
 #include "shl/functional.hpp"
+#include <cstdlib>
 #include <shl/exec/array.hpp>
 
 #include <algorithm>
@@ -6,13 +7,14 @@
 
 namespace array
 {
-  // the first arg is an array, thereafter the args can be array or scalar:
-  //   my_array := ["a", "b"];
-  //   another_array := ["c"];
-  //   append::array(my_array, another_array, "d");
+  // append //
+  /// the first arg is an array, thereafter the args can be array or scalar:
+  ///   my_array := ["a", "b"];
+  ///   another_array := ["c"];
+  ///   append::array(my_array, another_array, "d");
   VarValue append(RuntimeContext&, const std::span<const VarValue> args)
   {
-    auto dest = std::get<ShlArrayPtr>(args[0]);
+    auto& dest = std::get<ShlArrayPtr>(args[0]);
 
     for (size_t i = 1 ; i < args.size() ; ++i)
     {
@@ -23,7 +25,7 @@ namespace array
           //   my_array := ["a", "b"];
           //   append::array(my_array, my_array);
           // src and dest are the same array, so easy solution is to copy the src so we're
-          // not iterating over the same vector as std::back_instert() is mutating
+          // not iterating over the same vector as std::back_insterter() is mutating
           const auto items = src->items;
           rg::copy(items, std::back_inserter(dest->items));
         }
@@ -41,15 +43,134 @@ namespace array
 
   bool append_validate(const std::span<const VarType> args)
   {
-    if (args.size() < 2 || !args.front().is_array()) {
+    if (!args.front().is_array()) {
       return false;
     }
 
     const auto element_type = args.front();
-
     return rg::all_of(args.subspan(1), [&element_type](const VarType& type)
            {
              return type == element_type;
            });
+  }
+
+  // remove //
+
+  // Removes all occurences of a value from the array.
+  // Variadic to remove multiple values. A value can be scalar or array.
+  //   data := ["bob", "jim", "alice", "bob"];
+  //   array::remove(ref data, "bob", ["jim", "alice"]);
+  VarValue remove(RuntimeContext&, const std::span<const VarValue> args)
+  {
+    auto& array = std::get<ShlArrayPtr>(args[0]);
+
+    auto rmv = [&array](const std::span<const VarValue> vals)
+    {
+      for(const auto& val : vals) {
+        std::erase(array->items, val);
+      }
+    };
+
+    for (size_t i = 1 ; i < args.size() ; ++i)
+    {
+      if (std::holds_alternative<ShlArrayPtr>(args[i]))
+      {
+        // if removing the same array:  `array::remove(ref data, data);`
+        if (const auto& to_rmv = std::get<ShlArrayPtr>(args[i]); to_rmv == array) {
+          array->items.clear();
+        }
+        else {
+          rmv(to_rmv->items);
+        }
+      }
+      else {
+        rmv(std::span<const VarValue>{&args[i], 1});
+      }
+    }
+
+    return make_value(array->items.size());
+  }
+
+  bool remove_validate(const std::span<const VarType> args)
+  {
+    if (!args.front().is_array()) {
+      return false;
+    }
+
+    const auto element_type = args.front();
+    return rg::all_of(args.subspan(1), [&element_type](const VarType& type)
+           {
+             return type == element_type;
+           });
+  }
+
+  // remove at //
+
+  // arg0: array from which to remove items
+  // arg1: start index. Caan be negative, meaning relative to end()
+  // arg2 [optional]: how many, default 1
+  VarValue remove_at(RuntimeContext&, const std::span<const VarValue> args)
+  {
+    const auto& array = std::get<ShlArrayPtr>(args[0]);
+    auto& items = array->items;
+    auto index = std::get<ShlInt>(args[1]);
+
+    const auto size = std::ssize(items);
+    if (index < 0) {
+      index += size;
+    }
+
+    if (index < 0 || index >= size) {
+      throw RuntimeError("Array index out of bounds");
+    }
+
+    const auto count = args.size() == 2 ? ShlInt{1} : std::get<ShlInt>(args[2]);
+
+    if (count < 0) {
+      throw RuntimeError("Removal count cannot be negative");
+    }
+
+    const auto clamped_count = std::min<ShlInt>(count, size - index);
+    const auto start = std::next(items.cbegin(), index);
+
+    items.erase(start, std::next(start, clamped_count));
+
+    return make_value(items.size());
+  }
+
+  bool remove_at_validate(const std::span<const VarType> args)
+  {
+    if (!args.front().is_array()) {
+      return false;
+    }
+    if (args[1] != NativeType::Int) {
+      return false;
+    }
+    if (args.size() == 3 && args[2] != NativeType::Int) {
+      return false;
+    }
+    return true;
+  }
+
+  // size //
+  VarValue size(RuntimeContext&, const std::span<const VarValue> args)
+  {
+    return make_value(std::ssize(std::get<ShlArrayPtr>(args[0])->items));
+  }
+
+  bool size_validate(const std::span<const VarType> args)
+  {
+    return args.front().is_array();
+  }
+
+  // empty //
+  VarValue is_empty(RuntimeContext&, const std::span<const VarValue> args)
+  {
+    return make_value(std::get<ShlArrayPtr>(args[0])->items.empty());
+  }
+
+  bool is_empty_validate(const std::span<const VarType> args)
+  {
+    return args.front().is_array();
   }
 }

@@ -1,46 +1,42 @@
 # TODO
-- Add optional `max_args` to variadic functions, i.e. for conversion functions (`to_int()`, etc)
-- May need a refactor/review/redesign
 
 # Library
 
-## filesystem
+## General
+- `prompt(msg: str) -> str` - read user input
+
+## Array
+- `array::contains()`
+- `array::sort(array: T[])`
+- `array::intersect(a: T[], b: T[]) -> T[]`
+
+## Filesystem
+- `path::list(path: str, filename_only: bool = true) -> str[]` - not recursive
 - `file::create_sym(src: str, target: str)`
 - `file::set_perms(path: str, perms: int)` - set permissions
 - `path::perms(path: str) -> int` - get permissions
 
-### Future
-- `path::list(path: str) -> array<str>`
-
-## string
-- `str_empty() -> bool`
-- `str_iequals() -> bool`
-- `str_contains() -> bool`
+## String
+- `str::is_empty(s: str) -> bool`
+- `str::size(s: str) -> int`
+- `str::split(s: str[], delim: str) -> str[]`
+- `str::join(s: str[], delim: str) -> str`
+- `str::trim(s: str) -> str`
+- `str::iequals(s: str) -> bool`
+- `str::contains(s: str, value: str) -> bool`
 
 ## Time
 - `time::now() -> int` 
-- `time::add() -> int`
-- `time::add_seconds() -> int`
-- `time::add_days() -> int`
+- `time::format(timestamp: int, format: str) -> str`
 
 # Language
 
-## Array Functions
+## Operators
+- `+=` for number primitives and string
+- `-=` for number primitives
 
-```
-names := ["bob", "jim", "alf"];
-
-# "bob", "jim", "alf"
-array::append(names, "mary", "john");
-"bob", "jim", "alf", "mary", "john"
-array::rmv_at(names, 1);
-"bob", "alf", "mary", "john"
-array::rmv(names, "john");
-# "bob", "alf", "mary",
-array::rmv(names, ["alf", "mary"]);
-# "bob"
-```
-
+## Diagnostic Messages
+- Many of them are pretty cack, omitting useful contextual info
 
 ## for
 ```

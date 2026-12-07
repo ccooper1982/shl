@@ -12,7 +12,11 @@ namespace core
 
   VarValue fmt (RuntimeContext&, const std::span<const VarValue> args);
 
+  // general
   VarValue exit(RuntimeContext&, const std::span<const VarValue> args);
+
+  VarValue script_assert(RuntimeContext& rc, const std::span<const VarValue> args);
+  bool assert_validate(const std::span<const VarType> args);
 
   // errors
   VarValue error_code(RuntimeContext& rc, const std::span<const VarValue>);
@@ -48,6 +52,8 @@ inline const std::map<std::string_view, NativeFunctionDef> NativeCoreFunctions
 
   create_function<core::exit>("exit", {{"status", NativeType::Int}}, NativeType::Void),
 
+  create_var_function<core::script_assert>("assert", NativeType::Void, 1, 2, core::assert_validate),
+
   // error
   create_function<core::error_code>("error_code",  NativeType::Int),
   create_function<core::error_message>("error_message", NativeType::String),
@@ -59,11 +65,10 @@ inline const std::map<std::string_view, NativeFunctionDef> NativeCoreFunctions
   create_function<core::env_exists>("env::exists", {{"name", NativeType::String}}, NativeType::Bool),
 
   // conversion
-  // TODO max_args = 1
-  create_var_function<core::to_int>("to_int", NativeType::Int, 1),
-  create_var_function<core::to_dec>("to_dec", NativeType::Decimal, 1),
-  create_var_function<core::to_bool>("to_bool", NativeType::Bool, 1),
-  create_var_function<core::to_str>("to_str", NativeType::String, 1),
+  create_var_function<core::to_int>("to_int", NativeType::Int, 1, 1),
+  create_var_function<core::to_dec>("to_dec", NativeType::Decimal, 1, 1),
+  create_var_function<core::to_bool>("to_bool", NativeType::Bool, 1, 1),
+  create_var_function<core::to_str>("to_str", NativeType::String, 1, 1),
 
   // argv
   create_function<core::get_argc>("arg_count", NativeType::Int),

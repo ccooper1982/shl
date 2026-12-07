@@ -9,12 +9,17 @@ scripts_path := env::get("SHL_TEST_SCRIPTS");
 shl := env::get("SHL_TEST_EXE");
 tests_wd := env::get("SHL_TEST_TMP");
 
+if (scripts_path == "" || shl == "" || tests_wd == "")
+{
+    println("Env value missing");
+    exit(1);
+}
 
 # clear working directory
 println("Clearing working dir: ", tests_wd);
 exec(proc("rm", "-rf", tests_wd));
 
-
+procs();
 sequence();
 environment();
 filesystem_create();
@@ -24,10 +29,33 @@ format();
 arrays();
 for_each();
 
-# tidy up
 exec(proc("rm", "-rf", tests_wd));
 
+
 # tests
+
+fn procs()
+{
+    result := exec(proc("true"));
+    assert(exec::exit_code(result) == 0);
+
+    result = exec(proc("false"));
+    assert(exec::exit_code(result) == 1);
+    assert(!exec::success(result));
+
+    result = exec(proc("sh", "-c", "exit 42"));
+    assert(exec::exit_code(result) == 42);
+
+    result = exec(proc("true") | proc("false"));
+    assert(exec::exit_code(result) == 1);
+
+    result = exec(proc("false") | proc("true"));
+    assert(exec::exit_code(result) == 0);
+
+    result = exec(proc("sh", "-c", "kill -TERM $$"));
+    assert(exec::exit_code(result) == 143);
+}
+
 fn sequence ()
 {
     script := scripts_path + "/sequence.shl";
@@ -129,10 +157,11 @@ fn for_each()
 fn arrays()
 {
     script := scripts_path + "/array.shl";
-    pipeline := proc(shl, script, "one", "two");
-    result := exec::stdout_trim(exec(pipeline));
+    pipeline := proc(shl, script);
 
-    check_str("hello world\n[one, two]", result);
+    exec_result := exec(pipeline);
+    println(exec::exit_code(exec_result));
+    check_int(0, exec::exit_code(exec_result));
 }
 
 
@@ -153,8 +182,7 @@ fn rmv_wd(wd: str, create: bool) -> bool
 }
 
 
-# report result
-# - don't support overloading, templates or variants so need this abomination
+# don't support overloading or templates so need this abomination
 
 fn check_bool(expected: bool, result: bool)
 {

@@ -7,15 +7,70 @@ fn get_value() -> str
 
 fn get_index() -> int
 {
-    return 1;
+    return 2;
 }
 
-if (arg_count() != 2)  {
-    exit(1);
+init();
+remove();
+remove_at();
+size();
+is_empty();
+
+
+fn init()
+{
+    data := ["hello", " ", get_value(), " ", "!"];
+
+    if (data[get_index()] != "world") {
+        exit(1);
+    }
+
+    joined: str;
+    for (s in data) {
+        joined = joined + s; # TODO really need +=
+    }
+
+    assert (joined == "hello world !");
 }
 
-data := ["hello", get_value()];
-println(data[0], " ", data[get_index()]);
+fn remove()
+{
+    names := ["bob", "jim"];
 
-from_argv := [arg_str(0), arg_str(1)];
-println(from_argv);
+    array::append(ref names, ["bob"], "alice");
+
+    size := array::remove(ref names, ["bob", "alice"]);
+    assert (size == 1);
+}
+
+fn remove_at()
+{
+    names := ["bob", "jim", "bob", "alice"];
+
+    size := array::remove_at(ref names, 0); # ["jim", "bob", "alice"]
+    assert (size == 3);
+
+    size = array::remove_at(ref names, -2); # ["jim", "alice"]
+    assert (size == 2);
+}
+
+fn size()
+{
+    data := [1,2,3,4,5];
+    assert(array::size(data) == 5);
+
+    size := array::remove_at(ref data, 0, 3);
+    assert(array::size(data) == 2);
+    assert(array::size(data) == size);
+}
+
+fn is_empty()
+{
+    data := [1,2,3,4,5];
+    assert(!array::is_empty(data));
+
+    array::remove_at(ref data, 0, array::size(data));
+    assert(array::is_empty(data));
+
+    assert(!array::is_empty([1]));
+}

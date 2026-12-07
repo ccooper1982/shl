@@ -1,27 +1,28 @@
-names: str[];
 
-array::append(ref names, ["bob", "alice"]); # Valid
-array::append(ref names, [1, 2, 3]);       # Compile error
+pipeline := proc("/home/callum/projects/shl/build/shl", "/home/callum/projects/shl/tests/scripts/array.shl");
+
+exec_result := exec(pipeline);
+println(exec::exit_code(exec_result));
 
 
 /#
-names: str[];
-array::append(names, "bob", "jim");
-println(names);
+a := [1,2,3,4,5];
+assert(array::size(a) == 6, fmt("Expected {} elements, got {}", 6, array::size(a)));
 #/
 
-/#
+/# Need str::split() for this
+fn get_running_services() -> str[]
+{
+    pipeline := proc("systemctl", "list-units", "--type=service", "--state=running", "--no-legend", "--no-pager", "--plain")
+              | proc("awk", "{print $1}");
 
-a := ["1", "2", "3"];
+    result := exec(pipeline);
+    return str::split(exec::stdout_trim(result), "\n");
+}
 
-# Individual elements
-array::append(a, "4", "5");
+services := get_running_services();
 
-# Multiple arrays
-array::append(a, ["6", "7"], ["8"]);
-
-# Mixed arguments
-array::append(a, "9", ["10", "11"]);
-
-println(a);
+for (service in services) {
+    println(service);
+}
 #/

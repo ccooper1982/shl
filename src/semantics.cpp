@@ -341,9 +341,23 @@ VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const
   const auto supplied_arg_count = call.args.size();
   const auto expected_arg_count = is_variadic ? m_symbol_table.get_native_function_min_args(call.name) : resolved_func.params.size();
 
-  // fixed: arg counts must match
-  // variadic: arg count must be at least the minimum
-  if ((!is_variadic && supplied_arg_count != expected_arg_count) || (is_variadic && supplied_arg_count < expected_arg_count))
+  if (is_native_function)
+  {
+    const auto& native_def = m_symbol_table.get_native_function(call.name);
+
+    // only native functions can be variadic
+    if (is_variadic)
+    {
+      // arg count must be at least the minimum, and not greater than the max if defined
+      if ((supplied_arg_count < expected_arg_count) || (native_def.max_args && supplied_arg_count > *native_def.max_args))
+      {
+        issue::func_arg_count(ctx.issues, call);
+        return unresolved_type;
+      }
+    }
+  }
+
+  if ((!is_variadic && supplied_arg_count != expected_arg_count))
   {
     issue::func_arg_count(ctx.issues, call);
     return unresolved_type;

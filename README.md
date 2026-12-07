@@ -22,6 +22,17 @@ else {
 }
 ```
 
+```
+fn is_svc_running(name: str) -> bool
+{
+    result := exec(proc("systemctl", "show", name, "-p", "SubState", "--value"));
+    return exec::stdout_trim(result) == "running";
+}
+
+println(is_svc_running("iwd"));
+println(is_svc_running("sshd"));
+```
+
 # Aim
 - A programmer friendly scripting language
 - No config files or virtual environment
