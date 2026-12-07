@@ -1,3 +1,4 @@
+
 /#
 a := [1,2,3,4,5];
 array::remove_at(ref a, 2);
@@ -43,4 +44,33 @@ array::remove_at(ref a, 0, 1, 2);  # Too many arguments
 array::remove_at(ref a, "bob");    # Invalid index type
 array::remove_at(ref a, 0, 1.5);   # Invalid count type
 array::remove_at(ref [1,2], 0);    # Reference to temporary
+#/
+
+/#
+fn is_svc_running(name: str) -> bool
+{
+    result := exec(proc("systemctl", "show", name, "-p", "SubState", "--value"));
+    return exec::stdout_trim(result) == "running";
+}
+
+println(is_svc_running("iwd"));
+println(is_svc_running("sshd"));
+#/
+
+
+/# Need str::split() for this
+fn get_running_services() -> str[]
+{
+    pipeline := proc("systemctl", "list-units", "--type=service", "--state=running", "--no-legend", "--no-pager", "--plain")
+              | proc("awk", "{print $1}");
+
+    result := exec(pipeline);
+    return str::split(exec::stdout_trim(result), "\n");
+}
+
+services := get_running_services();
+
+for (service in services) {
+    println(service);
+}
 #/

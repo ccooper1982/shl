@@ -60,11 +60,10 @@ inline const std::map<std::string_view, NativeFunctionDef> NativeCoreFunctions
   create_function<core::env_exists>("env::exists", {{"name", NativeType::String}}, NativeType::Bool),
 
   // conversion
-  // TODO max_args = 1
-  create_var_function<core::to_int>("to_int", NativeType::Int, 1),
-  create_var_function<core::to_dec>("to_dec", NativeType::Decimal, 1),
-  create_var_function<core::to_bool>("to_bool", NativeType::Bool, 1),
-  create_var_function<core::to_str>("to_str", NativeType::String, 1),
+  create_var_function<core::to_int>("to_int", NativeType::Int, 1, 1),
+  create_var_function<core::to_dec>("to_dec", NativeType::Decimal, 1, 1),
+  create_var_function<core::to_bool>("to_bool", NativeType::Bool, 1, 1),
+  create_var_function<core::to_str>("to_str", NativeType::String, 1, 1),
 
   // argv
   create_function<core::get_argc>("arg_count", NativeType::Int),
