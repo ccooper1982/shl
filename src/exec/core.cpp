@@ -50,7 +50,17 @@ VarValue print(RuntimeContext& ctx, const std::span<const VarValue> args)
               std::print(", ");
             }
 
+            const bool is_str = std::get_if<ShlString>(&val->items[i]);
+
+            if (is_str) {
+              std::print("\"");
+            }
+
             print(ctx, std::span{&val->items[i], 1});
+
+            if (is_str) {
+              std::print("\"");
+            }
           }
 
           std::print("]");

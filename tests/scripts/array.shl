@@ -16,6 +16,7 @@ remove_at();
 size();
 is_empty();
 contains();
+compare();
 
 fn init()
 {
@@ -94,4 +95,19 @@ fn contains()
 
     empty: int[];
     assert(!array::contains(empty, 1));
+}
+
+fn compare()
+{
+    assert(["a"] == ["a"]);
+    assert(["a", "b", "c"] == ["a", "b", "c"]);
+    assert(["a", "b", "c"] != ["a", "b"]);
+    assert(["a", "b", "c"] != ["a", "", "c"]);
+
+    empty: str[];
+    assert(empty == empty);
+    assert(["a"] != empty);
+
+    assert([true,false] == [true,false]);
+    assert([true,false] != [true]);
 }

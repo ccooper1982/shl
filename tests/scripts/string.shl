@@ -1,0 +1,15 @@
+#! /home/callum/projects/shl/build/shl
+
+split();
+
+fn split()
+{
+    assert(str::split("a,b,c", ",") ==  ["a", "b", "c"]);
+    assert(str::split("a,,c", ",") ==  ["a", "", "c"]);
+    assert(str::split("a,", ",") ==  ["a", ""]);
+    assert(str::split("a::b", "::") ==  ["a", "b"]);
+    assert(str::split("asda\nbad\ncack", "\n") ==  ["asda", "bad", "cack"]);
+
+    empty: str[];
+    assert(str::split("", ",") == empty);
+}

@@ -100,6 +100,9 @@ concept AreShlArithmetic = IsShlArithmetic<T1> && IsShlArithmetic<T2> ;
 template<typename Op>
 concept IsStringOperation = std::disjunction_v<std::is_same<Op, std::plus<>>, std::is_same<Op, std::equal_to<>>, std::is_same<Op, std::not_equal_to<>>>;
 
+template<typename Op>
+concept IsArrayOperation = std::disjunction_v<std::is_same<Op, std::equal_to<>>, std::is_same<Op, std::not_equal_to<>>>;
+
 
 enum class NativeType
 {
@@ -122,13 +125,15 @@ struct UserType
   std::string_view name;
 };
 
-// TODO decide if shl supports user types. If not, rip out
+// TODO decide if shl will support user types. If not, rip out
 struct VarType
 {
   VarType() : m_type (NativeType::Unset)
   {}
 
-  VarType(const NativeType t) : m_type (t)
+  VarType(const NativeType t, const bool is_array = false)
+    : m_type (t)
+    , m_is_array(is_array)
   {}
 
   const auto& value() const { return m_type; }
@@ -257,6 +262,9 @@ VarValue make_value (T v)
   else if constexpr (std::floating_point<T>) {
     return ShlDec(v);
   }
+  else if constexpr (std::is_same_v<T, ShlString>) {
+    return ShlString(std::move(v));
+  }
   else if constexpr (std::is_convertible_v<T, ShlString>) {
     return ShlString(v);
   }
@@ -335,7 +343,7 @@ inline ResolvedSymbol make_variadic_param (const std::string_view name, const bo
 }
 
 template<auto F>
-auto create_function(std::string_view name, std::initializer_list<ResolvedSymbol> args, NativeType return_type)
+auto create_function(std::string_view name, std::initializer_list<ResolvedSymbol> args, VarType return_type)
 {
   using FunctionEntry = std::pair<std::string_view, NativeFunctionDef>;
 
@@ -345,7 +353,7 @@ auto create_function(std::string_view name, std::initializer_list<ResolvedSymbol
 
 /// Create a Fixed params function with no args
 template<auto F>
-auto create_function(std::string_view name, NativeType return_type)
+auto create_function(std::string_view name, VarType return_type)
 {
   return create_function<F>(name, {}, return_type);
 }
@@ -353,7 +361,7 @@ auto create_function(std::string_view name, NativeType return_type)
 
 // Create variadic function with defined params
 template<auto F>
-auto create_var_function(std::string_view name, std::initializer_list<ResolvedSymbol> params, NativeType return_type, size_t min_args, std::optional<size_t> max_params, NativeArgValidator&& validator)
+auto create_var_function(std::string_view name, std::initializer_list<ResolvedSymbol> params, VarType return_type, size_t min_args, std::optional<size_t> max_params, NativeArgValidator&& validator)
 {
   using FunctionEntry = std::pair<std::string_view, NativeFunctionDef>;
 
@@ -364,14 +372,14 @@ auto create_var_function(std::string_view name, std::initializer_list<ResolvedSy
 
 // Create variadic function with unlimited params
 template<auto F>
-auto create_var_function(std::string_view name, NativeType return_type, size_t min_params = 0, NativeArgValidator&& validator = nullptr)
+auto create_var_function(std::string_view name, VarType return_type, size_t min_params = 0, NativeArgValidator&& validator = nullptr)
 {
   return create_var_function<F>(name, {}, return_type, min_params, std::nullopt, std::move(validator));
 }
 
 // Create variadic function with min and max params
 template<auto F>
-auto create_var_function(std::string_view name, NativeType return_type, size_t min_params, size_t max_params, NativeArgValidator&& validator = nullptr)
+auto create_var_function(std::string_view name, VarType return_type, size_t min_params, size_t max_params, NativeArgValidator&& validator = nullptr)
 {
   return create_var_function<F>(name, {}, return_type, min_params, max_params, std::move(validator));
 }
