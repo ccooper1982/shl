@@ -24,6 +24,7 @@ shl_sources = files(
   'src/exec/proc.cpp',
   'src/exec/executor.cpp',
   'src/exec/file.cpp',
+  'src/exec/string.cpp',
   'src/main.cpp',
   'src/parser.cpp',
   'src/semantics.cpp',
@@ -55,6 +56,7 @@ shl_tests = executable(
         'src/exec/proc.cpp',
         'src/exec/executor.cpp',
         'src/exec/file.cpp',
+        'src/exec/string.cpp',
         'grammar/src/parser.c'
   ),
   include_directories: include_dirs,

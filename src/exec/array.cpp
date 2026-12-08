@@ -1,5 +1,3 @@
-#include "shl/functional.hpp"
-#include <cstdlib>
 #include <shl/exec/array.hpp>
 
 #include <algorithm>
