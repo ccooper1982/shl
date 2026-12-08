@@ -716,11 +716,15 @@ VarType Semantics::process_operator(Context& ctx, const VarType& left_type, cons
   VarType result_type{};
   bool valid{};
 
-  // check for Void first, to highlight that, rather than differing types
   if (left_type == Void || right_type == Void) {
     issue::binary_operands_void(ctx.issues, expr);
   }
   else if (expr.op != Pipe && left_type != right_type) {
+    // pipe is the only operator that allows different types for:
+    // pipeline := proc("ls") | other_pipeline;
+    issue::binary_operands_invalid(ctx.issues, expr);
+  }
+  else if (left_type.is_array() && !(expr.op == BinaryOperator::Equal || expr.op == BinaryOperator::NotEqual)) {
     issue::binary_operands_invalid(ctx.issues, expr);
   }
   else
@@ -759,6 +763,7 @@ VarType Semantics::process_operator(Context& ctx, const VarType& left_type, cons
         valid = (left_type == Process || left_type == Pipeline) &&
                 (right_type == Process || right_type == Pipeline);
         result_type = Pipeline;
+        break;
     }
 
     if (!valid) {
