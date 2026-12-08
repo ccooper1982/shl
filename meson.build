@@ -10,6 +10,7 @@ project(
 
 add_project_arguments(
   '-Werror=return-local-addr',
+  '-Wimplicit-fallthrough',
   language: 'cpp',
 )
 
