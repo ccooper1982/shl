@@ -27,7 +27,7 @@ static bool startup_valid(const int argc, char **& argv)
 {
   if (geteuid() == 0)
   {
-    std::cerr << "You may regret this, so it's currently disallowed\n";
+    std::cerr << "You may regret this: executing as root is disallowed during early development\n";
     return false;
   }
 

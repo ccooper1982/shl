@@ -100,6 +100,9 @@ concept AreShlArithmetic = IsShlArithmetic<T1> && IsShlArithmetic<T2> ;
 template<typename Op>
 concept IsStringOperation = std::disjunction_v<std::is_same<Op, std::plus<>>, std::is_same<Op, std::equal_to<>>, std::is_same<Op, std::not_equal_to<>>>;
 
+template<typename Op>
+concept IsArrayOperation = std::disjunction_v<std::is_same<Op, std::equal_to<>>, std::is_same<Op, std::not_equal_to<>>>;
+
 
 enum class NativeType
 {

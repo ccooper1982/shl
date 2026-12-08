@@ -1,7 +1,26 @@
 
+fn get_running_services() -> str[]
+{
+    pipeline := proc("systemctl", "list-units", "--type=service", "--state=running", "--no-legend", "--no-pager", "--plain")
+              | proc("awk", "{print $1}");
 
-data := [1,2,3,4,5];
-println(array::contains(data, 3, 5));
+    result := exec(pipeline);
+    return str::split(exec::stdout_trim(result), "\n");
+}
+
+services := get_running_services();
+
+println(fmt("{} services running", array::size(services)));
+
+if (array::contains(services, "iwd.service", "systemd-resolved.service")) {
+    println("Wireless and DNS services are running");
+}
+
+# assert(array::contains(services, "iwd.service", "systemd-resolved.service"));
+
+#for (service in services) {
+    #println(service);
+#}
 
 
 /#

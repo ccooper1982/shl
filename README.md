@@ -1,43 +1,40 @@
 # shl
 SHell Language, an alternative for shell scripting.
 
+- Build a pipeline with `proc()` and execute with `exec()`
 ```
-# Count numbers containing the digit 5
-pipeline := proc("seq", 1, 100)
-          | proc("grep", 5)
-          | proc("wc", "-l");
+# count numbers containing the digit 5
+pipeline := proc("seq", 1, 100) | proc("grep", 5) | proc("wc", "-l");
 
 result := exec(pipeline);
 println("Matching numbers: ", exec::stdout_trim(result));
-
-# Generate a random number between 1 and 100
-result = exec(proc("shuf", "-i", "1-100", "-n", 1));
-number := to_int(exec::stdout_trim(result));
-
-if (number > 50) {
-    println(number, " - You win!");
-}
-else {
-    println(number, " - Better luck next time!");
-}
 ```
 
+- Get running services, splitting the result into an array
 ```
-fn is_svc_running(name: str) -> bool
+fn get_running_services() -> str[]
 {
-    result := exec(proc("systemctl", "show", name, "-p", "SubState", "--value"));
-    return exec::stdout_trim(result) == "running";
+  pipeline := proc("systemctl", "list-units", "--type=service", "--state=running", "--no-legend", "--no-pager", "--plain")
+            | proc("awk", "{print $1}");
+
+  result := exec(pipeline);
+  return str::split(exec::stdout_trim(result), "\n");
 }
 
-println(is_svc_running("iwd"));
-println(is_svc_running("sshd"));
+services := get_running_services();
+
+println(fmt("{} services running", array::size(services)));
+
+if (array::contains(services, "iwd.service", "systemd-resolved.service")) {
+    println("Wireless and DNS services are running");
+}
 ```
 
 # Aim
 - A programmer friendly scripting language
-- No config files or virtual environment
-- Integrated knowledge of pipes and processes
 - No memory management
+- No configuration or virtual environment
+- Integrated knowledge of pipes and processes
 - Type safety
 
 

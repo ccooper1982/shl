@@ -78,14 +78,18 @@ inline VarValue do_binary_operator (const VarValue& lhs, const VarValue& rhs, Op
     constexpr bool is_arithmetic = AreShlArithmetic<L,R>;
     constexpr bool is_boolean = AreSame<L,R,ShlBool>;
     constexpr bool is_strings = AreSame<L,R,ShlString> && IsStringOperation<OpF>;
+    constexpr bool is_array = AreSame<L,R,ShlArrayPtr> && IsArrayOperation<OpF>;
 
-    if constexpr (!(is_arithmetic || is_strings || is_boolean)) {
+    if constexpr (!(is_arithmetic || is_strings || is_boolean || is_array)) {
       throw std::logic_error{"Called do_binary_operator() on unsupported type"};
     }
     else if constexpr (is_arithmetic) {
       return do_binary_arithmetic(val_l, val_r, op);
     }
-    else if constexpr (!IsShlArray<L> || !IsShlArray<R>){
+    else if constexpr(is_array) {
+      return make_value(op(val_l->items, val_r->items));
+    }
+    else {
       return op(val_l, val_r);
     }
   };
