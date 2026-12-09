@@ -120,6 +120,17 @@ enum class NativeType
 
 inline constexpr const auto unresolved_type = NativeType::Unset;
 
+inline static const std::map<const std::string_view, const NativeType> NativeTypes = {
+  {"int",   NativeType::Int},
+  {"dec",   NativeType::Decimal},
+  {"bool",  NativeType::Bool},
+  {"str",   NativeType::String},
+  {"void",  NativeType::Void},
+  {"pipeline",    NativeType::Pipeline},
+  {"process",     NativeType::Process},
+  {"exec_result", NativeType::ExecResult}
+};
+
 
 struct UserType
 {

@@ -48,16 +48,6 @@ struct Scope
 /// exit_scope() pops from the stack.
 class SymbolTable
 {
-  inline static const std::map<const std::string_view, const NativeType> NativeTypes = {
-    {"int",   NativeType::Int},
-    {"dec",   NativeType::Decimal},
-    {"bool",  NativeType::Bool},
-    {"str",   NativeType::String},
-    {"void",  NativeType::Void}
-  };
-
-  // static const std::vector<
-
 public:
   SymbolTable() = default;
   ~SymbolTable() = default;
