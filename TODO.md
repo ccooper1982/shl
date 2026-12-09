@@ -17,10 +17,9 @@
 - `path::perms(path: str) -> int` - get permissions
 
 ## String
+- `str::join(s: str[], delim: str) -> str`
 - `str::is_empty(s: str) -> bool`
 - `str::size(s: str) -> int`
-- `str::split(s: str[], delim: str) -> str[]`
-- `str::join(s: str[], delim: str) -> str`
 - `str::trim(s: str) -> str`
 - `str::iequals(s: str) -> bool`
 - `str::contains(s: str, value: str) -> bool`

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <map>
+#include <stdexcept>
 #include <string>
 #include <system_error>
 #include <variant>
@@ -137,6 +138,14 @@ struct VarType
   {}
 
   const auto& value() const { return m_type; }
+
+  NativeType native_type() const
+  {
+    if (!is_type<NativeType>()) {
+      throw std::logic_error{"VarType::native_type() called on non-NativeType"};
+    }
+    return std::get<NativeType>(m_type);
+  }
 
   bool is_array() const
   {
