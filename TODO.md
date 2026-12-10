@@ -11,7 +11,6 @@
 - `array::contains_sorted()` - implemented with binary_search()
 
 ## Filesystem
-- `path::list(path: str, filename_only: bool = true) -> str[]` - not recursive
 - `file::create_sym(src: str, target: str)`
 - `file::set_perms(path: str, perms: int)` - set permissions
 - `path::perms(path: str) -> int` - get permissions

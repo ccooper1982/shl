@@ -28,13 +28,13 @@ environment();
 filesystem_create();
 filesystem_rmv();
 filesystem_type();
+filesystem_list();
 format();
 arrays();
 for_each();
 strings();
 
-exec(proc("rm", "-rf", tests_wd));
-
+rmv_wd(tests_wd, false);
 
 # tests
 
@@ -132,6 +132,41 @@ fn filesystem_type ()
     assert(file::create(wd+"/file1.txt"));
     assert(!path::is_dir(wd+"/file1.txt"));
     assert(path::is_file(wd+"/file1.txt"));
+}
+
+fn filesystem_list()
+{
+    wd := tests_wd + "/fs_list";
+
+    assert(rmv_wd(wd, true));
+    assert(dir::create(wd));
+
+    assert(array::size(path::list(wd)) == 0);
+
+    assert(file::create(wd+"/f1.txt"));
+    assert(file::create(wd+"/f2.txt"));
+    assert(dir::create(wd+"/d1"));
+    assert(dir::create(wd+"/d2"));
+
+    files := path::list(wd, true);
+    assert(array::size(files) == 4);
+
+    n_files := 0;
+    n_dirs := 0;
+
+    for(file in files)
+    {
+        if (path::is_dir(file)) {
+            ++n_dirs;
+        }
+
+        if (path::is_file(file)) {
+            ++n_files;
+        }
+    }
+
+    assert(n_dirs == 2);
+    assert(n_files == 2);
 }
 
 fn format()
