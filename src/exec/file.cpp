@@ -89,4 +89,40 @@ namespace file
     }
     return result;
   }
+
+  VarValue list(RuntimeContext& rc, const std::span<const VarValue> args)
+  {
+    rc.err_code.clear();
+
+    const auto& path = std::get<ShlString>(args[0]);
+    const bool full_path = args.size() == 2 && std::get<ShlBool>(args[1]);
+
+    auto result = std::make_shared<ShlArray>();
+    auto dir = fs::absolute(expand_path(path), rc.err_code);
+
+    if (rc.err_code) {
+      return result;
+    }
+
+    fs::directory_iterator it{dir, rc.err_code};
+    const fs::directory_iterator end;
+
+    while (!rc.err_code && it != end)
+    {
+      result->items.emplace_back(full_path ? it->path().string() : it->path().filename().string());
+      it.increment(rc.err_code);
+    }
+
+    if (rc.err_code) {
+      result->items.clear();
+    }
+
+    return result;
+  }
+
+  bool list_validate(const std::span<const VarType> args)
+  {
+    return args[0] == NativeType::String &&
+          (args.size() == 1 || args[1] == NativeType::Bool);
+  }
 }

@@ -1,6 +1,8 @@
 #! /home/callum/projects/shl/build/shl
 
 split();
+join();
+
 
 fn split()
 {
@@ -12,4 +14,21 @@ fn split()
 
     empty: str[];
     assert(str::split("", ",") == empty);
+}
+
+
+fn join()
+{
+    strs := ["a", "b", "c"];
+    assert(str::join(strs, ",") == "a,b,c");
+    assert(str::join(strs, "::") == "a::b::c");
+
+    nums := [1,2,3];
+    assert(str::join(nums, ",") == "1,2,3");
+
+    empty_nums: int[];
+    assert(str::join(empty_nums, ",") == "");
+
+    empty_strs: str[];
+    assert(str::join(empty_strs, ",") == "");
 }

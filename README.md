@@ -28,6 +28,8 @@ println(fmt("{} services running", array::size(services)));
 if (array::contains(services, "iwd.service", "systemd-resolved.service")) {
     println("Wireless and DNS services are running");
 }
+
+println(fmt("Running services ({}):\n{}", array::size(services), str::join(services, "\n")));
 ```
 
 # Aim

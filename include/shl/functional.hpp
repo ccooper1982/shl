@@ -1,11 +1,13 @@
 #pragma once
 
+#include <algorithm>
 #include <map>
+#include <stdexcept>
 #include <string>
 #include <system_error>
+#include <type_traits>
 #include <variant>
 #include <vector>
-#include <type_traits>
 
 #include <shl/common.hpp>
 #include <shl/exceptions.hpp>
@@ -119,6 +121,17 @@ enum class NativeType
 
 inline constexpr const auto unresolved_type = NativeType::Unset;
 
+inline static const std::map<const std::string_view, const NativeType> NativeTypes = {
+  {"int",   NativeType::Int},
+  {"dec",   NativeType::Decimal},
+  {"bool",  NativeType::Bool},
+  {"str",   NativeType::String},
+  {"void",  NativeType::Void},
+  {"pipeline",    NativeType::Pipeline},
+  {"process",     NativeType::Process},
+  {"exec_result", NativeType::ExecResult}
+};
+
 
 struct UserType
 {
@@ -137,6 +150,14 @@ struct VarType
   {}
 
   const auto& value() const { return m_type; }
+
+  NativeType native_type() const
+  {
+    if (!is_type<NativeType>()) {
+      throw std::logic_error{"VarType::native_type() called on non-NativeType"};
+    }
+    return std::get<NativeType>(m_type);
+  }
 
   bool is_array() const
   {
@@ -167,6 +188,11 @@ struct VarType
     return is_type<NativeType>() && *(value_as<NativeType>()) == t;
   }
 
+  bool is_array_of(const NativeType t) const
+  {
+    return is_type(t) && is_array();
+  }
+
   explicit operator bool() const
   {
     return !is_type(NativeType::Unset);
@@ -176,7 +202,6 @@ private:
   std::variant<NativeType, UserType> m_type;
   bool m_is_array{};
 };
-
 
 
 inline bool operator==([[maybe_unused]] const UserType& a, [[maybe_unused]] const UserType& b)
@@ -189,6 +214,19 @@ inline bool operator==(const VarType& a, const VarType& b)
   return a.value() == b.value();
 }
 
+
+inline bool same_type(const std::span<const VarType>& types, const std::optional<const VarType>& expected_type = {})
+{
+  if (types.empty()) {
+    return false;
+  }
+
+  const auto type = expected_type.value_or(types.front());
+  return rg::all_of(types, [type](const VarType& var_type)
+         {
+           return var_type == type;
+         });
+}
 
 inline std::string_view to_string(const NativeType t)
 {

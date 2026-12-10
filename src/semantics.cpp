@@ -671,6 +671,9 @@ VarType Semantics::process_operator(Context& ctx, const VarType& operand_type, c
   if (operand_type == Void) {
     issue::unary_operand_void(ctx.issues, expr);
   }
+  else if (operand_type.is_array()) {
+    issue::unary_operand_invalid(ctx.issues, expr);
+  }
   else
   {
     switch (expr.op)

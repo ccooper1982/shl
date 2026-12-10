@@ -6,10 +6,10 @@
 namespace array
 {
   // append //
+
   /// the first arg is an array, thereafter the args can be array or scalar:
   ///   my_array := ["a", "b"];
-  ///   another_array := ["c"];
-  ///   append::array(my_array, another_array, "d");
+  ///   array::append(ref my_array, ["c", "d"], "e");
   VarValue append(RuntimeContext&, const std::span<const VarValue> args)
   {
     auto& dest = std::get<ShlArrayPtr>(args[0]);
@@ -45,11 +45,7 @@ namespace array
       return false;
     }
 
-    const auto element_type = args.front();
-    return rg::all_of(args.subspan(1), [&element_type](const VarType& type)
-           {
-             return type == element_type;
-           });
+    return same_type(args);
   }
 
   // remove //
@@ -95,11 +91,7 @@ namespace array
       return false;
     }
 
-    const auto element_type = args.front();
-    return rg::all_of(args.subspan(1), [&element_type](const VarType& type)
-           {
-             return type == element_type;
-           });
+    return same_type(args);
   }
 
   // remove at //
@@ -138,12 +130,15 @@ namespace array
 
   bool remove_at_validate(const std::span<const VarType> args)
   {
+    // array
     if (!args.front().is_array()) {
       return false;
     }
+    // position
     if (args[1] != NativeType::Int) {
       return false;
     }
+    // count
     if (args.size() == 3 && args[2] != NativeType::Int) {
       return false;
     }
@@ -187,10 +182,6 @@ namespace array
       return false;
     }
 
-    const auto element_type = args.front();
-    return rg::all_of(args.subspan(1), [&element_type](const VarType& type)
-           {
-             return type == element_type;
-           });
+    return same_type(args);
   }
 }

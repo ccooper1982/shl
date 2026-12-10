@@ -1,11 +1,10 @@
-
 fn get_running_services() -> str[]
 {
-    pipeline := proc("systemctl", "list-units", "--type=service", "--state=running", "--no-legend", "--no-pager", "--plain")
-              | proc("awk", "{print $1}");
+  pipeline := proc("systemctl", "list-units", "--type=service", "--state=running", "--no-legend", "--no-pager", "--plain")
+            | proc("awk", "{print $1}");
 
-    result := exec(pipeline);
-    return str::split(exec::stdout_trim(result), "\n");
+  result := exec(pipeline);
+  return str::split(exec::stdout_trim(result), "\n");
 }
 
 services := get_running_services();
@@ -16,31 +15,19 @@ if (array::contains(services, "iwd.service", "systemd-resolved.service")) {
     println("Wireless and DNS services are running");
 }
 
-# assert(array::contains(services, "iwd.service", "systemd-resolved.service"));
-
-#for (service in services) {
-    #println(service);
-#}
-
+println(fmt("Running services ({}):\n{}", array::size(services), str::join(services, "\n")));
 
 /#
-a := [1,2,3,4,5];
-assert(array::size(a) == 6, fmt("Expected {} elements, got {}", 6, array::size(a)));
-#/
+data := ["a", "b", "c"];
+println(str::join(data, ","));
+println(str::join(data, "::"));
 
-/# Need str::split() for this
-fn get_running_services() -> str[]
-{
-    pipeline := proc("systemctl", "list-units", "--type=service", "--state=running", "--no-legend", "--no-pager", "--plain")
-              | proc("awk", "{print $1}");
+nums := [1,2,3];
+println(str::join(nums, ","));
 
-    result := exec(pipeline);
-    return str::split(exec::stdout_trim(result), "\n");
-}
+empty_nums: int[];
+println(str::join(empty_nums, ","));
 
-services := get_running_services();
-
-for (service in services) {
-    println(service);
-}
+empty_data: str[];
+println(str::join(empty_data, ","));
 #/
