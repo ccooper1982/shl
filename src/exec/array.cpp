@@ -1,4 +1,7 @@
+
+#include "shl/functional.hpp"
 #include <shl/exec/array.hpp>
+#include <shl/exec/operators.hpp>
 
 #include <algorithm>
 #include <variant>
@@ -126,6 +129,28 @@ namespace array
     items.erase(start, std::next(start, clamped_count));
 
     return make_value(items.size());
+  }
+
+  // sort //
+  VarValue sort(RuntimeContext&, const std::span<const VarValue> args)
+  {
+    const auto& array = std::get<ShlArrayPtr>(args[0]);
+    const auto sort_desc = args.size() == 2 && !std::get<ShlBool>(args[1]);
+
+    auto asc = [](const VarValue& l, const VarValue& r) { return l < r; } ;
+    auto desc = [](const VarValue& l, const VarValue& r) { return l > r; } ;
+
+    rg::sort(array->items, sort_desc ? desc : asc);
+
+    return make_void_value();
+  }
+
+  bool sort_validate(const std::span<const VarType> args)
+  {
+    if (!args.front().is_array()) {
+      return false;
+    }
+    return args.size() == 1 || (args[1] == NativeType::Bool);
   }
 
   bool remove_at_validate(const std::span<const VarType> args)

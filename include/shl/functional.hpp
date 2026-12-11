@@ -59,6 +59,8 @@ struct ShlArray
   std::vector<VarValue> items;
 };
 
+template<typename T, typename... Ts>
+concept IsOneOf = (std::same_as<T, Ts> || ...);
 
 template<typename T1, typename T2, typename ShlType>
 concept AreSame = std::is_same_v<T1, ShlType> && std::is_same_v<T2, ShlType> ;
@@ -82,10 +84,10 @@ template<typename T>
 concept IsShlArray = std::is_same_v<T, std::shared_ptr<ShlArray>>;
 
 template<typename T>
-concept IsShlSimpleType = std::disjunction_v<std::is_same<T, ShlString>, std::is_same<T, ShlInt>, std::is_same<T, ShlDec>, std::is_same<T, ShlBool>>;
+concept IsShlSimpleType = IsOneOf<T, ShlString, ShlInt, ShlDec, ShlBool>;
 
 template<typename T>
-concept IsShlType = IsShlSimpleType<T> || IsShlArray<T> || std::disjunction_v<std::is_same<T, Process>, std::is_same<T, Pipeline>, std::is_same<T, ExecResult>>;
+concept IsShlType = IsShlSimpleType<T> || IsShlArray<T> || IsOneOf<T, Process, Pipeline, ExecResult>;
 
 template<typename T1, typename T2>
 concept AreShlInteger = AreSame<T1, T2, ShlInt>;
@@ -100,10 +102,11 @@ template<typename T1, typename T2>
 concept AreShlArithmetic = IsShlArithmetic<T1> && IsShlArithmetic<T2> ;
 
 template<typename Op>
-concept IsStringOperation = std::disjunction_v<std::is_same<Op, std::plus<>>, std::is_same<Op, std::equal_to<>>, std::is_same<Op, std::not_equal_to<>>>;
+concept IsStringOperation = IsOneOf<Op, std::plus<>, std::equal_to<>, std::not_equal_to<>,
+                                        std::less<>,std::less_equal<>, std::greater<>,std::greater_equal<>>;
 
 template<typename Op>
-concept IsArrayOperation = std::disjunction_v<std::is_same<Op, std::equal_to<>>, std::is_same<Op, std::not_equal_to<>>>;
+concept IsArrayOperation = IsOneOf<Op, std::equal_to<>, std::not_equal_to<>>;
 
 
 enum class NativeType
@@ -191,6 +194,13 @@ struct VarType
   bool is_array_of(const NativeType t) const
   {
     return is_type(t) && is_array();
+  }
+
+  VarType element_type() const
+  {
+    auto type = *this;
+    type.is_array(false);
+    return type;
   }
 
   explicit operator bool() const

@@ -852,43 +852,17 @@ void Semantics::process_while(Context& ctx, const AstNode& parent, const NodeBlo
 
 void Semantics::process_for_each(Context& ctx, const AstNode& parent, const NodeBlock& block, const LoopForEach& loop)
 {
-  // if the iterable is a function call, handle_expression() returns the element type, not an array
-  const auto element_type = handle_expression(ctx, parent, block, *loop.iterable);
+  const auto iterable_type = handle_expression(ctx, parent, block, *loop.iterable);
 
-  if (!element_type) {
+  if (!iterable_type) {
     return;
   }
 
-  if (loop.iterable->is_expr_type(ExpressionType::VariableUse))
-  {
-    if (!m_symbol_table.has_visible_variable(loop.iterable_name, block, loop.iterable->source.start))
-    {
-      issue::var_unknown(ctx.issues, parent, loop.iterable_name);
-      return;
-    }
-
-    const auto iterable_type = m_symbol_table.get_variable(loop.iterable_name, block);
-    if (!iterable_type.type.is_array())
-    {
-      issue::foreach_iterable_type(ctx.issues, *loop.iterable);
-      return;
-    }
-  }
-  else if (loop.iterable->is_expr_type(ExpressionType::FuncCall))
-  {
-    // TODO after doing, I realised functions cannot return an array.
-    const auto& func_name = static_cast<const FunctionCall&>(*loop.iterable).name;
-    if (m_symbol_table.has_function(func_name) && !m_symbol_table.get_function(func_name).return_type.is_array())
-    {
-      issue::foreach_iterable_type(ctx.issues, *loop.iterable);
-      return;
-    }
-  }
-  else if (!loop.iterable->is_expr_type(ExpressionType::Array))
+  if (!iterable_type.is_array())
   {
     issue::foreach_iterable_type(ctx.issues, *loop.iterable);
     return;
   }
 
-  process_loop_block(ctx, parent, loop, element_type);
+  process_loop_block(ctx, parent, loop, iterable_type.element_type());
 }
