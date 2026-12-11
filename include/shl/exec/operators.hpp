@@ -117,13 +117,14 @@ inline VarValue operator*(const VarValue& lhs, const VarValue& rhs)
   return do_binary_operator(lhs, rhs, std::multiplies<>{});
 }
 
+
+// binary comparison //
+
 inline bool operator<(const VarValue& lhs, const VarValue& rhs)
 {
   const auto result = do_binary_operator(lhs, rhs, std::less<>{});
   return std::get<ShlBool>(result);
 }
-
-// binary comparison //
 
 inline bool operator<=(const VarValue& lhs, const VarValue& rhs)
 {
@@ -154,6 +155,7 @@ inline bool operator!=(const VarValue& lhs, const VarValue& rhs)
   const auto result = do_binary_operator(lhs, rhs, std::not_equal_to<>{});
   return std::get<ShlBool>(result);
 }
+
 
 // logical //
 

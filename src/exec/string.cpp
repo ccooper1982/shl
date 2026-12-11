@@ -31,7 +31,7 @@ namespace str
 
   bool split_validate(const std::span<const VarType> args)
   {
-    return args[0] == NativeType::String  && !args[0].is_array() &&
+    return args[0] == NativeType::String && !args[0].is_array() &&
            args[1] == NativeType::String && !args[1].is_array();
   }
 

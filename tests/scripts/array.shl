@@ -17,6 +17,8 @@ size();
 is_empty();
 contains();
 compare();
+sort();
+
 
 fn init()
 {
@@ -110,4 +112,27 @@ fn compare()
 
     assert([true,false] == [true,false]);
     assert([true,false] != [true]);
+}
+
+fn sort()
+{
+    ints := [3,1,2,2,1];
+
+    array::sort(ref ints);
+    assert(ints == [1,1,2,2,3]);
+
+    array::sort(ref ints, false);
+    assert(ints == [3,2,2,1,1]);
+
+    strs := ["bob", "mary", "alf", "jim"];
+
+    array::sort(ref strs);
+    assert(strs == ["alf", "bob", "jim", "mary"]);
+
+    array::sort(ref strs, false);
+    assert(strs == ["mary", "jim", "bob", "alf"]);
+
+    empty :int[];
+    array::sort(ref empty);
+    assert(array::is_empty(empty));
 }

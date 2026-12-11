@@ -6,11 +6,11 @@
 - `prompt(msg: str) -> str` - read user input
 
 ## Array
-- `array::sort(array: T[])`
 - `array::intersect(a: T[], b: T[]) -> T[]`
 - `array::contains_sorted()` - implemented with binary_search()
 
 ## Filesystem
+- `path::filename()`
 - `file::create_sym(src: str, target: str)`
 - `file::set_perms(path: str, perms: int)` - set permissions
 - `path::perms(path: str) -> int` - get permissions

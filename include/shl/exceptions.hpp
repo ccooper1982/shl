@@ -36,8 +36,12 @@ public:
 
   }
 
-  bool has_region() const { return m_region.end != 0 && m_region.start != 0; }
-  const SourceRegion& region() const {  return m_region; }
+  bool has_region() const
+  {
+    return m_region.end > m_region.start;
+  }
+
+  const SourceRegion& region() const { return m_region; }
 
 private:
   SourceRegion m_region{};
