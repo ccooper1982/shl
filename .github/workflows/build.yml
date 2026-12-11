@@ -27,7 +27,7 @@ jobs:
         run: tree-sitter generate
 
       - name: Configure
-        run: meson setup build -Dwerror=true
+        run: meson setup build -Dwerror=true --buildtype=release
         env:
           CC: clang
           CXX: clang++
