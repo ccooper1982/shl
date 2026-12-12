@@ -316,10 +316,19 @@ void Semantics::process_variable_assign(Context& ctx, const NodeBlock& block, co
   }
 
   const auto var_type = m_symbol_table.get_variable(assign.name, block).type;
-  const auto assign_type = handle_expression(ctx, assign, block, *assign.expr);
 
-  if (assign_type != var_type)
-  {
+  // when assigning an empty array to an existing array:
+  //   d := [1,2,3];
+  //   d = []; # <---
+  // handle_expression() will return unresolved_type for `[]` since the type can't be inferred
+  if (var_type.is_array() && assign.expr->is_expr_type(ExpressionType::Array)
+                          && static_cast<const ArrayLiteral&>(*assign.expr).items.empty()) {
+    return;
+  }
+
+  const auto assign_expr_type = handle_expression(ctx, assign, block, *assign.expr);
+
+  if (assign_expr_type != var_type) {
     issue::var_assign_type_differ(ctx.issues, assign);
   }
 }

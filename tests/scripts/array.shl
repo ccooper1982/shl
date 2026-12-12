@@ -11,6 +11,7 @@ fn get_index() -> int
 }
 
 init();
+append();
 remove();
 remove_at();
 size();
@@ -34,6 +35,25 @@ fn init()
     }
 
     assert (joined == "hello world !");
+
+    data = [];
+    assert(array::is_empty(data));
+
+    empty: int[];
+    assert(array::is_empty(empty));
+}
+
+fn append()
+{
+    data := [1,2,3];
+
+    assert(data == [1,2,3]);
+
+    array::append(ref data, 4);
+    assert(data == [1,2,3,4]);
+
+    array::append(ref data, 5,6,7,8);
+    assert(data == [1,2,3,4,5,6,7,8]);
 }
 
 fn remove()
@@ -107,7 +127,7 @@ fn compare()
     assert(["a", "b", "c"] != ["a", "", "c"]);
 
     empty: str[];
-    assert(empty == empty);
+    assert(array::is_empty(empty));
     assert(["a"] != empty);
 
     assert([true,false] == [true,false]);
