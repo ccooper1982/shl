@@ -52,25 +52,25 @@ namespace file
     return !rc.err_code;
   }
 
-  VarValue path_exists(RuntimeContext& rc, const std::span<const VarValue> args)
+  VarValue exists(RuntimeContext& rc, const std::span<const VarValue> args)
   {
     const fs::path path {expand_path(std::get<ShlString>(args[0]))};
     return fs::exists(path, rc.err_code) && !rc.err_code;
   }
 
-  VarValue path_rmv(RuntimeContext& rc, const std::span<const VarValue> args)
+  VarValue rmv(RuntimeContext& rc, const std::span<const VarValue> args)
   {
     fs::remove(expand_path(std::get<ShlString>(args[0])), rc.err_code);
     return !rc.err_code;
   }
 
-  VarValue path_rmv_dir(RuntimeContext& rc, const std::span<const VarValue> args)
+  VarValue rmv_dir(RuntimeContext& rc, const std::span<const VarValue> args)
   {
     fs::remove_all(expand_path(std::get<ShlString>(args[0])), rc.err_code);
     return !rc.err_code;
   }
 
-  VarValue path_is_file(RuntimeContext& rc, const std::span<const VarValue> args)
+  VarValue is_file(RuntimeContext& rc, const std::span<const VarValue> args)
   {
     const bool result = fs::is_regular_file(expand_path(std::get<ShlString>(args[0])), rc.err_code);
 
@@ -80,7 +80,7 @@ namespace file
     return result;
   }
 
-  VarValue path_is_dir(RuntimeContext& rc, const std::span<const VarValue> args)
+  VarValue is_dir(RuntimeContext& rc, const std::span<const VarValue> args)
   {
     const bool result = fs::is_directory(expand_path(std::get<ShlString>(args[0])), rc.err_code);
 
@@ -93,8 +93,26 @@ namespace file
 
   VarValue filename(RuntimeContext&, const std::span<const VarValue> args)
   {
-    const auto& path = std::get<ShlString>(args[0]);
-    return make_value(fs::path{path}.filename().string());
+    const auto path = std::get<ShlString>(args[0]);
+    return fs::path{path}.filename().string();
+  }
+
+  VarValue parent(RuntimeContext&, const std::span<const VarValue> args)
+  {
+    const auto path = fs::path{std::get<ShlString>(args[0])};
+    return path.parent_path().string();
+  }
+
+  VarValue extension(RuntimeContext&, const std::span<const VarValue> args)
+  {
+    const auto path = fs::path{std::get<ShlString>(args[0])};
+    return path.extension().string();
+  }
+
+  VarValue stem(RuntimeContext&, const std::span<const VarValue> args)
+  {
+    const auto path = fs::path{std::get<ShlString>(args[0])};
+    return path.stem().string();
   }
 
 

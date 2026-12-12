@@ -20,7 +20,9 @@ rmv();
 type();
 list();
 filename();
-
+parent();
+extension();
+stem();
 
 rmv_wd(tests_wd, false);
 
@@ -126,4 +128,32 @@ fn filename()
     assert(path::filename("/") == "");
     assert(path::filename(".gitignore") == ".gitignore");
     assert(path::filename("") == "");
+}
+
+fn parent()
+{
+    assert(path::parent("/etc/abc.conf") == "/etc");
+    assert(path::parent("abc.conf") == "");
+}
+
+fn extension()
+{
+    assert(path::extension("/etc/abc.conf") == ".conf");
+    assert(path::extension("abc.conf") == ".conf");
+    assert(path::extension("archive.tar.gz") == ".gz");
+    assert(path::extension(".gitignore") == "");
+    assert(path::extension("foo.") == ".");
+    assert(path::extension("/etc/") == "");
+    assert(path::extension("/") == "");
+}
+
+fn stem()
+{
+    assert(path::stem("/etc/abc.conf") == "abc");
+    assert(path::stem("abc.conf") == "abc");
+    assert(path::stem("archive.tar.gz") == "archive.tar");
+    assert(path::stem(".gitignore") == ".gitignore");
+    assert(path::stem("foo.") == "foo");
+    assert(path::stem("/etc/") == "");
+    assert(path::stem("/") == "");
 }
