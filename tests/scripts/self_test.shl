@@ -25,16 +25,11 @@ exec(proc("rm", "-rf", tests_wd));
 procs();
 sequence();
 environment();
-filesystem_create();
-filesystem_rmv();
-filesystem_type();
-filesystem_list();
+filesystem();
 format();
 arrays();
 for_each();
 strings();
-
-rmv_wd(tests_wd, false);
 
 # tests
 
@@ -79,94 +74,11 @@ fn environment ()
     assert(result == "hello world");
 }
 
-fn filesystem_create ()
+fn filesystem ()
 {
-    wd_dir := tests_wd + "/fs_create";
-    assert(rmv_wd(wd_dir, false));
-
-    # create
-    assert(!path::exists(wd_dir));
-    assert(dir::create(wd_dir));
-    assert(path::exists(wd_dir));
-
-    # root required
-    need_root_path := "/etc/i_need_root";
-
-    assert(!file::create(need_root_path));
-    assert(error_code() == 13);
-    assert(error_message() == "Permission denied");
-}
-
-fn filesystem_rmv ()
-{
-    wd := tests_wd + "/fs_rmv";
-    assert(rmv_wd(wd, true));
-
-    # delete a file
-    assert(file::create(wd+"/foo.txt"));
-    assert(path::exists(wd+"/foo.txt"));
-    assert(path::rmv(wd+"/foo.txt"));
-    assert(!path::exists(wd+"/foo.txt"));
-
-    # delete an empty dir with path::rmv()
-    assert(dir::create(wd+"/foo"));
-    assert(path::exists(wd+"/foo"));
-    assert(path::rmv(wd+"/foo"));
-    assert(!path::exists(wd+"/foo"));
-
-    # delete a dir containing a file (file::create() creates intermediate dirs)
-    assert(file::create(wd+"/foo/foo.txt"));
-    assert(path::rmv_dir(wd+"/foo"));
-    assert(!path::exists(wd+"/foo/foo.txt"));
-}
-
-fn filesystem_type ()
-{
-    wd := tests_wd + "/fs_type";
-    assert(rmv_wd(wd, true));
-
-    assert(dir::create(wd));
-    assert(path::is_dir(wd));
-    assert(!path::is_file(wd));
-
-    assert(file::create(wd+"/file1.txt"));
-    assert(!path::is_dir(wd+"/file1.txt"));
-    assert(path::is_file(wd+"/file1.txt"));
-}
-
-fn filesystem_list()
-{
-    wd := tests_wd + "/fs_list";
-
-    assert(rmv_wd(wd, true));
-    assert(dir::create(wd));
-
-    assert(array::size(path::list(wd)) == 0);
-
-    assert(file::create(wd+"/f1.txt"));
-    assert(file::create(wd+"/f2.txt"));
-    assert(dir::create(wd+"/d1"));
-    assert(dir::create(wd+"/d2"));
-
-    files := path::list(wd, true);
-    assert(array::size(files) == 4);
-
-    n_files := 0;
-    n_dirs := 0;
-
-    for(file in files)
-    {
-        if (path::is_dir(file)) {
-            ++n_dirs;
-        }
-
-        if (path::is_file(file)) {
-            ++n_files;
-        }
-    }
-
-    assert(n_dirs == 2);
-    assert(n_files == 2);
+    script := scripts_path + "/filesystem.shl";
+    pipeline := proc(shl, script, tests_wd);
+    assert(exec::success(exec(pipeline)));
 }
 
 fn format()
@@ -199,17 +111,4 @@ fn strings()
     script := scripts_path + "/string.shl";
     exec_result := exec(proc(shl, script));
     assert(exec::success(exec_result));
-}
-
-# utils
-fn rmv_wd(wd: str, create: bool) -> bool
-{
-    # delete working dir with `rm` since we're testing shl
-    ok := exec::success(exec(proc("rm", "-rf", wd)));
-
-    if (ok && create) {
-        ok = dir::create(wd) && error_code() == 0;
-    }
-
-    return ok;
 }
