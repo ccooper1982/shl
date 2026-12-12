@@ -19,7 +19,7 @@ services := get_running_services();
 println(fmt("Running services ({}):\n{}", array::size(services), str::join(services, "\n")));
 
 if (array::contains(services, "iwd.service", "systemd-resolved.service")) {
-    println("Wireless and DNS services are running");
+  println("Wireless and DNS services are running");
 }
 ```
 
@@ -34,20 +34,15 @@ find_file(dir, name);
 
 fn find_file(dir: str, name: str)
 {
-    for (path in path::list(dir, true))
-    {
-        if (path::is_dir(path)) {
-            find_file(path, name);
-        }
-        else if (path::is_file(path))
-        {
-            parts := str::split(path, "/");
-
-            if (parts[-1] == name) {
-                println(path);
-            }
-        }
+  for (path in path::list(dir, true))
+  {
+    if (path::is_dir(path)) {
+      find_file(path, name);
     }
+    else if (path::is_file(path) && path::filename(path) == name) {
+      println(path);
+    }
+  }
 }
 ```
 

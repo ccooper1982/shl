@@ -90,6 +90,14 @@ namespace file
     return result;
   }
 
+
+  VarValue filename(RuntimeContext&, const std::span<const VarValue> args)
+  {
+    const auto& path = std::get<ShlString>(args[0]);
+    return make_value(fs::path{path}.filename().string());
+  }
+
+
   VarValue list(RuntimeContext& rc, const std::span<const VarValue> args)
   {
     rc.err_code.clear();
@@ -125,4 +133,6 @@ namespace file
     return args[0] == NativeType::String &&
           (args.size() == 1 || args[1] == NativeType::Bool);
   }
+
+
 }
