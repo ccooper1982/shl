@@ -2,11 +2,7 @@
 
 # Library
 
-## General
-- `prompt(msg: str) -> str` - read user input
-
 ## Array
-- `array::intersect(a: T[], b: T[]) -> T[]`
 - `array::contains_sorted()` - implemented with binary_search()
 
 ## Filesystem

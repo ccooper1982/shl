@@ -121,6 +121,9 @@ fmt::dynamic_format_arg_store<fmt::format_context> make_fmt_store (const std::sp
       else if constexpr (IsShlArithmetic<T> || IsShlBoolean<T>) {
         store.push_back(value);
       }
+      else if constexpr (IsShlArray<T>) {
+        store.push_back(to_string(value));
+      }
       else {
         throw RuntimeError{"Unsupported type in fmt()"};
       }
@@ -142,6 +145,21 @@ VarValue fmt (RuntimeContext&, const std::span<const VarValue> args)
   {
     throw RuntimeError{std::format("Format string is invalid: {}", format_string)};
   }
+}
+
+VarValue prompt (RuntimeContext&, const std::span<const VarValue> args)
+{
+  const auto& msg = std::get<ShlString>(args[0]);
+
+  std::cout << msg << std::flush;
+
+  ShlString input;
+
+  if (!std::getline(std::cin, input)) {
+    throw RuntimeError{"Failed to read input"};
+  }
+
+  return input;
 }
 
 VarValue script_assert(RuntimeContext& rc, const std::span<const VarValue> args)

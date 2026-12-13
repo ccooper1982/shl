@@ -9,8 +9,10 @@ namespace core
   // output
   VarValue print(RuntimeContext&, const std::span<const VarValue> args);
   VarValue println(RuntimeContext& ctx, const std::span<const VarValue> args);
-
   VarValue fmt (RuntimeContext&, const std::span<const VarValue> args);
+
+  // input
+  VarValue prompt (RuntimeContext&, const std::span<const VarValue> args);
 
   // general
   VarValue exit(RuntimeContext&, const std::span<const VarValue> args);
@@ -45,6 +47,7 @@ namespace core
 
 inline const std::map<std::string_view, NativeFunctionDef> NativeCoreFunctions
 {
+  // output
   DefineVariadic<core::print>{"print"}
     .unnamed_params(1)(),
   DefineVariadic<core::println>{"println"}(),
@@ -55,6 +58,10 @@ inline const std::map<std::string_view, NativeFunctionDef> NativeCoreFunctions
   DefineVariadic<core::script_assert>{"assert"}
     .unnamed_params(1, 2)
     .validator(core::assert_validate)(),
+
+  // input
+  DefineNative<core::prompt>{"prompt", NativeType::String}
+    .params({{"msg", NativeType::String}})(),
 
   // error
   DefineNative<core::error_code>{"error_code", NativeType::Int}(),
