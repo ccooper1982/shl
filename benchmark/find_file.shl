@@ -1,0 +1,28 @@
+#! /home/callum/projects/shl/build/shl
+
+assert (arg_count() == 2, "Usage: find_file <directory> <filename>");
+
+dir := arg_str(0);
+name := arg_str(1);
+count := 0;
+
+find_file(dir, name);
+
+println(fmt("Searched {} files", count));
+
+fn find_file(dir: str, name: str)
+{
+    for (path in path::list(dir, true))
+    {
+        if (path::is_dir(path)) {
+            find_file(path, name);
+        }
+        else if (path::is_file(path))
+        {
+            ++count;
+            if (path::filename(path) == name) {
+                println(path);
+            }
+        }
+    }
+}

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <shl/functional.hpp>
+#include <shl/exec/define_natives.hpp>
 
 namespace str
 {
@@ -14,6 +14,10 @@ namespace str
 
 inline const std::map<std::string_view, NativeFunctionDef> NativeStringFunctions
 {
-  create_var_function<str::split>("str::split", {NativeType::String, true}, 2, 2, str::split_validate),
-  create_var_function<str::join>("str::join", {NativeType::String, true}, 2, 2, str::join_validate),
+  DefineVariadic<str::split>{"str::split", array_of(NativeType::String)}
+    .unnamed_params(2,2)
+    .validator(str::split_validate)(),
+  DefineVariadic<str::join>{"str::join", NativeType::String}
+    .unnamed_params(2,2)
+    .validator(str::join_validate)(),
 };

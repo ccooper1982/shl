@@ -4,6 +4,7 @@
 #include <map>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <system_error>
 #include <type_traits>
 #include <variant>
@@ -213,6 +214,10 @@ private:
   bool m_is_array{};
 };
 
+inline VarType array_of(const NativeType t)
+{
+  return VarType{t, true};
+}
 
 inline bool operator==([[maybe_unused]] const UserType& a, [[maybe_unused]] const UserType& b)
 {
@@ -370,6 +375,7 @@ struct RuntimeContext
 
 using NativeFunction = VarValue (*)(RuntimeContext&, const std::span<const VarValue>);
 using NativeArgValidator = bool (*)(const std::span<const VarType>);
+using NativeReturnResolver = VarType (*)(const std::span<const VarType>);
 
 struct NativeFunctionDef
 {
@@ -378,60 +384,8 @@ struct NativeFunctionDef
   size_t min_args{};
   std::optional<size_t> max_args{};
   NativeArgValidator validator{};
+  NativeReturnResolver return_resolver{};
 };
-
-inline ResolvedSymbol make_variadic_param (const std::string_view name, const bool is_ref)
-{
-  // the type is not set because it's not generally known until runtime, but we may want a reference
-  // there are functions, such as array::remove_at() where all three param types are known but the validator
-  // checks that
-  ResolvedSymbol sym{.name = name, .type = NativeType::Unset};
-  sym.is_ref = is_ref;
-  return sym;
-}
-
-template<auto F>
-auto create_function(std::string_view name, std::initializer_list<ResolvedSymbol> args, VarType return_type)
-{
-  using FunctionEntry = std::pair<std::string_view, NativeFunctionDef>;
-
-  ResolvedFunction func {std::vector<ResolvedSymbol>{args}, return_type, ParamMode::Fixed};
-  return FunctionEntry {name, {std::move(func), F}};
-}
-
-/// Create a Fixed params function with no args
-template<auto F>
-auto create_function(std::string_view name, VarType return_type)
-{
-  return create_function<F>(name, {}, return_type);
-}
-
-
-// Create variadic function with defined params
-template<auto F>
-auto create_var_function(std::string_view name, std::initializer_list<ResolvedSymbol> params, VarType return_type, size_t min_args, std::optional<size_t> max_params, NativeArgValidator&& validator)
-{
-  using FunctionEntry = std::pair<std::string_view, NativeFunctionDef>;
-
-  ResolvedFunction func {std::vector<ResolvedSymbol>{params}, return_type, ParamMode::VariadicAny};
-  return FunctionEntry {name, {std::move(func), F, min_args, max_params, validator}};
-}
-
-
-// Create variadic function with unlimited params
-template<auto F>
-auto create_var_function(std::string_view name, VarType return_type, size_t min_params = 0, NativeArgValidator&& validator = nullptr)
-{
-  return create_var_function<F>(name, {}, return_type, min_params, std::nullopt, std::move(validator));
-}
-
-// Create variadic function with min and max params
-template<auto F>
-auto create_var_function(std::string_view name, VarType return_type, size_t min_params, size_t max_params, NativeArgValidator&& validator = nullptr)
-{
-  return create_var_function<F>(name, {}, return_type, min_params, max_params, std::move(validator));
-}
-
 
 inline ShlString unescape_string(const std::string_view input)
 {

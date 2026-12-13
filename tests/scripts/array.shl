@@ -11,6 +11,7 @@ fn get_index() -> int
 }
 
 init();
+append();
 remove();
 remove_at();
 size();
@@ -18,7 +19,9 @@ is_empty();
 contains();
 compare();
 sort();
+intersect();
 
+# tests
 
 fn init()
 {
@@ -34,6 +37,25 @@ fn init()
     }
 
     assert (joined == "hello world !");
+
+    data = [];
+    assert(array::is_empty(data));
+
+    empty: int[];
+    assert(array::is_empty(empty));
+}
+
+fn append()
+{
+    data := [1,2,3];
+
+    assert(data == [1,2,3]);
+
+    array::append(ref data, 4);
+    assert(data == [1,2,3,4]);
+
+    array::append(ref data, 5,6,7,8);
+    assert(data == [1,2,3,4,5,6,7,8]);
 }
 
 fn remove()
@@ -107,7 +129,7 @@ fn compare()
     assert(["a", "b", "c"] != ["a", "", "c"]);
 
     empty: str[];
-    assert(empty == empty);
+    assert(array::is_empty(empty));
     assert(["a"] != empty);
 
     assert([true,false] == [true,false]);
@@ -135,4 +157,16 @@ fn sort()
     empty :int[];
     array::sort(ref empty);
     assert(array::is_empty(empty));
+}
+
+fn intersect()
+{
+    assert(array::intersect([1,2,3], [2,3,4]) == [2,3]);
+    assert(array::intersect([3,2,1], [1,2,3]) == [3,2,1]);
+    assert(array::intersect([1,2,2,3], [2,2,3]) == [2,3]);
+    assert(array::size(array::intersect([1,2], [3,4])) == 0);
+    assert(array::intersect(["a","b","c"], ["b","c"]) == ["b","c"]);
+
+    empty: int[];
+    assert(array::size(array::intersect(empty, [1,2])) == 0);
 }

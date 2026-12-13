@@ -4,7 +4,7 @@
 #include <sys/wait.h>
 
 #include <shl/exceptions.hpp>
-#include <shl/functional.hpp>
+#include <shl/exec/define_natives.hpp>
 
 
 namespace proc {
@@ -29,13 +29,16 @@ namespace proc {
 
 inline const std::map<std::string_view, NativeFunctionDef> NativeProcFunctions
 {
-  create_var_function<proc::create_proc>("proc", NativeType::Process, 1),
-
-  create_var_function<proc::exec>("exec", NativeType::ExecResult, 1),
-  create_function<proc::exec_success>("exec::success", {{"result", NativeType::ExecResult}}, NativeType::Bool),
-
-  create_function<proc::exec_stdout>("exec::stdout", {{"result", NativeType::ExecResult}}, NativeType::String),
-  create_function<proc::exec_stdout_trim>("exec::stdout_trim", {{"result", NativeType::ExecResult}}, NativeType::String),
-
-  create_function<proc::exit_status>("exec::exit_code", {{"result", NativeType::ExecResult}}, NativeType::Int)
+  DefineVariadic<proc::create_proc>{"proc", NativeType::Process}
+    .unnamed_params(1)(),
+  DefineVariadic<proc::exec>{"exec", NativeType::ExecResult}
+    .unnamed_params(1, 1)(),
+  DefineNative<proc::exec_success>{"exec::success", NativeType::Bool}
+    .params({{"result", NativeType::ExecResult}})(),
+  DefineNative<proc::exec_stdout>{"exec::stdout", NativeType::String}
+    .params({{"result", NativeType::ExecResult}})(),
+  DefineNative<proc::exec_stdout_trim>{"exec::stdout_trim", NativeType::String}
+    .params({{"result", NativeType::ExecResult}})(),
+  DefineNative<proc::exit_status>{"exec::exit_code", NativeType::Int}
+    .params({{"result", NativeType::ExecResult}})(),
 };

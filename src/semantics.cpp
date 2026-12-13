@@ -316,10 +316,19 @@ void Semantics::process_variable_assign(Context& ctx, const NodeBlock& block, co
   }
 
   const auto var_type = m_symbol_table.get_variable(assign.name, block).type;
-  const auto assign_type = handle_expression(ctx, assign, block, *assign.expr);
 
-  if (assign_type != var_type)
-  {
+  // when assigning an empty array to an existing array:
+  //   d := [1,2,3];
+  //   d = []; # <---
+  // handle_expression() will return unresolved_type for `[]` since the type can't be inferred
+  if (var_type.is_array() && assign.expr->is_expr_type(ExpressionType::Array)
+                          && static_cast<const ArrayLiteral&>(*assign.expr).items.empty()) {
+    return;
+  }
+
+  const auto assign_expr_type = handle_expression(ctx, assign, block, *assign.expr);
+
+  if (assign_expr_type != var_type) {
     issue::var_assign_type_differ(ctx.issues, assign);
   }
 }
@@ -341,6 +350,8 @@ VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const
   const auto supplied_arg_count = call.args.size();
   const auto expected_arg_count = is_variadic ? m_symbol_table.get_native_function_min_args(call.name) : resolved_func.params.size();
 
+  VarType return_type = resolved_func.return_type;
+
   if (is_native_function)
   {
     const auto& native_def = m_symbol_table.get_native_function(call.name);
@@ -348,7 +359,7 @@ VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const
     // only native functions can be variadic
     if (is_variadic)
     {
-      // arg count must be at least the minimum, and not greater than the max if defined
+      // arg count must be at least the minimum (which can be 0), and not greater than the max if defined
       if ((supplied_arg_count < expected_arg_count) || (native_def.max_args && supplied_arg_count > *native_def.max_args))
       {
         issue::func_arg_count(ctx.issues, call);
@@ -378,15 +389,22 @@ VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const
 
   if (is_native_function && is_variadic)
   {
-    const auto& validator = m_symbol_table.get_native_function(call.name).validator;
+    const auto& native_def = m_symbol_table.get_native_function(call.name);
+    const auto& validator = native_def.validator;
+    const auto& return_type_resolver = native_def.return_resolver;
+
     if (validator && !validator(arg_types))
     {
       issue::func_arg(ctx.issues, call, "");
       return unresolved_type;
     }
+
+    if (return_type_resolver) {
+      return_type = return_type_resolver(arg_types);
+    }
   }
 
-  return resolved_func.return_type;
+  return return_type;
 }
 
 
