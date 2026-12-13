@@ -11,6 +11,7 @@ namespace array
   VarValue is_empty(RuntimeContext&, const std::span<const VarValue> args);
   VarValue contains(RuntimeContext&, const std::span<const VarValue> args);
   VarValue sort(RuntimeContext&, const std::span<const VarValue> args);
+  VarValue intersect(RuntimeContext&, const std::span<const VarValue> args);
 
   // validators
   bool append_validate(const std::span<const VarType> args);
@@ -20,6 +21,10 @@ namespace array
   bool size_validate(const std::span<const VarType> args);
   bool is_empty_validate(const std::span<const VarType> args);
   bool contains_validate(const std::span<const VarType> args);
+  bool intersect_validate(const std::span<const VarType> args);
+
+  // return resolvers
+  VarType intersect_return_resolver(const std::span<const VarType> args);
 }
 
 
@@ -49,4 +54,8 @@ inline const std::map<std::string_view, NativeFunctionDef> NativeArrayFunctions
   DefineVariadic<array::contains>{"array::contains", NativeType::Bool}
     .params({make_variadic_param("array")}, 2)
     .validator(array::contains_validate)(),
+  DefineVariadic<array::intersect>{"array::intersect"}
+    .params({make_variadic_param("array")}, 2, 2)
+    .validator(array::intersect_validate)
+    .return_resolver(array::intersect_return_resolver)(),
 };

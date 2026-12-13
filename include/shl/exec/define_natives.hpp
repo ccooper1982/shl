@@ -75,4 +75,13 @@ public:
     entry.second.validator = std::move(v);
     return *this;
   }
+
+  DefineVariadic& return_resolver(NativeReturnResolver&& v)
+  {
+    // the return type is resolved by the resolver during semantic
+    // checks (if the validator returns true)
+    entry.second.signature.return_type = unresolved_type;
+    entry.second.return_resolver = std::move(v);
+    return *this;
+  }
 };

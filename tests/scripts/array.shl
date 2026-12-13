@@ -19,7 +19,9 @@ is_empty();
 contains();
 compare();
 sort();
+intersect();
 
+# tests
 
 fn init()
 {
@@ -155,4 +157,16 @@ fn sort()
     empty :int[];
     array::sort(ref empty);
     assert(array::is_empty(empty));
+}
+
+fn intersect()
+{
+    assert(array::intersect([1,2,3], [2,3,4]) == [2,3]);
+    assert(array::intersect([3,2,1], [1,2,3]) == [3,2,1]);
+    assert(array::intersect([1,2,2,3], [2,2,3]) == [2,3]);
+    assert(array::size(array::intersect([1,2], [3,4])) == 0);
+    assert(array::intersect(["a","b","c"], ["b","c"]) == ["b","c"]);
+
+    empty: int[];
+    assert(array::size(array::intersect(empty, [1,2])) == 0);
 }

@@ -209,4 +209,37 @@ namespace array
 
     return same_type(args);
   }
+
+  // intersect //
+  VarValue intersect(RuntimeContext&, const std::span<const VarValue> args)
+  {
+    static const size_t MaxReserveSize = 100;
+
+    const auto& left = std::get<ShlArrayPtr>(args[0]);
+    const auto& right = std::get<ShlArrayPtr>(args[1]);
+    const auto smallest_input = std::min(left->items.size(), right->items.size());
+
+    auto result = std::make_shared<ShlArray>();
+    result->items.reserve(std::min(smallest_input/2, MaxReserveSize));
+
+    for (const auto& val : left->items)
+    {
+      if (rg::contains(right->items, val) && !rg::contains(result->items, val)) {
+        result->items.emplace_back(val);
+      }
+    }
+
+    return result;
+  }
+
+  bool intersect_validate(const std::span<const VarType> args)
+  {
+    return args[0].is_array() && args[1].is_array() &&
+           args[0].element_type() == args[1].element_type();
+  }
+
+  VarType intersect_return_resolver(const std::span<const VarType> args)
+  {
+    return args[0];
+  }
 }

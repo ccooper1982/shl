@@ -375,7 +375,7 @@ struct RuntimeContext
 
 using NativeFunction = VarValue (*)(RuntimeContext&, const std::span<const VarValue>);
 using NativeArgValidator = bool (*)(const std::span<const VarType>);
-using NativeReturnResolver = bool (*)(const std::span<const VarType>);
+using NativeReturnResolver = VarType (*)(const std::span<const VarType>);
 
 struct NativeFunctionDef
 {
