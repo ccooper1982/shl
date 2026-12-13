@@ -4,7 +4,7 @@
 #include <sys/wait.h>
 
 #include <shl/exceptions.hpp>
-#include <shl/functional.hpp>
+#include <shl/exec/define_natives.hpp>
 
 
 namespace proc {

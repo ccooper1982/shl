@@ -38,7 +38,7 @@ namespace str
   // join //
 
   // args[0]: an array of string, bool, int or double
-  // args[1]: string
+  // args[1]: string delimiter
   VarValue join(RuntimeContext&, const std::span<const VarValue> args)
   {
     const auto& array = std::get<ShlArrayPtr>(args[0]);

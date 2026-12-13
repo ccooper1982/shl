@@ -1,8 +1,6 @@
 #pragma once
 
-
-#include <optional>
-#include <shl/functional.hpp>
+#include <shl/exec/define_natives.hpp>
 
 namespace array
 {

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <shl/common.hpp>
-#include <shl/functional.hpp>
+#include <shl/exec/define_natives.hpp>
 
 
 namespace core
