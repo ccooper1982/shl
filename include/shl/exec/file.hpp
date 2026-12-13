@@ -25,18 +25,31 @@ namespace file
 inline const std::map<std::string_view, NativeFunctionDef> NativeFileFunctions
 {
   // create
-  create_function<file::file_create>("file::create", {{"path", NativeType::String}}, NativeType::Bool),
-  create_function<file::dir_create>("dir::create", {{"path", NativeType::String}}, NativeType::Bool),
+  DefineNative<file::file_create>{"file::create", NativeType::Bool}
+    .params({{"path", NativeType::String}})(),
+  DefineNative<file::dir_create>{"dir::create", NativeType::Bool}
+    .params({{"path", NativeType::String}})(),
 
   // path
-  create_function<file::rmv>("path::rmv", {{"path", NativeType::String}}, NativeType::Bool),
-  create_function<file::rmv_dir>("path::rmv_dir", {{"path", NativeType::String}}, NativeType::Bool),
-  create_function<file::exists>("path::exists", {{"path", NativeType::String}}, NativeType::Bool),
-  create_function<file::is_file>("path::is_file", {{"path", NativeType::String}}, NativeType::Bool),
-  create_function<file::is_dir>("path::is_dir", {{"path", NativeType::String}}, NativeType::Bool),
-  create_function<file::filename>("path::filename", {{"path", NativeType::String}}, NativeType::String),
-  create_function<file::parent>("path::parent", {{"path", NativeType::String}}, NativeType::String),
-  create_function<file::extension>("path::extension", {{"path", NativeType::String}}, NativeType::String),
-  create_function<file::stem>("path::stem", {{"path", NativeType::String}}, NativeType::String),
-  create_var_function<file::list>("path::list", {NativeType::String, true}, 1, 2, file::list_validate),
+  DefineNative<file::rmv>{"path::rmv", NativeType::Bool}
+    .params({{"path", NativeType::String}})(),
+  DefineNative<file::rmv_dir>{"path::rmv_dir", NativeType::Bool}
+    .params({{"path", NativeType::String}})(),
+  DefineNative<file::exists>{"path::exists", NativeType::Bool}
+    .params({{"path", NativeType::String}})(),
+  DefineNative<file::is_file>{"path::is_file", NativeType::Bool}
+    .params({{"path", NativeType::String}})(),
+  DefineNative<file::is_dir>{"path::is_dir", NativeType::Bool}
+    .params({{"path", NativeType::String}})(),
+  DefineNative<file::filename>{"path::filename", NativeType::String}
+    .params({{"path", NativeType::String}})(),
+  DefineNative<file::parent>{"path::parent", NativeType::String}
+    .params({{"path", NativeType::String}})(),
+  DefineNative<file::extension>{"path::extension", NativeType::String}
+    .params({{"path", NativeType::String}})(),
+  DefineNative<file::stem>{"path::stem", NativeType::String}
+    .params({{"path", NativeType::String}})(),
+  DefineVariadic<file::list>{"path::list", array_of(NativeType::String)}
+    .unnamed_params(1, 2)
+    .validator(file::list_validate)()
 };

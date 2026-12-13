@@ -45,35 +45,48 @@ namespace core
 
 inline const std::map<std::string_view, NativeFunctionDef> NativeCoreFunctions
 {
-  create_var_function<core::print>("print", NativeType::Void, 1),
-  create_var_function<core::println>("println", NativeType::Void),
-
-  create_var_function<core::fmt>("fmt", NativeType::String, 1),
-
-  create_function<core::exit>("exit", {{"status", NativeType::Int}}, NativeType::Void),
-
-  create_var_function<core::script_assert>("assert", NativeType::Void, 1, 2, core::assert_validate),
+  DefineVariadic<core::print>{"print"}
+    .unnamed_params(1)(),
+  DefineVariadic<core::println>{"println"}(),
+  DefineVariadic<core::fmt>{"fmt", NativeType::String}
+    .unnamed_params(1)(),
+  DefineNative<core::exit>{"exit", NativeType::String}
+    .params({{"status", NativeType::Int}})(),
+  DefineVariadic<core::script_assert>{"assert"}
+    .unnamed_params(1, 2)
+    .validator(core::assert_validate)(),
 
   // error
-  create_function<core::error_code>("error_code",  NativeType::Int),
-  create_function<core::error_message>("error_message", NativeType::String),
+  DefineNative<core::error_code>{"error_code", NativeType::Int}(),
+  DefineNative<core::error_message>{"error_message", NativeType::String}(),
 
   // environment
-  create_function<core::home>("home", NativeType::String),
-  create_function<core::env>("env::get", {{"name", NativeType::String}}, NativeType::String),
-  create_function<core::env_set>("env::set", {{"name", NativeType::String},{"value", NativeType::String}}, NativeType::Void),
-  create_function<core::env_exists>("env::exists", {{"name", NativeType::String}}, NativeType::Bool),
+  DefineNative<core::home>{"home", NativeType::String}(),
+  DefineNative<core::env>{"env::get", NativeType::String}
+    .params({{"name", NativeType::String}})(),
+  DefineNative<core::env_set>{"env::set"}
+    .params({{"name", NativeType::String}, {"value", NativeType::String}})(),
+  DefineNative<core::env_exists>{"env::exists", NativeType::Bool}
+    .params({{"name", NativeType::String}})(),
 
   // conversion
-  create_var_function<core::to_int>("to_int", NativeType::Int, 1, 1),
-  create_var_function<core::to_dec>("to_dec", NativeType::Decimal, 1, 1),
-  create_var_function<core::to_bool>("to_bool", NativeType::Bool, 1, 1),
-  create_var_function<core::to_str>("to_str", NativeType::String, 1, 1),
+  DefineVariadic<core::to_int>{"to_int", NativeType::Int}
+    .unnamed_params(1,1)(),
+  DefineVariadic<core::to_dec>{"to_dec", NativeType::Decimal}
+    .unnamed_params(1,1)(),
+  DefineVariadic<core::to_bool>{"to_bool", NativeType::Bool}
+    .unnamed_params(1,1)(),
+  DefineVariadic<core::to_str>{"to_str", NativeType::String}
+    .unnamed_params(1,1)(),
 
   // argv
-  create_function<core::get_argc>("arg_count", NativeType::Int),
-  create_function<core::get_argv_str>("arg_str", {{"index", NativeType::Int}}, NativeType::String),
-  create_function<core::get_argv_int>("arg_int", {{"index", NativeType::Int}}, NativeType::Int),
-  create_function<core::get_argv_dec>("arg_dec", {{"index", NativeType::Int}}, NativeType::Decimal),
-  create_function<core::get_argv_bool>("arg_bool", {{"index", NativeType::Int}}, NativeType::Bool)
+  DefineNative<core::get_argc>{"arg_count", NativeType::Int}(),
+  DefineNative<core::get_argv_str>{"arg_str", NativeType::String}
+    .params({{"index", NativeType::Int}})(),
+  DefineNative<core::get_argv_int>{"arg_int", NativeType::Int}
+    .params({{"index", NativeType::Int}})(),
+  DefineNative<core::get_argv_dec>{"arg_dec", NativeType::Decimal}
+    .params({{"index", NativeType::Int}})(),
+  DefineNative<core::get_argv_bool>{"arg_bool", NativeType::Bool}
+    .params({{"index", NativeType::Int}})(),
 };

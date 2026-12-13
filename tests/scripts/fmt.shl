@@ -1,5 +1,10 @@
 a := 1;
 b := 2;
 
-println(fmt("{}+{}={} {} {:.2f}", a, b, a+b, true, 3.14159));
-# 1+2=3 true 3.14
+s := fmt("{}+{}={} {} {:.2f}", a, b, a+b, true, 3.14159);
+assert(s == "1+2=3 true 3.14");
+
+assert(to_str(a) == "1");
+assert(to_bool(a));
+assert(to_bool(0) == false);
+assert(to_dec("1.5") == 1.5);

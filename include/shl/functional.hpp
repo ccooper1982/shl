@@ -4,6 +4,7 @@
 #include <map>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <system_error>
 #include <type_traits>
 #include <variant>
@@ -213,6 +214,10 @@ private:
   bool m_is_array{};
 };
 
+inline VarType array_of(const NativeType t)
+{
+  return VarType{t, true};
+}
 
 inline bool operator==([[maybe_unused]] const UserType& a, [[maybe_unused]] const UserType& b)
 {
@@ -370,6 +375,7 @@ struct RuntimeContext
 
 using NativeFunction = VarValue (*)(RuntimeContext&, const std::span<const VarValue>);
 using NativeArgValidator = bool (*)(const std::span<const VarType>);
+using NativeReturnResolver = bool (*)(const std::span<const VarType>);
 
 struct NativeFunctionDef
 {
@@ -378,9 +384,10 @@ struct NativeFunctionDef
   size_t min_args{};
   std::optional<size_t> max_args{};
   NativeArgValidator validator{};
+  NativeReturnResolver return_resolver{};
 };
 
-inline ResolvedSymbol make_variadic_param (const std::string_view name, const bool is_ref)
+inline ResolvedSymbol make_variadic_param (const std::string_view name, const bool is_ref = false)
 {
   // the type is not set because it's not generally known until runtime, but we may want a reference
   // there are functions, such as array::remove_at() where all three param types are known but the validator
@@ -431,6 +438,70 @@ auto create_var_function(std::string_view name, VarType return_type, size_t min_
 {
   return create_var_function<F>(name, {}, return_type, min_params, max_params, std::move(validator));
 }
+
+
+template<auto F>
+struct DefineNative
+{
+  using FunctionEntry = std::pair<std::string_view, NativeFunctionDef>;
+
+  DefineNative(const ParamMode mode, std::string_view name, const VarType ret_type)
+  {
+    entry.first = name;
+    entry.second.implementation = F;
+    entry.second.signature.return_type = ret_type;
+    entry.second.signature.param_mode = mode;
+  }
+
+  DefineNative(std::string_view name, const VarType ret_type = NativeType::Void)
+   : DefineNative(ParamMode::Fixed, name, ret_type)
+  {
+  }
+
+  DefineNative& params(std::initializer_list<ResolvedSymbol> params)
+  {
+    entry.second.signature.params = params;
+    return *this;
+  }
+
+  FunctionEntry operator()() const { return entry; }
+
+protected:
+  FunctionEntry entry;
+};
+
+
+template<auto F>
+struct DefineVariadic : public DefineNative<F>
+{
+protected:
+  using DefineNative<F>::entry;
+
+public:
+  DefineVariadic(std::string_view name, const VarType ret_type = NativeType::Void)
+    : DefineNative<F>(ParamMode::VariadicAny, name, ret_type)
+  {
+  }
+
+  DefineVariadic& params(std::initializer_list<ResolvedSymbol> params, const size_t min = 0, const std::optional<size_t> max = {})
+  {
+    entry.second.signature.params = params;
+    entry.second.min_args = min;
+    entry.second.max_args = max;
+    return *this;
+  }
+
+  DefineVariadic& unnamed_params(const size_t min, const std::optional<size_t> max = {})
+  {
+    return params({}, min, max);
+  }
+
+  DefineVariadic& validator(NativeArgValidator&& v)
+  {
+    entry.second.validator = std::move(v);
+    return *this;
+  }
+};
 
 
 inline ShlString unescape_string(const std::string_view input)

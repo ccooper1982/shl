@@ -322,6 +322,10 @@ VarValue get_argv_dec(RuntimeContext& ctx, const std::span<const VarValue> args)
   throw RuntimeError{std::format("argv {} cannot be parsed as an decimal", index)};
 }
 
+// This is intentionally strict: we could return `false` for "0" and "false", with
+// everything else being `true`. But then:
+//   `./my_script.shl flase`  <-- notice typo
+// would return `true` for "flase"
 VarValue get_argv_bool(RuntimeContext& ctx, const std::span<const VarValue> args)
 {
   const auto index = get_argv_index(ctx, args);
@@ -330,12 +334,11 @@ VarValue get_argv_bool(RuntimeContext& ctx, const std::span<const VarValue> args
   if (val == "true" || val == "1") {
     return true;
   }
-
-  if (val == "false" || val == "0") {
+  else if (val == "false" || val == "0") {
     return false;
   }
 
-  throw RuntimeError{std::format("argv {} cannot be parsed as a boolean", index)};
+  throw RuntimeError{std::format("argv {} with value {} cannot be parsed as a boolean", index, val)};
 }
 
 VarValue get_argc(RuntimeContext& ctx, const std::span<const VarValue>)
