@@ -102,23 +102,53 @@ fn is_empty()
 
 fn contains()
 {
-    ints := [1,2,3,4,5];
-    assert(array::contains(ints, 3));
-    assert(!array::contains(ints, 3, 10));
-    assert(array::contains(ints, 3, 3));
-    assert(array::contains(ints, 3, 5));
-    assert(array::contains(ints, 5, 3));
-    assert(!array::contains(ints, 10));
-    assert(!array::contains(ints, 10, 2));
+    a := [1,2,3];
 
-    strs := ["mary", "bob", "jim", "fred"];
-    assert(array::contains(strs, "jim"));
-    assert(array::contains(strs, "jim", "fred"));
-    assert(!array::contains(strs, "batman"));
-    assert(!array::contains(strs, "batman", "fred"));
+    # Individual elements
+    assert(array::contains(a, 1));
+    assert(array::contains(a, 1, 2, 3));
+    assert(!array::contains(a, 4));
+    assert(!array::contains(a, 1, 4));
 
+    # Array arguments
+    assert(array::contains(a, [1,2]));
+    assert(array::contains(a, [1,2,3]));
+    assert(!array::contains(a, [1,2,4]));
+
+    # Ordering and duplicates
+    assert(array::contains(a, [3,2,1]));
+    assert(array::contains(a, [1,1,1]));
+    assert(array::contains(a, 2, 2, [2,2]));
+
+    # Multiple arrays
+    assert(array::contains(a, [1,2], [3]));
+    assert(!array::contains(a, [1,2], [3,4]));
+
+    # Mixed scalar and array arguments
+    assert(array::contains(a, [1,2], 3));
+    assert(array::contains(a, 1, [2,3]));
+    assert(!array::contains(a, [1,2], 3, 5));
+    assert(!array::contains(a, 4, [1,2]));
+
+    # Empty arrays
     empty: int[];
+    assert(array::contains(a, empty));
+    assert(array::contains(a, empty, 1));
+    assert(!array::contains(a, empty, 4));
     assert(!array::contains(empty, 1));
+    assert(!array::contains(empty, [1,2]));
+    assert(array::contains(empty, empty));
+
+    # String arrays
+    s := ["foo", "bar", "baz"];
+    assert(array::contains(s, ["foo", "bar"]));
+    assert(array::contains(s, ["foo"], "baz"));
+    assert(!array::contains(s, ["foo", "qux"]));
+
+    # Boolean arrays
+    b := [true, false];
+    assert(array::contains(b, [false, true]));
+    assert(!array::contains([true], [false]));
 }
 
 fn compare()

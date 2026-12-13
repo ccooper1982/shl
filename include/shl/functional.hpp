@@ -288,13 +288,40 @@ inline std::string to_string(const VarValue& v)
     using T = std::remove_cvref_t<decltype(val)>;
 
     if constexpr (IsShlBoolean<T>) {
-      return val ? "1" : "0";
+      return val ? "true" : "false";
     }
     else if constexpr (IsShlArithmetic<T>) {
       return std::to_string(val);
     }
     else if constexpr (IsShlString<T>) {
       return val;
+    }
+    else if constexpr (IsShlArray<T>)
+    {
+      std::string s{'['};
+
+      for (std::size_t i = 0; i < val->items.size(); ++i)
+      {
+        if (i != 0) {
+          s += ", ";
+        }
+
+        const bool is_str = std::get_if<ShlString>(&val->items[i]);
+
+        if (is_str) {
+          s += "\"";
+        }
+
+        s += to_string(val->items[i]);
+
+        if (is_str) {
+          s += "\"";
+        }
+      }
+
+      s += ']';
+
+      return s;
     }
     else {
       throw std::runtime_error{"to_string(const VarValue&) called with invalid type"};

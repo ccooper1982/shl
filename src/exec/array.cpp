@@ -197,8 +197,21 @@ namespace array
   {
     const auto& array = std::get<ShlArrayPtr>(args[0]);
 
-    auto lookup = [&array](const VarValue& value) { return rg::contains(array->items, value); };
-    return make_value(rg::all_of(args.subspan(1), lookup));
+    auto contains_value = [&array](const VarValue& value)
+    {
+      return rg::contains(array->items, value);
+    };
+
+    auto lookup = [&](const VarValue& value)
+    {
+      if (const auto * other = std::get_if<ShlArrayPtr>(&value)) {
+        return rg::all_of((*other)->items, contains_value);
+      }
+
+      return contains_value(value);
+    };
+
+    return rg::all_of(args.subspan(1), lookup);
   }
 
   bool contains_validate(const std::span<const VarType> args)
