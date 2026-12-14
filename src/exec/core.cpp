@@ -209,7 +209,6 @@ VarValue env_exists(RuntimeContext&, const std::span<const VarValue> args)
   return std::getenv(std::get<ShlString>(args[0]).data()) != nullptr;
 }
 
-
 VarValue home(RuntimeContext&, const std::span<const VarValue>)
 {
   if (const char* home = std::getenv("HOME"); home && *home) {
@@ -260,12 +259,12 @@ VarValue value_cast(const VarValue& from)
     }
     else if constexpr (IsShlInteger<To> && IsShlString<From>)
     {
-      const std::string_view trimmed = trim_ws(v);
+      const std::string_view trimmed = trim_trailing(v);
       return static_cast<ShlInt>(std::strtoll(trimmed.data(), nullptr, 10));
     }
     else if constexpr (IsShlDecimal<To> && IsShlString<From>)
     {
-      const std::string_view trimmed = trim_ws(v);
+      const std::string_view trimmed = trim_trailing(v);
       return std::strtod(trimmed.data(), nullptr);
     }
     else {

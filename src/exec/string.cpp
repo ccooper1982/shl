@@ -75,10 +75,52 @@ namespace str
       case NativeType::Decimal:
       case NativeType::Bool:
         return args[0].is_array() && args[1] == NativeType::String && !args[1].is_array();
-
       default:
         return false;
-       break;
     }
+  }
+
+  // contains //
+
+  VarValue contains(RuntimeContext&, const std::span<const VarValue> args)
+  {
+    const auto& str = std::get<ShlString>(args[0]);
+
+    auto lookup = [&str](const VarValue& value) {
+      return str.contains(std::get<ShlString>(value));
+    };
+
+    return rg::all_of(args.subspan(1), lookup);
+  }
+
+  bool contains_validate(const std::span<const VarType> args)
+  {
+    return same_type(args, NativeType::String);
+  }
+
+  // utils
+  VarValue starts_with(RuntimeContext&, const std::span<const VarValue> args)
+  {
+    return std::get<ShlString>(args[0]).starts_with(std::get<ShlString>(args[1]));
+  }
+
+  VarValue ends_with(RuntimeContext&, const std::span<const VarValue> args)
+  {
+    return std::get<ShlString>(args[0]).ends_with(std::get<ShlString>(args[1]));
+  }
+
+  VarValue is_empty(RuntimeContext&, const std::span<const VarValue> args)
+  {
+    return std::get<ShlString>(args[0]).empty();
+  }
+
+  VarValue size(RuntimeContext&, const std::span<const VarValue> args)
+  {
+    return make_value(std::get<ShlString>(args[0]).size());
+  }
+
+  VarValue str_trim(RuntimeContext&, const std::span<const VarValue> args)
+  {
+    return ShlString{trim(std::get<ShlString>(args[0]))};
   }
 }

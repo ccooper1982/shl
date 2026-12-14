@@ -73,8 +73,8 @@ inline VarValue do_binary_operator (const VarValue& lhs, const VarValue& rhs, Op
     using L = std::decay_t<decltype(val_l)>;
     using R = std::decay_t<decltype(val_r)>;
 
-    // not all combinations are valid C++, and some are valid C++ but invalid shl
-    // if invalid shl, the semantic checker will raise an issue, preventing execution
+    // not all combinations are valid C++, and some are valid C++ but invalid shl.
+    // if invalid shl, the semantic checker raises an issue prior to execution
     constexpr bool is_arithmetic = AreShlArithmetic<L,R>;
     constexpr bool is_boolean = AreSame<L,R,ShlBool>;
     constexpr bool is_strings = AreSame<L,R,ShlString> && IsStringOperation<OpF>;
