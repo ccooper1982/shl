@@ -2,6 +2,11 @@
 
 split();
 join();
+size();
+is_empty();
+trim();
+contains();
+starts_ends_with();
 
 
 fn split()
@@ -15,7 +20,6 @@ fn split()
     empty: str[];
     assert(str::split("", ",") == empty);
 }
-
 
 fn join()
 {
@@ -31,4 +35,109 @@ fn join()
 
     empty_strs: str[];
     assert(str::join(empty_strs, ",") == "");
+}
+
+fn size()
+{
+    assert(str::size("abc") == 3);
+
+    s := "abc";
+    assert(str::size(s) == 3);
+
+    s = "";
+    assert(str::size(s) == 0);
+
+    strs := ["hello", "world"];
+    joined := str::join(strs, " ");
+
+    assert(joined == "hello world");
+    assert(str::size(joined) == 11);
+}
+
+fn is_empty()
+{
+    assert(!str::is_empty("abc"));
+    assert(str::is_empty(""));
+
+    s := "abc";
+    assert(!str::is_empty(s));
+
+    s = "";
+    assert(str::is_empty(s));
+}
+
+fn trim()
+{
+    assert(str::trim("  hello  ") == "hello");
+    assert(str::trim("  hello") == "hello");
+    assert(str::trim("hello  ") == "hello");
+    assert(str::trim("hello") == "hello");
+    assert(str::trim("hello world") == "hello world");
+    assert(str::trim("  hello  world  ") == "hello  world");
+    assert(str::trim("\t\nhello\r\n") == "hello");
+    assert(str::trim("   ") == "");
+    assert(str::trim("") == "");
+}
+
+fn contains()
+{
+    assert(str::contains("abc 123 def", "abc", "def"));
+    assert(!str::contains("abc 123 def", "abc", "xyz"));
+    assert(str::contains("abc 123 def", "def", "abc"));
+
+    assert(str::contains("abc def", " "));
+    assert(str::contains(" ", " "));
+    assert(str::contains(" ", ""));
+
+    assert(str::contains("abc", ""));
+    assert(str::contains("", ""));
+
+    assert(!str::contains("abc", " "));
+    assert(!str::contains("", " "));
+}
+
+
+fn starts_ends_with()
+{
+    s := "abc def";
+
+    assert(str::starts_with(s, "a"));
+    assert(str::starts_with(s, "ab"));
+    assert(str::starts_with(s, "abc"));
+
+    assert(str::ends_with(s, "f"));
+    assert(str::ends_with(s, "ef"));
+    assert(str::ends_with(s, "def"));
+
+    # Incorrect prefix and suffix
+    assert(!str::starts_with(s, "def"));
+    assert(!str::ends_with(s, "abc"));
+
+    # Case sensitivity
+    assert(!str::starts_with(s, "ABC"));
+    assert(!str::ends_with(s, "DEF"));
+
+    # Entire string
+    assert(str::starts_with(s, s));
+    assert(str::ends_with(s, s));
+
+    # Longer than source string
+    assert(!str::starts_with(s, "abc def ghi"));
+    assert(!str::ends_with(s, "xyz abc def"));
+
+    # Empty prefix and suffix
+    assert(str::starts_with(s, ""));
+    assert(str::ends_with(s, ""));
+
+    # Empty source string
+    assert(str::starts_with("", ""));
+    assert(str::ends_with("", ""));
+    assert(!str::starts_with("", "a"));
+    assert(!str::ends_with("", "a"));
+
+    # Whitespace
+    assert(str::starts_with(" abc", " "));
+    assert(str::ends_with("abc ", " "));
+    assert(!str::starts_with(s, " "));
+    assert(!str::ends_with(s, " "));
 }

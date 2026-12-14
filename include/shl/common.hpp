@@ -66,7 +66,7 @@ std::expected<Expected, ShlError> make_error(const std::string_view msg)
   return std::unexpected(ShlError{msg});
 }
 
-inline std::string_view trim_ws(std::string_view str)
+inline std::string_view trim_trailing(std::string_view str)
 {
   while (!str.empty() && std::isspace(static_cast<unsigned char>(str.back()))) {
     str.remove_suffix(1);
@@ -75,7 +75,21 @@ inline std::string_view trim_ws(std::string_view str)
   return str;
 }
 
-inline void trim_ws_inplace(std::string& str)
+inline std::string_view trim_leading(std::string_view str)
 {
-  str.resize(trim_ws(str).size());
+  while (!str.empty() && std::isspace(static_cast<unsigned char>(str.front()))) {
+    str.remove_prefix(1);
+  }
+
+  return str;
+}
+
+inline std::string_view trim(std::string_view str)
+{
+  return trim_leading(trim_trailing(str));
+}
+
+inline void trim_trailing_inplace(std::string& str)
+{
+  str.resize(trim_trailing(str).size());
 }

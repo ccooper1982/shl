@@ -164,7 +164,7 @@ namespace proc {
     else if (WIFEXITED(exit_status))
     {
       if (trim) {
-        trim_ws_inplace(result.stdout);
+        trim_trailing_inplace(result.stdout);
       }
 
       result.exit_status = WEXITSTATUS(exit_status);
@@ -254,7 +254,7 @@ namespace proc {
     if (std::holds_alternative<std::monostate>(args[0]))
       return ShlString{};
 
-    auto trimmed = trim_ws(std::get<ExecResult>(args[0]).stdout);
+    auto trimmed = trim_trailing(std::get<ExecResult>(args[0]).stdout);
     return ShlString{trimmed}; // TODO this copies
   }
 

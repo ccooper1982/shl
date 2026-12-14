@@ -2,6 +2,7 @@
 
 # General
 - Read script from stdin
+- Start docs
 
 # Library
 
@@ -14,11 +15,7 @@
 - `path::perms(path: str) -> int` - get permissions
 
 ## String
-- `str::is_empty(s: str) -> bool`
-- `str::size(s: str) -> int`
-- `str::trim(s: str) -> str`
-- `str::iequals(s: str) -> bool`
-- `str::contains(s: str, value: str) -> bool`
+- `str::iequals(s1: str, s2: str) -> bool`
 
 ## Time
 - `time::now() -> int` 
