@@ -8,7 +8,7 @@ count := 0;
 
 find_file(dir, name);
 
-println(fmt("Searched {} files", count));
+println("Searched ", count, " files");
 
 fn find_file(dir: str, name: str)
 {
