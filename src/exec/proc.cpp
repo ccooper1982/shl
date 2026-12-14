@@ -1,5 +1,5 @@
 
-#include "shl/common.hpp"
+#include <shl/common.hpp>
 #include <shl/exceptions.hpp>
 #include <shl/functional.hpp>
 #include <cstdio>
@@ -93,7 +93,7 @@ namespace proc {
     return true;
   }
 
-  static VarValue exec_pipeline (RuntimeContext& rc, const Pipeline& pl)
+  static VarValue exec_pipeline (RuntimeContext& rc, const Pipeline& pl, const bool trim)
   {
     std::vector<Pipe> pipes;
     pipes.reserve(pl.processes.size());
@@ -163,6 +163,10 @@ namespace proc {
     }
     else if (WIFEXITED(exit_status))
     {
+      if (trim) {
+        trim_ws_inplace(result.stdout);
+      }
+
       result.exit_status = WEXITSTATUS(exit_status);
       return result;
     }
@@ -193,23 +197,32 @@ namespace proc {
     return proc;
   }
 
+  bool create_proc_validate(const std::span<const VarType> args)
+  {
+    return args[0] == NativeType::String;
+  }
+
   VarValue exec (RuntimeContext& rc, const std::span<const VarValue> args)
   {
     rc.err_code.clear();
+    const bool trim = args.size() == 2 && std::get<ShlBool>(args[1]);
 
     if (const auto * proc = std::get_if<Process>(&args[0]); proc)
     {
       Pipeline pipeline = {{*proc}};
-      return exec_pipeline(rc, pipeline);
-    }
-    else if (const auto * pipeline = std::get_if<Pipeline>(&args[0]); pipeline) {
-      return exec_pipeline(rc, *pipeline);
+      return exec_pipeline(rc, pipeline, trim);
     }
     else
     {
-      rc.err_code = std::make_error_code(std::errc::invalid_argument);
-      return make_void_value();
+      const auto pipeline = std::get<Pipeline>(args[0]);
+      return exec_pipeline(rc, pipeline, trim);
     }
+  }
+
+  bool exec_validate(const std::span<const VarType> args)
+  {
+    return (args[0] == NativeType::Process || args[0] == NativeType::Pipeline) &&
+           (args.size() == 1 || args[1] == NativeType::Bool);
   }
 
   VarValue exec_success (RuntimeContext&, const std::span<const VarValue> args)
