@@ -74,3 +74,8 @@ inline std::string_view trim_ws(std::string_view str)
 
   return str;
 }
+
+inline void trim_ws_inplace(std::string& str)
+{
+  str.resize(trim_ws(str).size());
+}

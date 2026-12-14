@@ -1,5 +1,8 @@
 # TODO
 
+# General
+- Read script from stdin
+
 # Library
 
 ## Array

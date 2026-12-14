@@ -1,23 +1,20 @@
+fn get_running_services() -> str[]
+{
+  pipeline := proc("systemctl", "list-units", "--type=service", "--state=running", "--no-legend", "--no-pager", "--plain")
+            | proc("awk", "{print $1}");
 
-# Basic intersection
-assert(array::intersect([1,2,3], [2,3,4]) == [2,3]);
+  result := exec(pipeline, true);
+  return str::split(exec::stdout(result), "\n");
+}
 
-# Preserve left ordering
-assert(array::intersect([3,2,1], [1,2,3]) == [3,2,1]);
+services := get_running_services();
 
-# Eliminate duplicates
-assert(array::intersect([1,2,2,3], [2,2,3]) == [2,3]);
+println(fmt("Running services ({}):\n{}", array::size(services),
+                                          str::join(services, "\n")));
 
-# No common elements
-assert(array::size(array::intersect([1,2], [3,4])) == 0);
-
-# Empty input
-empty: int[];
-assert(array::size(array::intersect(empty, [1,2])) == 0);
-
-# String arrays
-assert(array::intersect(["a","b","c"], ["b","c"]) == ["b","c"]);
-
+if (array::contains(services, "iwd.service", "systemd-resolved.service")) {
+    println("Wireless and DNS services are running");
+}
 
 /#
 assert (arg_count() == 2, "Usage: find_file <directory> <filename>");
@@ -55,8 +52,8 @@ fn get_running_services() -> str[]
   pipeline := proc("systemctl", "list-units", "--type=service", "--state=running", "--no-legend", "--no-pager", "--plain")
             | proc("awk", "{print $1}");
 
-  result := exec(pipeline);
-  return str::split(exec::stdout_trim(result), "\n");
+  result := exec(pipeline, true);
+  return str::split(exec::stdout(result), "\n");
 }
 
 services := get_running_services();

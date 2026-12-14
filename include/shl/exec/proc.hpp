@@ -21,8 +21,10 @@ namespace proc {
   VarValue exec_success (RuntimeContext&, const std::span<const VarValue> args);
   VarValue exec_stdout (RuntimeContext&, const std::span<const VarValue> args);
   VarValue exec_stdout_trim (RuntimeContext&, const std::span<const VarValue> args);
-
   VarValue exit_status (RuntimeContext&, const std::span<const VarValue> args);
+
+  bool create_proc_validate(const std::span<const VarType> args);
+  bool exec_validate(const std::span<const VarType> args);
 
 } // ns proc
 
@@ -30,9 +32,11 @@ namespace proc {
 inline const std::map<std::string_view, NativeFunctionDef> NativeProcFunctions
 {
   DefineVariadic<proc::create_proc>{"proc", NativeType::Process}
-    .unnamed_params(1)(),
+    .unnamed_params(1)
+    .validator(proc::create_proc_validate)(),
   DefineVariadic<proc::exec>{"exec", NativeType::ExecResult}
-    .unnamed_params(1, 1)(),
+    .unnamed_params(1, 2)
+    .validator(proc::exec_validate)(),
   DefineNative<proc::exec_success>{"exec::success", NativeType::Bool}
     .params({{"result", NativeType::ExecResult}})(),
   DefineNative<proc::exec_stdout>{"exec::stdout", NativeType::String}

@@ -10,13 +10,14 @@ fn get_running_services() -> str[]
   pipeline := proc("systemctl", "list-units", "--type=service", "--state=running", "--no-legend", "--no-pager", "--plain")
             | proc("awk", "{print $1}");
 
-  result := exec(pipeline);
-  return str::split(exec::stdout_trim(result), "\n");
+  result := exec(pipeline, true);
+  return str::split(exec::stdout(result), "\n");
 }
 
 services := get_running_services();
 
-println(fmt("Running services ({}):\n{}", array::size(services), str::join(services, "\n")));
+println(fmt("Running services ({}):\n{}", array::size(services),
+                                          str::join(services, "\n")));
 
 if (array::contains(services, "iwd.service", "systemd-resolved.service")) {
   println("Wireless and DNS services are running");
@@ -31,6 +32,8 @@ dir := arg_str(0);
 name := arg_str(1);
 
 find_file(dir, name);
+
+println(fmt("Searched {} files", count));
 
 fn find_file(dir: str, name: str)
 {
@@ -55,6 +58,7 @@ fn find_file(dir: str, name: str)
 
 
 # Build
+
 ```
 cd grammar && tree-sitter generate
 cd ..
@@ -62,10 +66,12 @@ meson setup build -Dbuildtype=release
 meson compile -C build
 ```
 
-To use `clang` explicitly:
+# Run 
+`shl` is not installed, so change to `build/`
 
-```
-meson setup build --native-file meson/clang.ini -Dbuildtype=release
+```bash
+cd build
+./shl ../example.shl
 ```
 
 # Tests

@@ -69,7 +69,7 @@ fn environment ()
 {
     script := scripts_path + "/env.shl";
     pipeline := proc(shl, script);
-    result := exec::stdout_trim(exec(pipeline));
+    result := exec::stdout(exec(pipeline, true));
 
     assert(result == "hello world");
 }
@@ -92,7 +92,7 @@ fn for_each()
 {
     script := scripts_path + "/foreach.shl";
     pipeline := proc(shl, script);
-    result := exec::stdout_trim(exec(pipeline));
+    result := exec::stdout(exec(pipeline, true));
 
     assert(result == "abc\n123");
 }
