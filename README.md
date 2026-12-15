@@ -1,6 +1,14 @@
 # shl
 SHell Language, an alternative for shell scripting.
 
+Aims:
+- A programmer friendly scripting language
+- No memory management
+- No configuration or virtual environment
+- Integrated knowledge of pipes and processes
+- Type safety
+
+
 - Build a pipeline with `proc()` and execute with `exec()`
 - Get running services, splitting the result into an array
 
@@ -50,7 +58,7 @@ fn find_file(dir: str, name: str)
 ```
 
 # Examples
-See [example](examples/) scripts:
+See [examples](examples/) scripts:
 
 - [Basic language syntax](examples/basics.shl)
 - [String manipulation](examples/strings.shl)
@@ -58,24 +66,43 @@ See [example](examples/) scripts:
 - [Processes and pipelines](examples/pipelines.shl)
 - [Find file](examples/find_file.shl)
 
-# Aim
-- A programmer friendly scripting language
-- No memory management
-- No configuration or virtual environment
-- Integrated knowledge of pipes and processes
-- Type safety
 
 # Build
-```
-cd grammar && tree-sitter generate
+
+## Prerequisites
+The following tools are required to build `shl`:
+
+- A C++23-compatible compiler (`clang v23.1` is used during dev)
+- Meson
+- Ninja
+- Tree-sitter CLI
+- Git
+
+>[!NOTE]
+> For Arch users, the required build tools can be installed with:
+>
+> `sudo pacman -S meson ninja tree-sitter-cli git`
+>
+> Install `clang` or `gcc` as appropriate.
+
+## Configure and Compile
+
+From the root of the repository:
+
+```bash
+cd grammar
+tree-sitter generate
 cd ..
-meson setup build -Dbuildtype=release
+
+meson setup build --buildtype=release
 meson compile -C build
 ```
 
-# Tests
-```
-meson test -C build
+## Tests
+To run the automated test suite:
+
+```bash
+meson test -C build --print-errorlogs
 ```
 
 # Run 
@@ -83,8 +110,7 @@ meson test -C build
 
 - From `build` dir:
 ```bash
-cd build
-./shl ../examples/basics.shl
+./build/shl examples/basics.shl
 ```
 
 - Temporarily add to `PATH`:
