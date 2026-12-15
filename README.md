@@ -1,14 +1,6 @@
 # shl
 SHell Language, an alternative for shell scripting.
 
-Aims:
-- A programmer friendly scripting language
-- No memory management
-- No configuration or virtual environment
-- Integrated knowledge of pipes and processes
-- Type safety
-
-
 - Build a pipeline with `proc()` and execute with `exec()`
 - Get running services, splitting the result into an array
 
@@ -38,10 +30,11 @@ assert (arg_count() == 2, "Usage: find_file <directory> <filename>");
 
 dir := arg_str(0);
 name := arg_str(1);
+count := 0;
 
 find_file(dir, name);
 
-println(fmt("Searched {} files", count));
+println("Searched ", count, " files");
 
 fn find_file(dir: str, name: str)
 {
@@ -50,8 +43,12 @@ fn find_file(dir: str, name: str)
     if (path::is_dir(path)) {
       find_file(path, name);
     }
-    else if (path::is_file(path) && path::filename(path) == name) {
-      println(path);
+    else if (path::is_file(path))
+    {
+      ++count;
+      if (path::filename(path) == name) {
+        println(path);
+      }
     }
   }
 }
@@ -66,6 +63,12 @@ See [examples](examples/) scripts:
 - [Processes and pipelines](examples/pipelines.shl)
 - [Find file](examples/find_file.shl)
 
+# Aims
+- A programmer friendly scripting language
+- No memory management
+- No configuration or virtual environment
+- Integrated knowledge of pipes and processes
+- Type safety
 
 # Build
 
