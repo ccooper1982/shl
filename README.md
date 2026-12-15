@@ -49,6 +49,15 @@ fn find_file(dir: str, name: str)
 }
 ```
 
+# Examples
+See [example](examples/) scripts:
+
+- [Basic language syntax](examples/basics.shl)
+- [String manipulation](examples/strings.shl)
+- [Array operations](examples/arrays.shl)
+- [Processes and pipelines](examples/pipelines.shl)
+- [Find file](examples/find_file.shl)
+
 # Aim
 - A programmer friendly scripting language
 - No memory management
@@ -56,9 +65,7 @@ fn find_file(dir: str, name: str)
 - Integrated knowledge of pipes and processes
 - Type safety
 
-
 # Build
-
 ```
 cd grammar && tree-sitter generate
 cd ..
@@ -66,15 +73,37 @@ meson setup build -Dbuildtype=release
 meson compile -C build
 ```
 
-# Run 
-`shl` is not installed, so change to `build/`
-
-```bash
-cd build
-./shl ../example.shl
-```
-
 # Tests
 ```
 meson test -C build
 ```
+
+# Run 
+`shl` is not installed and there's no release yet, but you can run either:
+
+- From `build` dir:
+```bash
+cd build
+./shl ../examples/basics.shl
+```
+
+- Temporarily add to `PATH`:
+```bash
+export PATH="$PWD/build:$PATH"
+./examples/basics.shl
+```
+
+# Use of AI
+The development of `shl` is AI-assisted, not AI-driven.
+
+ChatGPT has been used throughout development to assist with:
+
+- Discussing language design, syntax and semantics
+- Reviewing implementation and architectural decisions
+- Exploring modern C++ techniques and standard library facilities
+- Identifying potential bugs and edge cases
+- Generating test cases, example scripts and the imminent documentation
+
+The language design, architectural direction and implementation remain human-led. AI-generated suggestions and code are reviewed before being incorporated into the project.
+
+AI is used as a collaborative development tool, not as a substitute for understanding the codebase.

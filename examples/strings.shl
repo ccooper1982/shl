@@ -1,0 +1,50 @@
+#!/usr/bin/env shl
+
+# Basic string operations
+s := "Hello, world!";
+
+println(fmt("String: {}", s));
+println(fmt("Length: {}", str::size(s)));
+println(fmt("Empty: {}", str::is_empty(s)));
+
+# Searching strings
+if (str::contains(s, "Hello", "world")) {
+    println("Both substrings were found");
+}
+
+if (str::starts_with(s, "Hello")) {
+    println("String begins with Hello");
+}
+
+if (str::ends_with(s, "!")) {
+    println("String ends with an exclamation mark");
+}
+
+# String concatenation
+name := "shl";
+message := "Welcome to " + name + "!";
+
+println(message);
+
+# Splitting and trimming strings
+packages := "linux, vim, git, clang, meson";
+items := str::split(packages, ",");
+
+cleaned: str[];
+
+for (item in items)
+{
+    item_trimmed := str::trim(item);
+
+    if (!str::is_empty(item_trimmed)) {
+        array::append(ref cleaned, item_trimmed);
+    }
+}
+
+# Joining strings
+println(fmt("Packages: {}", str::join(cleaned, ", ")));
+println(fmt("Total packages: {}", array::size(cleaned)));
+
+# Construct a command string
+command := "pacman -S " + str::join(cleaned, " ");
+println(fmt("Installation command: {}", command));
