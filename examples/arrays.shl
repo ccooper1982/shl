@@ -1,0 +1,76 @@
+#!/usr/bin/env shl
+
+# Declaring arrays
+packages := ["linux", "vim", "git"];
+required: str[] = ["linux", "git", "meson"];
+
+println(fmt("Packages: {}", packages));
+println(fmt("Number of packages: {}", array::size(packages)));
+
+# Accessing individual elements
+println(fmt("First package: {}", packages[0]));
+println(fmt("Last package: {}", packages[-1]));
+
+# Appending individual elements
+array::append(ref packages, "clang", "meson");
+
+# Appending another array
+extra := ["gdb", "ninja"];
+array::append(ref packages, extra);
+
+println(fmt("After appending: {}", packages));
+
+# Checking whether elements exist
+if (array::contains(packages, "git", "vim")) {
+    println("Both git and vim are present");
+}
+
+# Checking whether all required packages exist
+if (array::contains(packages, required)) {
+    println("All required packages are present");
+}
+
+# Finding common elements between two arrays
+common := array::intersect(packages, required);
+println(fmt("Common packages: {}", common));
+
+# Removing elements
+array::remove(ref packages, "vim", "gdb");
+println(fmt("After removing: {}", packages));
+
+# Removing the first element by index
+array::remove_at(ref packages, 0);
+println(fmt("After removing first element: {}", packages));
+
+# Sorting in ascending order
+array::sort(ref packages);
+println(fmt("Ascending: {}", packages));
+
+# Sorting in descending order
+array::sort(ref packages, false);
+println(fmt("Descending: {}", packages));
+
+# Iterating over an array
+println("Final package list:");
+
+for (package in packages) {
+    println(fmt("  - {}", package));
+}
+
+# Arrays of integers
+numbers := [5, 3, 8, 1, 4];
+total := 0;
+
+for (number in numbers) {
+    total = total + number;
+}
+
+println(fmt("Numbers: {}", numbers));
+println(fmt("Sum: {}", total));
+
+# Emptying an array
+packages = [];
+
+if (array::is_empty(packages)) {
+    println("Package list is now empty");
+}

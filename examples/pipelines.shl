@@ -1,0 +1,77 @@
+#!/usr/bin/env shl
+
+/#
+- proc() creates a process object, it does not start the process
+- processes can be chained to create a pipeline
+- exec() starts a pipeline or process
+- exec::stdout() retrieves the output, with optional `trim` flag (default is false)
+#/
+
+# Execute a simple command
+result := exec(proc("uname", "-s"), true);
+
+println(fmt("Operating system: {}", exec::stdout(result)));
+
+# Construct a process without executing it
+command := proc("seq", 1, 10);
+
+result = exec(command, true);
+println(fmt("Numbers:\n{}", exec::stdout(result)));
+
+
+# Construct a pipeline
+pipeline := proc("seq", 1, 100)
+          | proc("grep", "5")
+          | proc("wc", "-l");
+
+# Execute the pipeline
+result = exec(pipeline, true);
+
+println(fmt("Numbers containing 5: {}", exec::stdout(result)));
+
+
+# Process captured output
+pipeline = proc("printf", "banana\napple\norange\napple\n")
+         | proc("sort")
+         | proc("uniq");
+
+result = exec(pipeline, true);
+
+fruits := str::split(exec::stdout(result), "\n");
+
+println("Unique fruits:");
+
+for (fruit in fruits) {
+    println(fmt("  - {}", fruit));
+}
+
+# Check whether a command succeeded
+result = exec(proc("true"));
+
+if (exec::success(result)) {
+    println("Command succeeded");
+}
+
+# Handle an unsuccessful command
+result = exec(proc("false"));
+
+if (!exec::success(result)) {
+    println("Command failed with exit code ", exec::exit_code(result));
+}
+
+# Store multiple pipelines in an array
+checks := [
+    proc("uname", "-r") | proc("head", "-n", 1),
+    proc("seq", 1, 100) | proc("wc", "-l"),
+    proc("printf", "hello world\n") | proc("tr", "a-z", "A-Z")
+];
+
+# Execute each pipeline
+for (check in checks)
+{
+    result = exec(check, true);
+
+    if (exec::success(result)) {
+        println(exec::stdout(result));
+    }
+}

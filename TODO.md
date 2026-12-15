@@ -24,11 +24,47 @@
 # Language
 
 ## Operators
-- `+=` for number primitives and string
-- `-=` for number primitives
+- `+=` for `int`, `dec` and `str`
+- `-=` for `int` and `dec`
 
 ## Diagnostic Messages
 - Many of them are pretty cack, omitting useful contextual info
+
+## Deduce function return type
+The return type of a non-void function is explicit:
+
+```
+fn get_value() -> int
+{
+  return 42;
+}
+```
+
+May be useful to deduce the return type:
+
+`int`
+```
+fn get_value()
+{
+  return 42;
+}
+```
+
+Although it requires reading the function body.
+
+
+Error:
+```
+fn get_value()
+{
+  if (blah) {
+    return 42;
+  }
+  else {
+    return "42";
+  }  
+}
+```
 
 ## for
 ```

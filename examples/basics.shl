@@ -1,0 +1,62 @@
+#!/usr/bin/env shl
+
+/#
+Shows basic operations of shl:
+
+- This multiple line comment block
+- Variable declaration
+- User defined function
+- Loop
+#/
+
+# declare variables
+name := "shl";  # infer type (str)
+version :int = 1;  # explicit type with initial value
+enabled :bool;  # explicit type with default value (false)
+
+# use fmt() to create a formatted string
+println(fmt("Welcome to {}!", name));
+
+# println() accepts multiple arguments
+println("Version: ", version);
+
+
+# calling a user-defined function
+result := add(10, 20);
+println("Result: ", result);
+
+# conditional statements
+if (!enabled) {
+    println("Disabled");
+}
+
+# while loop
+count := 0;
+
+while (count < 3)
+{
+    println("Count: ", count);
+    ++count;
+}
+
+# arrays and foreach loops
+fruits := ["apple", "orange", "banana"];
+
+for (fruit in fruits) {
+    println(fruit);
+}
+
+# shl library functions
+array::append(ref fruits, "pear");
+
+println("Number of fruits: ", array::size(fruits));
+
+println(str::join(fruits, ", "));
+array::sort(ref fruits);
+println(str::join(fruits, ", "));
+
+# function definition: can be called prior to definition
+fn add(a: int, b: int) -> int
+{
+    return a + b;
+}

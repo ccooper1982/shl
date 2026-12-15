@@ -19,6 +19,7 @@ struct DefineNative
 {
   using FunctionEntry = std::pair<std::string_view, NativeFunctionDef>;
 
+protected:
   DefineNative(const ParamMode mode, std::string_view name, const VarType ret_type)
   {
     entry.first = name;
@@ -27,6 +28,7 @@ struct DefineNative
     entry.second.signature.param_mode = mode;
   }
 
+public:
   DefineNative(std::string_view name, const VarType ret_type = NativeType::Void)
    : DefineNative(ParamMode::Fixed, name, ret_type)
   {
