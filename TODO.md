@@ -3,6 +3,8 @@
 # General
 - Read script from stdin
 - Start docs
+- Ternary operator
+- Many of them are pretty cack, omitting useful contextual info
 
 # Library
 
@@ -26,9 +28,6 @@
 ## Operators
 - `+=` for `int`, `dec` and `str`
 - `-=` for `int` and `dec`
-
-## Diagnostic Messages
-- Many of them are pretty cack, omitting useful contextual info
 
 ## Deduce function return type
 The return type of a non-void function is explicit:
