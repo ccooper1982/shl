@@ -3,7 +3,6 @@
 # General
 - Read script from stdin
 - Start docs
-- Ternary operator
 - Many of them are pretty cack, omitting useful contextual info
 
 # Library
@@ -28,6 +27,31 @@
 ## Operators
 - `+=` for `int`, `dec` and `str`
 - `-=` for `int` and `dec`
+- Ternary: `<condition> ? <true_expr> : <false_expr>`
+
+### `return if`
+- `return [return_expr] if (<condition>);`
+- if `<condition>` is `true`, `return_expr` is executed (if present), otherwise continue execution
+
+```
+fn get_response(code: int, request: str) -> str
+{
+  return "Bad request" if (code == 400);
+  return "Auth failed" if (code == 401);
+  return "Forbidden" if (code == 403);
+  return "Not found" if (code == 404);
+
+  return process_request(request);
+}
+
+fn process_file(path: str)
+{
+  return if (!path::exists(path));
+  return if (!path::is_file(path));
+
+  println("Processing ", path);
+}
+```
 
 ## Deduce function return type
 The return type of a non-void function is explicit:
