@@ -1,3 +1,4 @@
+#include "shl/ast/ast_node.hpp"
 #include "shl/exceptions.hpp"
 #include "shl/functional.hpp"
 #include <algorithm>
@@ -78,7 +79,7 @@ ExecutionResult Executor::execute(const NodeBlock& block, std::map<VarName, Vari
         execute(block, static_cast<const VariableDecl&>(*node));
         break;
       case NodeType::VariableAssign:
-        execute(block, static_cast<const VariableAssign&>(*node));
+        execute(block, static_cast<const VariableAssign&>(*node)); // TODO should this return value for: `a = b = c;`
         break;
       default:
         throw std::runtime_error{"Unexpected node type in block"};
@@ -244,16 +245,28 @@ ExecutionResult Executor::execute (const NodeBlock& block, const Expression& exp
   }
   else if (expr.is_expr_type(ExpressionType::Return))
   {
-    if (const auto& ret = static_cast<const Return&>(expr); ret.has_expression())
-    {
-      if (ret.return_expr->is_literal()) {
-        result = value_from_literal_expr(*ret.return_expr);
-      }
-      else {
-        result = execute(block, *ret.return_expr);
-      }
+    const auto& ret = static_cast<const Return&>(expr);
+
+    // found: `return;`
+    if (!ret.has_condition() && !ret.has_expression()) {
+      result.returned = true;
     }
-    result.returned = true;
+    else
+    {
+      const bool can_return = !ret.has_condition() || (ret.has_condition() && is_true(execute(block, *ret.condition_expr)));
+
+      if (can_return && ret.has_expression())
+      {
+        if (ret.return_expr->is_literal()) {
+          result = value_from_literal_expr(*ret.return_expr);
+        }
+        else {
+          result = execute(block, *ret.return_expr);
+        }
+      }
+
+      result.returned = can_return;
+    }
   }
   else if (expr.is_expr_type(ExpressionType::VariableUse))
   {
@@ -352,7 +365,10 @@ ExecutionResult Executor::execute (const NodeBlock& block, const FunctionCall& c
     }
 
     m_rt_context.call_node = &call;
-    return execute(def.ast->body, std::move(args));
+
+    auto result = execute(def.ast->body, std::move(args));
+    result.returned = false;
+    return result;
   }
 }
 

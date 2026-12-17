@@ -288,7 +288,7 @@ namespace issue
   {
     const auto min_args_msg = min_args ? std::format("Requires at least {}.", min_args) : "";
     const auto max_args_msg = max_args ? std::format("Maximum is {}", *max_args) : "";
-    
+
     issues.add_error(std::format("Function called with {} arguments. {} {}", n_args, min_args_msg, max_args_msg),
       node.source,
       ErrorCode::FunctionCallArgsCount);
@@ -322,6 +322,11 @@ namespace issue
   inline void func_return_val_expected(Issues& issues, const AstNode& node)
   {
     issues.add_error("Function does not return value", node.source, ErrorCode::FunctionReturnExprExpected);
+  }
+
+  inline void func_return_val_expected(Issues& issues, const std::string_view func_name)
+  {
+    issues.add_error(std::format("Function does not return value: {}()", func_name), ErrorCode::FunctionReturnExprExpected);
   }
 
   inline void var_duplicate (Issues& issues, const AstNode& node)

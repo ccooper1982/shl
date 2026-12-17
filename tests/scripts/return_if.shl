@@ -1,0 +1,58 @@
+#! /home/callum/projects/shl/build/shl
+
+
+fn get_response(code: int) -> str
+{
+  return "Bad request" if (code == 400);
+  return "Auth failed" if (code == 401);
+  return "Forbidden" if (code == 403);
+  return "Not found" if (code == 404);
+
+  return "process request()";
+}
+
+
+assert(get_response(400) == "Bad request");
+assert(get_response(401) == "Auth failed");
+assert(get_response(403) == "Forbidden");
+assert(get_response(404) == "Not found");
+assert(get_response(200) == "process request()");
+
+
+# ref param #
+fn test_ref(a: ref int)
+{
+    return if (a == 0);
+    ++a;
+    return;
+}
+
+a :int;
+test_ref(ref a);
+assert(a == 0);
+
+a = 1;
+test_ref(ref a);
+assert(a == 2);
+
+
+# return expression not executed unless condition true #
+fn increment(a: ref int) -> int
+{
+    ++a;
+    return a;
+}
+
+fn conditional_return(a: ref int, condition: bool) -> int
+{
+    return increment(ref a) if (condition);
+    return -1;
+}
+
+a = 0;
+
+assert(conditional_return(ref a, false) == -1);
+assert(a == 0);
+
+assert(conditional_return(ref a, true) == 1);
+assert(a == 1);
