@@ -22,6 +22,7 @@ assert(path::exists(shl));
 println("Clearing working dir: ", tests_wd);
 exec(proc("rm", "-rf", tests_wd));
 
+control_flow();
 procs();
 sequence();
 environment();
@@ -32,6 +33,15 @@ for_each();
 strings();
 
 # tests
+
+fn control_flow()
+{
+    script := scripts_path + "/control_flow.shl";
+    result := exec(proc(shl, script), true);
+
+    assert(exec::success(result));
+    assert(exec::stdout(result) == "CONTROL_FLOW_TESTS_PASSED");
+}
 
 fn procs()
 {

@@ -6,7 +6,7 @@
 #include <memory>
 #include <vector>
 
-// Expressions //
+
 enum class BinaryOperator
 {
   Add,
@@ -87,7 +87,7 @@ struct Return : public Expression
 {
   static constexpr ExpressionType ExprType = ExpressionType::Return;
 
-  explicit Return() : Expression(ExprType, false)
+  Return() : Expression(ExprType, false)
   {}
 
   void dump (std::ostream& os, [[maybe_unused]] const uint8_t tab = 0) const override
@@ -95,6 +95,13 @@ struct Return : public Expression
     os << "return ";
     if (return_expr) {
       return_expr->dump(os, tab);
+    }
+
+    if (condition_expr)
+    {
+      os << "if (";
+      condition_expr->dump(os, tab);
+      os << ")";
     }
   }
 
@@ -111,7 +118,13 @@ struct Return : public Expression
     return return_expr != nullptr;
   }
 
+  bool has_condition() const
+  {
+    return condition_expr != nullptr;
+  }
+
   NodePtr<Expression> return_expr;
+  NodePtr<Expression> condition_expr;
 };
 
 

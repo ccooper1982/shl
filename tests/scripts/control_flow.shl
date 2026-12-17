@@ -1,0 +1,69 @@
+#! /home/callum/projects/shl/build/shl
+
+fn early_return()
+{
+    return;
+    assert(false, "Execution continued after return");
+}
+
+fn test_early_return() -> bool
+{
+    early_return();
+    return true;
+    assert(false, "Execution continued after return");
+}
+
+assert(test_early_return());
+
+# return from inside loop #
+fn loop_if() -> int
+{
+    i := 0;
+    while (i < 5)
+    {
+        if (i == 3) {
+            return i;
+        }
+        ++i;
+    }
+    return i;
+}
+
+assert(loop_if() == 3);
+
+
+# recursion #
+fn recurse(i: int, max: int) -> int
+{
+    if (i == max) {
+        return i;
+    }
+    else {
+        return recurse(i+1, max);
+    }
+}
+
+assert(recurse(0, 5) == 5);
+
+
+# return_if #
+# see return_if.shl for more tests #
+fn ret_if(i: int) -> int
+{
+    return i if (i == 0);
+    return i if (i == 1);
+    return i*10;
+    assert(false, "Why am I here");
+}
+
+
+assert(ret_if(0) == 0);
+assert(ret_if(1) == 1);
+assert(ret_if(2) == 20);
+
+
+# this lets the self_test confirm we reached the end.
+# using only the exit status doesn't prove we didn't exit prematurely, because
+# if control flow is borked, we can exit successfuly but prematurely
+
+println("CONTROL_FLOW_TESTS_PASSED");

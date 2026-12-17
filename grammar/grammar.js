@@ -128,10 +128,21 @@ export default grammar({
         repeat($.else_if_clause),
         optional($.else_clause),
       ),
+//
+//     return: ($) =>
+//       seq("return",
+//           optional(field("expression", $.expression))
+//       ),
 
-    return: ($) =>
-      seq("return",
-          optional(field("expression", $.expression))
+      return: $ => seq(
+        "return",
+        optional(field("expression", $.expression)),
+        optional(seq(
+          "if",
+          "(",
+          field("condition", $.expression),
+          ")"
+        )),
       ),
 
     else_if_clause: ($) =>

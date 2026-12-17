@@ -264,11 +264,16 @@ NodePtr<VariableAssign> Parser::parse_variable_assign(const TSNode& ts_node)
 NodePtr<Return> Parser::parse_return(const TSNode& ts_node)
 {
   const auto ret_expr = child_by_field_name(ts_node, "expression");
+  const auto cond_expr = child_by_field_name(ts_node, "condition");
 
   auto node = make_node<Return>();
 
   if (!ts_node_is_null(ret_expr)) {
     node->return_expr = parse_expression(ret_expr);
+  }
+
+  if (!ts_node_is_null(cond_expr)) {
+    node->condition_expr = parse_expression(cond_expr);
   }
 
   set_source_region(ts_node, *node);

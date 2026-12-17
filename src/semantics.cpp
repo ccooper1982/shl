@@ -120,7 +120,7 @@ void Semantics::process_function_block(Context& ctx, const FunctionDef& def)
                                     resolved_func.return_type != unresolved_type;
 
     if (expect_return_expr && expression_count<Return>(def.body) == 0) {
-      issue::func_return_val_expected(ctx.issues, def);
+      issue::func_return_val_expected(ctx.issues, def.name);
     }
 
     // if param type is invalid, the function will not be in the symbol table
@@ -615,7 +615,8 @@ VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const
 
   const auto& resolved_func = m_symbol_table.get_function(func_def.name);
 
-  VarType ret_type {NativeType::Void};
+  VarType ret_type = unresolved_type;
+
   if (ret_expr.has_expression())
   {
     const auto expr_ret_type = handle_expression(ctx, parent, block, *ret_expr.return_expr);
@@ -627,6 +628,23 @@ VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const
     }
     else {
       ret_type = expr_ret_type;
+    }
+  }
+  else if (resolved_func.return_type != NativeType::Void)
+  {
+    // function return is not void, but we aren't returning a value
+    issue::func_return_val_expected(ctx.issues, ret_expr);
+    ret_type = unresolved_type;
+  }
+
+  if (ret_expr.has_condition())
+  {
+    const auto cond_result_type = handle_expression(ctx, parent, block, *ret_expr.condition_expr);
+
+    if (cond_result_type != NativeType::Bool)
+    {
+      issue::condition_not_bool(ctx.issues, ret_expr);
+      ret_type = unresolved_type;
     }
   }
 
