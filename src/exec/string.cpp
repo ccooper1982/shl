@@ -1,3 +1,4 @@
+#include <optional>
 #include <shl/exceptions.hpp>
 #include <shl/functional.hpp>
 #include <shl/exec/string.hpp>
@@ -29,10 +30,15 @@ namespace str
   }
 
 
-  bool split_validate(const std::span<const VarType> args)
+  ValidatorArgResult split_validate(const std::span<const VarType> args)
   {
-    return args[0] == NativeType::String && !args[0].is_array() &&
-           args[1] == NativeType::String && !args[1].is_array();
+    if (args[0] != NativeType::String) {
+      return ValidatorArgError{0, "Expected str"};
+    }
+    if (args[1] != NativeType::String) {
+      return ValidatorArgError{1, "Expected str"};
+    }
+    return std::nullopt;
   }
 
   // join //
@@ -66,18 +72,30 @@ namespace str
     }
   }
 
-  bool join_validate(const std::span<const VarType> args)
+  ValidatorArgResult join_validate(const std::span<const VarType> args)
   {
-    switch (args[0].native_type())
+    if (!args[0].is_array()) {
+      return ValidatorArgError{0, "Expected array"};
+    }
+    if (args[1].is_array()) {
+      return ValidatorArgError{1, "Array not permitted"};
+    }
+
+    switch (args[0].element_type().native_type())
     {
       case NativeType::String:
       case NativeType::Int:
       case NativeType::Decimal:
       case NativeType::Bool:
-        return args[0].is_array() && args[1] == NativeType::String && !args[1].is_array();
+        if (args[1] != NativeType::String) {
+          return ValidatorArgError{1, "Expected str"};
+        }
+        break;
       default:
-        return false;
+        return ValidatorArgError{0, "Cannot join this type"};
     }
+
+    return std::nullopt;
   }
 
   // contains //
@@ -93,9 +111,13 @@ namespace str
     return rg::all_of(args.subspan(1), lookup);
   }
 
-  bool contains_validate(const std::span<const VarType> args)
+  ValidatorArgResult contains_validate(const std::span<const VarType> args)
   {
-    return same_type(args, NativeType::String);
+    if (const auto error_index = same_type(args, NativeType::String); error_index) {
+      return ValidatorArgError{*error_index};
+    }
+
+    return std::nullopt;
   }
 
   // utils

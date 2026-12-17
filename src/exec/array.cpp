@@ -42,13 +42,15 @@ namespace array
     return make_value(dest->items.size());
   }
 
-  bool append_validate(const std::span<const VarType> args)
+  ValidatorArgResult append_validate(const std::span<const VarType> args)
   {
     if (!args.front().is_array()) {
-      return false;
+      return ValidatorArgError{0, "Exepcted an array"};
     }
-
-    return same_type(args);
+    if (const auto error_index = same_type(args, args.front().element_type()); error_index) {
+      return ValidatorArgError{*error_index, "Expected the same type as the array's element type"};
+    }
+    return std::nullopt;
   }
 
   // remove //
@@ -88,13 +90,17 @@ namespace array
     return make_value(array->items.size());
   }
 
-  bool remove_validate(const std::span<const VarType> args)
+  ValidatorArgResult remove_validate(const std::span<const VarType> args)
   {
     if (!args.front().is_array()) {
-      return false;
+      return ValidatorArgError{0, "Exepcted an array"};
     }
 
-    return same_type(args);
+    if (const auto error_index = same_type(args, args.front().element_type()); error_index) {
+      return ValidatorArgError{*error_index, "Expected the same type as the array's element type"};
+    }
+
+    return std::nullopt;
   }
 
   // remove at //
@@ -131,6 +137,20 @@ namespace array
     return make_value(items.size());
   }
 
+  ValidatorArgResult remove_at_validate(const std::span<const VarType> args)
+  {
+    if (!args.front().is_array()) {
+      return ValidatorArgError{0, "Expected an array"};
+    }
+    if (args[1] != NativeType::Int) {
+      return ValidatorArgError{1, "Index must be an int"};
+    }
+    if (args.size() == 3 && args[2] != NativeType::Int) {
+      return ValidatorArgError{2, "Count must be an int"};
+    }
+    return std::nullopt;
+  }
+
   // sort //
   VarValue sort(RuntimeContext&, const std::span<const VarValue> args)
   {
@@ -145,29 +165,15 @@ namespace array
     return make_void_value();
   }
 
-  bool sort_validate(const std::span<const VarType> args)
+  ValidatorArgResult sort_validate(const std::span<const VarType> args)
   {
     if (!args.front().is_array()) {
-      return false;
+      return ValidatorArgError{0, "Expected an array"};
     }
-    return args.size() == 1 || (args[1] == NativeType::Bool);
-  }
-
-  bool remove_at_validate(const std::span<const VarType> args)
-  {
-    // array
-    if (!args.front().is_array()) {
-      return false;
+    if (args.size() == 2 && args[1] != NativeType::Bool) {
+      return ValidatorArgError{1, "Expected bool"};
     }
-    // position
-    if (args[1] != NativeType::Int) {
-      return false;
-    }
-    // count
-    if (args.size() == 3 && args[2] != NativeType::Int) {
-      return false;
-    }
-    return true;
+    return std::nullopt;
   }
 
   // size //
@@ -176,9 +182,12 @@ namespace array
     return make_value(std::ssize(std::get<ShlArrayPtr>(args[0])->items));
   }
 
-  bool size_validate(const std::span<const VarType> args)
+  ValidatorArgResult size_validate(const std::span<const VarType> args)
   {
-    return args.front().is_array();
+    if (!args.front().is_array()) {
+      return ValidatorArgError{0, "Expected an array"};
+    }
+    return std::nullopt;
   }
 
   // empty //
@@ -187,9 +196,12 @@ namespace array
     return make_value(std::get<ShlArrayPtr>(args[0])->items.empty());
   }
 
-  bool is_empty_validate(const std::span<const VarType> args)
+  ValidatorArgResult is_empty_validate(const std::span<const VarType> args)
   {
-    return args.front().is_array();
+    if (!args.front().is_array()) {
+      return ValidatorArgError{0, "Expected an array"};
+    }
+    return std::nullopt;
   }
 
   // contains //
@@ -214,13 +226,17 @@ namespace array
     return rg::all_of(args.subspan(1), lookup);
   }
 
-  bool contains_validate(const std::span<const VarType> args)
+  ValidatorArgResult contains_validate(const std::span<const VarType> args)
   {
     if (!args.front().is_array()) {
-      return false;
+      return ValidatorArgError{0, "Expected an array"};
     }
 
-    return same_type(args);
+    if (const auto error_index = same_type(args, args.front().element_type()); error_index) {
+      return ValidatorArgError{*error_index, "Element type as the array"};
+    }
+
+    return std::nullopt;
   }
 
   // intersect //
@@ -245,10 +261,18 @@ namespace array
     return result;
   }
 
-  bool intersect_validate(const std::span<const VarType> args)
+  ValidatorArgResult intersect_validate(const std::span<const VarType> args)
   {
-    return args[0].is_array() && args[1].is_array() &&
-           args[0].element_type() == args[1].element_type();
+    if (!args[0].is_array()) {
+      return ValidatorArgError{0, "Expected an array"};
+    }
+    if (!args[1].is_array()) {
+      return ValidatorArgError{1, "Expected an array"};
+    }
+    if (args[0].element_type() != args[1].element_type()){
+      return ValidatorArgError{1, "Arrays must be the same type"};
+    }
+    return std::nullopt;
   }
 
   VarType intersect_return_resolver(const std::span<const VarType> args)

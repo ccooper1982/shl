@@ -146,11 +146,27 @@ namespace file
     return result;
   }
 
-  bool list_validate(const std::span<const VarType> args)
+  ValidatorArgResult list_validate(const std::span<const VarType> args)
   {
-    return args[0] == NativeType::String &&
-          (args.size() == 1 || args[1] == NativeType::Bool);
+    if (args[0] != NativeType::String) {
+      return ValidatorArgError{0, "Expected str"};
+    }
+    if (args.size() == 2 && args[1] != NativeType::Bool){
+      return ValidatorArgError{1, "Expected bool"};
+    }
+    return std::nullopt;
   }
 
+
+//   VarValue list_ext(RuntimeContext& rc, const std::span<const VarValue> args)
+//   {
+//   }
+//
+//   bool list_ext_validate(const std::span<const VarType> args)
+//   {
+//     return args[0] == NativeType::String &&
+//            args[1] == NativeType::String &&
+//           (args.size() == 2 || args[2] == NativeType::Bool);
+//   }
 
 }

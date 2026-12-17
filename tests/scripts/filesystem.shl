@@ -13,6 +13,8 @@ fn rmv_wd(wd: str, create: bool) -> bool
 }
 
 
+assert(arg_count() == 1);
+
 tests_wd := arg_str(0);
 
 create();

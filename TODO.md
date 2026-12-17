@@ -3,7 +3,7 @@
 # General
 - Read script from stdin
 - Start docs
-- Many of them are pretty cack, omitting useful contextual info
+- Compiler diagnostics: many of them omit useful contextual info
 
 # Library
 

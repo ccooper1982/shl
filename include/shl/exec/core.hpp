@@ -18,7 +18,7 @@ namespace core
   VarValue exit(RuntimeContext&, const std::span<const VarValue> args);
 
   VarValue script_assert(RuntimeContext& rc, const std::span<const VarValue> args);
-  bool assert_validate(const std::span<const VarType> args);
+  ValidatorArgResult assert_validate(const std::span<const VarType> args);
 
   // errors
   VarValue error_code(RuntimeContext& rc, const std::span<const VarValue>);
