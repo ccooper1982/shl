@@ -65,7 +65,7 @@ fn get_value() -> int
 
 May be useful to deduce the return type:
 
-`int`
+`int`:
 ```
 fn get_value()
 {
@@ -73,8 +73,7 @@ fn get_value()
 }
 ```
 
-Although it requires reading the function body.
-
+But it means parsing the function body.
 
 Error:
 ```
@@ -97,8 +96,7 @@ for ([init_expr] ; <condition_expr:bool> ; [iteration_expr])
 }
 ```
 
-## Associative
-Map:
+## Associative Container
 - Implemented with `std::map`
 - Denoted with `{` and `}`
 
@@ -107,6 +105,13 @@ contacts := {
   "john": ["12345", "16 Smith Drive"],
   "david": ["6789", "16 Park Street"]
 };
+
+for (name, details in contacts)
+{
+  for (detail in details) {
+  
+  }
+}
 ```
 
 ```

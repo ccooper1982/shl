@@ -21,6 +21,7 @@ create();
 rmv();
 type();
 list();
+list_ext();
 filename();
 parent();
 extension();
@@ -119,6 +120,39 @@ fn list()
 
     assert(n_dirs == 2);
     assert(n_files == 2);
+}
+
+fn list_ext()
+{
+    wd := tests_wd + "/fs_list_ext";
+
+    assert(rmv_wd(wd, true));
+    assert(dir::create(wd));
+
+    assert(file::create(wd+"/f1.txt"));
+    assert(file::create(wd+"/f2.txt"));
+    assert(file::create(wd+"/f1.cpp"));
+    assert(file::create(wd+"/f2.cpp"));
+    assert(file::create(wd+"/f1.tar.gz"));
+    assert(file::create(wd+"/f2.tar.gz"));
+
+    assert(array::size(path::list(wd)) == 6);
+
+    files := path::list_ext(wd, ".txt");
+    assert(array::size(files) == 2);
+    assert(array::contains(files,"f1.txt", "f2.txt"));
+
+    files = path::list_ext(wd, ".cpp");
+    assert(array::size(files) == 2);
+    assert(array::contains(files,"f1.cpp", "f2.cpp"));
+
+    files = path::list_ext(wd, ".gz");
+    assert(array::size(files) == 2);
+    assert(array::contains(files,"f1.tar.gz", "f2.tar.gz"));
+
+    # no results
+    assert(array::is_empty(path::list_ext(wd, ".pdf")));
+    assert(array::is_empty(path::list_ext(wd, ".tar.gz")));
 }
 
 fn filename()
