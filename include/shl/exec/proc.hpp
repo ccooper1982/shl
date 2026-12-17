@@ -23,8 +23,8 @@ namespace proc {
   VarValue exec_stdout_trim (RuntimeContext&, const std::span<const VarValue> args);
   VarValue exit_status (RuntimeContext&, const std::span<const VarValue> args);
 
-  bool create_proc_validate(const std::span<const VarType> args);
-  bool exec_validate(const std::span<const VarType> args);
+  ValidatorArgResult create_proc_validate(const std::span<const VarType> args);
+  ValidatorArgResult exec_validate(const std::span<const VarType> args);
 
 } // ns proc
 

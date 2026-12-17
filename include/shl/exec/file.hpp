@@ -18,7 +18,10 @@ namespace file
   VarValue stem(RuntimeContext&, const std::span<const VarValue> args);
 
   VarValue list(RuntimeContext& rc, const std::span<const VarValue> args);
-  bool list_validate(const std::span<const VarType> args);
+  VarValue list_ext(RuntimeContext& rc, const std::span<const VarValue> args);
+
+  ValidatorArgResult list_validate(const std::span<const VarType> args);
+  ValidatorArgResult list_ext_validate(const std::span<const VarType> args);
 }
 
 
@@ -51,5 +54,8 @@ inline const std::map<std::string_view, NativeFunctionDef> NativeFileFunctions
     .params({{"path", NativeType::String}})(),
   DefineVariadic<file::list>{"path::list", array_of(NativeType::String)}
     .unnamed_params(1, 2)
-    .validator(file::list_validate)()
+    .validator(file::list_validate)(),
+  DefineVariadic<file::list_ext>{"path::list_ext", array_of(NativeType::String)}
+    .unnamed_params(2, 3)
+    .validator(file::list_ext_validate)()
 };

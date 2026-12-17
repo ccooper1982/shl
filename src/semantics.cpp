@@ -362,7 +362,7 @@ VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const
       // arg count must be at least the minimum (which can be 0), and not greater than the max if defined
       if ((supplied_arg_count < expected_arg_count) || (native_def.max_args && supplied_arg_count > *native_def.max_args))
       {
-        issue::func_arg_count(ctx.issues, call);
+        issue::func_arg_native_count(ctx.issues, call, supplied_arg_count, native_def.min_args, native_def.max_args);
         return unresolved_type;
       }
     }
@@ -370,7 +370,7 @@ VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const
 
   if ((!is_variadic && supplied_arg_count != expected_arg_count))
   {
-    issue::func_arg_count(ctx.issues, call);
+    issue::func_arg_count(ctx.issues, call, expected_arg_count, supplied_arg_count);
     return unresolved_type;
   }
 
@@ -387,16 +387,30 @@ VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const
     }
   }
 
-  if (is_native_function && is_variadic)
+  if (is_variadic)
   {
     const auto& native_def = m_symbol_table.get_native_function(call.name);
     const auto& validator = native_def.validator;
     const auto& return_type_resolver = native_def.return_resolver;
 
-    if (validator && !validator(arg_types))
+    if (validator)
     {
-      issue::func_arg(ctx.issues, call, "");
-      return unresolved_type;
+      if (const auto validate_result = validator(arg_types); validate_result)
+      {
+        const auto& [index, msg] = *validate_result;
+
+        VarType expected_type = unresolved_type;
+        std::string_view arg_name;
+
+        if (index < native_def.signature.params.size())
+        {
+          expected_type = native_def.signature.params[index].type;
+          arg_name = native_def.signature.params[index].name;
+        }
+
+        issue::func_arg_native_type(ctx.issues, call, index+1, msg);
+        return unresolved_type;
+      }
     }
 
     if (return_type_resolver) {
@@ -449,7 +463,7 @@ VarType Semantics::process_function_call_argument(Context& ctx, const AstNode& p
   }
   else if (is_variadic && arg_is_ref)
   {
-    // function is a variadic, but this parameter has not been defined. All we can do is
+    // function is variadic, but this parameter has not been defined. All we can do is
     // confirm it's not a reference (refs are explicit), i.e.
     //   `array::append(ref a, ref b);`
     // array::append() says the first param must be a ref.
@@ -471,7 +485,7 @@ VarType Semantics::process_function_call_argument(Context& ctx, const AstNode& p
     }
     else if (!is_variadic && expr_type != *arg_type)
     {
-      issue::func_arg(ctx.issues, arg_expr, param_name);
+      issue::func_arg_type(ctx.issues, arg_expr, param_name, *arg_type, expr_type);
       return unresolved_type;
     }
   }
@@ -498,7 +512,7 @@ VarType Semantics::process_function_call_argument(Context& ctx, const AstNode& p
     }
     else if (!is_variadic && expr_type != *arg_type)
     {
-      issue::func_arg(ctx.issues, call, param_name);
+      issue::func_arg_type(ctx.issues, call, param_name, *arg_type, expr_type);
       return unresolved_type;
     }
   }
@@ -509,7 +523,7 @@ VarType Semantics::process_function_call_argument(Context& ctx, const AstNode& p
     expr_type = process_expression(ctx, parent, block, var);
     if (!is_variadic && expr_type != *arg_type)
     {
-      issue::func_arg(ctx.issues, call, param_name);
+      issue::func_arg_type(ctx.issues, call, param_name, *arg_type, expr_type);
       return unresolved_type;
     }
 
@@ -530,7 +544,7 @@ VarType Semantics::process_function_call_argument(Context& ctx, const AstNode& p
     // literal
      if (!is_variadic && !arg_expr.is_convertible_to(*arg_type))
      {
-       issue::func_arg(ctx.issues, call, param_name);
+       issue::func_arg_type(ctx.issues, call, param_name, *arg_type, arg_expr.get_var_type());
        return unresolved_type;
      }
      else {

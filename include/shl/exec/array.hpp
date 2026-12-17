@@ -14,14 +14,14 @@ namespace array
   VarValue intersect(RuntimeContext&, const std::span<const VarValue> args);
 
   // validators
-  bool append_validate(const std::span<const VarType> args);
-  bool remove_validate(const std::span<const VarType> args);
-  bool remove_at_validate(const std::span<const VarType> args);
-  bool sort_validate(const std::span<const VarType> args);
-  bool size_validate(const std::span<const VarType> args);
-  bool is_empty_validate(const std::span<const VarType> args);
-  bool contains_validate(const std::span<const VarType> args);
-  bool intersect_validate(const std::span<const VarType> args);
+  ValidatorArgResult append_validate(const std::span<const VarType> args);
+  ValidatorArgResult remove_validate(const std::span<const VarType> args);
+  ValidatorArgResult remove_at_validate(const std::span<const VarType> args);
+  ValidatorArgResult sort_validate(const std::span<const VarType> args);
+  ValidatorArgResult size_validate(const std::span<const VarType> args);
+  ValidatorArgResult is_empty_validate(const std::span<const VarType> args);
+  ValidatorArgResult contains_validate(const std::span<const VarType> args);
+  ValidatorArgResult intersect_validate(const std::span<const VarType> args);
 
   // return resolvers
   VarType intersect_return_resolver(const std::span<const VarType> args);

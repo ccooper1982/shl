@@ -11,6 +11,7 @@
 #include <shl/ast/ast_node.hpp>
 
 #include "shl/ast/expressions.hpp"
+#include "shl/functional.hpp"
 #include "tree_sitter/api.h"
 
 enum class ErrorCode
@@ -253,9 +254,22 @@ namespace issue
     issues.add_error(std::format("Function does not exist: {}", func), node.source, ErrorCode::FunctionNotExist);
   }
 
-  inline void func_arg (Issues& issues, const AstNode& node, const std::string_view arg_name)
+  inline void func_arg_type (Issues& issues, const AstNode& node, const std::string_view arg_name, const VarType exp, const VarType actual)
   {
-    issues.add_error(std::format("Function call has invalid type for argument: {}", arg_name), node.source, ErrorCode::FunctionCallArgType);
+    issues.add_error(
+      std::format("Function call has invalid type for argument '{}'. Expected: {}, got {}",
+        arg_name,
+        to_string(exp),
+        to_string(actual)),
+      node.source, ErrorCode::FunctionCallArgType);
+  }
+
+  inline void func_arg_native_type (Issues& issues, const AstNode& node, const size_t arg_index, const std::string_view msg = "")
+  {
+    issues.add_error(
+      std::format("Invalid argument {}. {}", arg_index, msg),
+      node.source,
+      ErrorCode::FunctionCallArgType);
   }
 
   inline void func_arg_void (Issues& issues, const AstNode& node, const std::string_view arg_name)
@@ -263,9 +277,21 @@ namespace issue
     issues.add_error(std::format("Parameter '{}' in function call is void", arg_name), node.source, ErrorCode::FunctionCallArgVoid);
   }
 
-  inline void func_arg_count (Issues& issues, const AstNode& node)
+  inline void func_arg_count (Issues& issues, const AstNode& node, const size_t expected_args, const size_t n_args)
   {
-    issues.add_error("Function call with incorrect number of arguments", node.source, ErrorCode::FunctionCallArgsCount);
+    issues.add_error(std::format("Function called with {} arguments. Expected {}", n_args, expected_args),
+      node.source,
+      ErrorCode::FunctionCallArgsCount);
+  }
+
+  inline void func_arg_native_count (Issues& issues, const AstNode& node, const size_t n_args, const size_t min_args, const std::optional<size_t> max_args)
+  {
+    const auto min_args_msg = min_args ? std::format("Requires at least {}.", min_args) : "";
+    const auto max_args_msg = max_args ? std::format("Maximum is {}", *max_args) : "";
+    
+    issues.add_error(std::format("Function called with {} arguments. {} {}", n_args, min_args_msg, max_args_msg),
+      node.source,
+      ErrorCode::FunctionCallArgsCount);
   }
 
   inline void func_arg_ref_required (Issues& issues, const AstNode& node)

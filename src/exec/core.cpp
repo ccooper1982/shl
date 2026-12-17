@@ -178,13 +178,15 @@ VarValue script_assert(RuntimeContext& rc, const std::span<const VarValue> args)
   return make_void_value();
 }
 
-bool assert_validate(const std::span<const VarType> args)
+ValidatorArgResult assert_validate(const std::span<const VarType> args)
 {
   if (args[0] != NativeType::Bool) {
-    return false;
+    return ValidatorArgError{0, "Expected bool"};
   }
-
-  return (args.size() < 2) || (args.size() == 2 && args[1] == NativeType::String);
+  if (args.size() == 2 && args[1] != NativeType::String) {
+    return ValidatorArgError{1, "Expected str"};
+  }
+  return std::nullopt;
 }
 
 

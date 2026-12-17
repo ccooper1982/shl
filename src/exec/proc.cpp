@@ -197,9 +197,12 @@ namespace proc {
     return proc;
   }
 
-  bool create_proc_validate(const std::span<const VarType> args)
+  ValidatorArgResult create_proc_validate(const std::span<const VarType> args)
   {
-    return args[0] == NativeType::String;
+    if (args[0] != NativeType::String) {
+      return ValidatorArgResult{0};
+    }
+    return std::nullopt;
   }
 
   VarValue exec (RuntimeContext& rc, const std::span<const VarValue> args)
@@ -219,10 +222,15 @@ namespace proc {
     }
   }
 
-  bool exec_validate(const std::span<const VarType> args)
+  ValidatorArgResult exec_validate(const std::span<const VarType> args)
   {
-    return (args[0] == NativeType::Process || args[0] == NativeType::Pipeline) &&
-           (args.size() == 1 || args[1] == NativeType::Bool);
+    if (!(args[0] == NativeType::Process || args[0] == NativeType::Pipeline)) {
+      return ValidatorArgError{0, "Expected process or pipeline"};
+    }
+    if (args.size() == 2 && args[1] != NativeType::Bool) {
+      return ValidatorArgError{1, "Expected bool"};
+    }
+    return std::nullopt;
   }
 
   VarValue exec_success (RuntimeContext&, const std::span<const VarValue> args)

@@ -4,6 +4,7 @@
 #include <shl/functional.hpp>
 
 #include <fstream>
+#include <system_error>
 
 namespace file
 {
@@ -115,27 +116,36 @@ namespace file
     return path.stem().string();
   }
 
+  // list //
 
-  VarValue list(RuntimeContext& rc, const std::span<const VarValue> args)
+  struct AcceptAll
+  {
+    bool operator()(const fs::directory_entry&, std::error_code&) const
+    {
+      return true;
+    }
+  };
+
+  template<typename Filter = AcceptAll>
+  static VarValue do_list(RuntimeContext& rc, const ShlString& path, const bool full_path,Filter filter = {})
   {
     rc.err_code.clear();
 
-    const auto& path = std::get<ShlString>(args[0]);
-    const bool full_path = args.size() == 2 && std::get<ShlBool>(args[1]);
-
     auto result = std::make_shared<ShlArray>();
-    auto dir = fs::absolute(expand_path(path), rc.err_code);
+    const auto dir = fs::absolute(expand_path(path), rc.err_code);
 
     if (rc.err_code) {
       return result;
     }
 
     fs::directory_iterator it{dir, rc.err_code};
-    const fs::directory_iterator end;
 
-    while (!rc.err_code && it != end)
+    while (!rc.err_code && it != fs::directory_iterator{})
     {
-      result->items.emplace_back(full_path ? it->path().string() : it->path().filename().string());
+      if (filter(*it, rc.err_code)) {
+        result->items.emplace_back(full_path ? it->path().string() : it->path().filename().string());
+      }
+
       it.increment(rc.err_code);
     }
 
@@ -146,11 +156,48 @@ namespace file
     return result;
   }
 
-  bool list_validate(const std::span<const VarType> args)
+  VarValue list(RuntimeContext& rc, const std::span<const VarValue> args)
   {
-    return args[0] == NativeType::String &&
-          (args.size() == 1 || args[1] == NativeType::Bool);
+    const auto& path = std::get<ShlString>(args[0]);
+    const bool full_path = args.size() == 2 && std::get<ShlBool>(args[1]);
+
+    return do_list(rc, path, full_path);
+  }
+
+  ValidatorArgResult list_validate(const std::span<const VarType> args)
+  {
+    if (args[0] != NativeType::String) {
+      return ValidatorArgError{0, "Expected str"};
+    }
+    if (args.size() == 2 && args[1] != NativeType::Bool){
+      return ValidatorArgError{1, "Expected bool"};
+    }
+    return std::nullopt;
   }
 
 
+  VarValue list_ext(RuntimeContext& rc, const std::span<const VarValue> args)
+  {
+    const auto& path = std::get<ShlString>(args[0]);
+    const auto& ext = std::get<ShlString>(args[1]);
+    const bool full_path = args.size() == 3 && std::get<ShlBool>(args[2]);
+
+    return do_list(rc, path, full_path, [ext = fs::path(ext)](const fs::directory_entry& e, std::error_code& ec) {
+      return e.is_regular_file(ec) && e.path().extension() == ext;
+    });
+  }
+
+  ValidatorArgResult list_ext_validate(const std::span<const VarType> args)
+  {
+    if (args[0] != NativeType::String) {
+      return ValidatorArgError{0, "Expected str"};
+    }
+    if (args[1] != NativeType::String) {
+      return ValidatorArgError{1, "Expected str"};
+    }
+    if (args.size() == 3 && args[2] != NativeType::Bool) {
+      return ValidatorArgError{2, "Expected bool"};
+    }
+    return std::nullopt;
+  }
 }

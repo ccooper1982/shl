@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <map>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -230,17 +231,18 @@ inline bool operator==(const VarType& a, const VarType& b)
 }
 
 
-inline bool same_type(const std::span<const VarType>& types, const std::optional<const VarType>& expected_type = {})
+inline std::optional<size_t> same_type(const std::span<const VarType>& types, const VarType& expected_type)
 {
-  if (types.empty()) {
-    return false;
-  }
-
-  const auto type = expected_type.value_or(types.front());
-  return rg::all_of(types, [type](const VarType& var_type)
-         {
-           return var_type == type;
-         });
+  size_t index{};
+  const bool equal = rg::all_of(types, [&](const VarType& var_type)
+                      {
+                        const bool equal = var_type == expected_type;
+                        if (equal) {
+                          ++index;
+                        }
+                        return equal;
+                      });
+  return equal ? std::nullopt : std::make_optional(index);
 }
 
 inline std::string_view to_string(const NativeType t)
@@ -400,8 +402,15 @@ struct RuntimeContext
 };
 
 
+struct ValidatorArgError
+{
+  size_t index{};
+  std::string message{};
+};
+
+using ValidatorArgResult = std::optional<ValidatorArgError>;
 using NativeFunction = VarValue (*)(RuntimeContext&, const std::span<const VarValue>);
-using NativeArgValidator = bool (*)(const std::span<const VarType>);
+using NativeArgValidator = ValidatorArgResult (*)(const std::span<const VarType>);
 using NativeReturnResolver = VarType (*)(const std::span<const VarType>);
 
 struct NativeFunctionDef

@@ -3,8 +3,7 @@
 # General
 - Read script from stdin
 - Start docs
-- Ternary operator
-- Many of them are pretty cack, omitting useful contextual info
+- Compiler diagnostics: many of them omit useful contextual info
 
 # Library
 
@@ -28,6 +27,31 @@
 ## Operators
 - `+=` for `int`, `dec` and `str`
 - `-=` for `int` and `dec`
+- Ternary: `<condition> ? <true_expr> : <false_expr>`
+
+### `return if`
+- `return [return_expr] if (<condition>);`
+- if `<condition>` is `true`, `return_expr` is executed (if present), otherwise continue execution
+
+```
+fn get_response(code: int, request: str) -> str
+{
+  return "Bad request" if (code == 400);
+  return "Auth failed" if (code == 401);
+  return "Forbidden" if (code == 403);
+  return "Not found" if (code == 404);
+
+  return process_request(request);
+}
+
+fn process_file(path: str)
+{
+  return if (!path::exists(path));
+  return if (!path::is_file(path));
+
+  println("Processing ", path);
+}
+```
 
 ## Deduce function return type
 The return type of a non-void function is explicit:
@@ -41,7 +65,7 @@ fn get_value() -> int
 
 May be useful to deduce the return type:
 
-`int`
+`int`:
 ```
 fn get_value()
 {
@@ -49,8 +73,7 @@ fn get_value()
 }
 ```
 
-Although it requires reading the function body.
-
+But it means parsing the function body.
 
 Error:
 ```
@@ -73,8 +96,7 @@ for ([init_expr] ; <condition_expr:bool> ; [iteration_expr])
 }
 ```
 
-## Associative
-Map:
+## Associative Container
 - Implemented with `std::map`
 - Denoted with `{` and `}`
 
@@ -83,6 +105,13 @@ contacts := {
   "john": ["12345", "16 Smith Drive"],
   "david": ["6789", "16 Park Street"]
 };
+
+for (name, details in contacts)
+{
+  for (detail in details) {
+  
+  }
+}
 ```
 
 ```
