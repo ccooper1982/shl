@@ -64,8 +64,8 @@ namespace proc {
 
       posix_spawn_file_actions_destroy(&actions);
 
-      if (error != 0) {
-        //throw RuntimeError{std::format("spawn of {} failed: {}", proc.executable, std::strerror(errno))};
+      if (error != 0)
+      {
         rc.err_code = std::error_code(error, std::generic_category());
         break;
       }
@@ -233,36 +233,33 @@ namespace proc {
     return std::nullopt;
   }
 
+  static const ExecResult& require_exec_result(const VarValue& value)
+  {
+    if (const auto* result = std::get_if<ExecResult>(&value)) {
+      return *result;
+    }
+
+    throw RuntimeError{"Invalid execution result"};
+  }
+
   VarValue exec_success (RuntimeContext&, const std::span<const VarValue> args)
   {
-    if (std::holds_alternative<std::monostate>(args[0]))
-      return ShlInt{0};
-
-    return static_cast<ShlInt>(std::get<ExecResult>(args[0]).exit_status) == 0;
+    return require_exec_result(args[0]).exit_status == 0;
   }
 
   VarValue exit_status (RuntimeContext&, const std::span<const VarValue> args)
   {
-    if (std::holds_alternative<std::monostate>(args[0]))
-      return ShlInt{0};
-
-    return static_cast<ShlInt>(std::get<ExecResult>(args[0]).exit_status);
+    return static_cast<ShlInt>(require_exec_result(args[0]).exit_status);
   }
 
   VarValue exec_stdout (RuntimeContext&, const std::span<const VarValue> args)
   {
-    if (std::holds_alternative<std::monostate>(args[0]))
-      return ShlString{};
-
-    return std::get<ExecResult>(args[0]).stdout; // TODO this copies
+    return require_exec_result(args[0]).stdout; // TODO this copies
   }
 
   VarValue exec_stdout_trim (RuntimeContext&, const std::span<const VarValue> args)
   {
-    if (std::holds_alternative<std::monostate>(args[0]))
-      return ShlString{};
-
-    auto trimmed = trim_trailing(std::get<ExecResult>(args[0]).stdout);
+    auto trimmed = trim_trailing(require_exec_result(args[0]).stdout);
     return ShlString{trimmed}; // TODO this copies
   }
 
