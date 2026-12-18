@@ -55,7 +55,7 @@ fn find_file(dir: str, name: str)
 ```
 
 # Examples
-See [examples](examples/) scripts:
+See [example](examples/) scripts:
 
 - [Basic language syntax](examples/basics.shl)
 - [String manipulation](examples/strings.shl)
@@ -75,7 +75,7 @@ See [examples](examples/) scripts:
 ## Prerequisites
 The following tools are required to build `shl`:
 
-- A C++23-compatible compiler (`clang v23.1` is used during dev)
+- A C++23-compatible compiler (developed with `clang v23.1`)
 - Meson
 - Ninja
 - Tree-sitter CLI
