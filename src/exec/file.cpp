@@ -1,5 +1,6 @@
 
 #include <filesystem>
+#include <fstream>
 #include <shl/exec/file.hpp>
 #include <shl/functional.hpp>
 
@@ -38,6 +39,8 @@ namespace file
       }
     }
 
+    rc.err_code.clear();
+
     std::ofstream file {path, std::ios::app};
     if (!file.is_open()) {
       rc.err_code = std::error_code(errno, std::generic_category());
@@ -51,6 +54,43 @@ namespace file
 
     fs::create_directories(path, rc.err_code);
     return !rc.err_code;
+  }
+
+  // write //
+
+  static VarValue do_file_write(RuntimeContext& rc,const std::span<const VarValue> args,const std::ios::openmode mode)
+  {
+    rc.err_code.clear();
+
+    const fs::path path{expand_path(std::get<ShlString>(args[0]))};
+    const auto& content = std::get<ShlString>(args[1]);
+
+    std::ofstream file{path, std::ios::out | mode};
+
+    if (!file) {
+      rc.err_code = std::error_code(errno, std::generic_category());
+      return false;
+    }
+
+    file << content;
+    file.close();
+
+    if (!file) {
+      rc.err_code = std::error_code(errno, std::generic_category());
+      return false;
+    }
+
+    return true;
+  }
+
+  VarValue write(RuntimeContext& rc, const std::span<const VarValue> args)
+  {
+    return do_file_write(rc, args, std::ios::trunc);
+  }
+
+  VarValue append(RuntimeContext& rc, const std::span<const VarValue> args)
+  {
+    return do_file_write(rc, args, std::ios::app);
   }
 
   VarValue exists(RuntimeContext& rc, const std::span<const VarValue> args)

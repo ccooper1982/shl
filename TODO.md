@@ -13,8 +13,6 @@
 - `array::contains_sorted()` - implemented with binary_search()
 
 ## Filesystem
-- `file::write(path: str, contents: str) -> bool`
-- `file::append(path: str, contents: str) -> bool`
 - `file::create_sym(src: str, target: str)`
 - `file::set_perms(path: str, perms: int)` - set permissions
 - `path::perms(path: str) -> int` - get permissions
