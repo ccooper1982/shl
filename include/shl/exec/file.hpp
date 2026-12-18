@@ -5,6 +5,8 @@
 namespace file
 {
   VarValue file_create(RuntimeContext& rc, const std::span<const VarValue> args);
+  VarValue write(RuntimeContext& rc, const std::span<const VarValue> args);
+  VarValue append(RuntimeContext& rc, const std::span<const VarValue> args);
   VarValue dir_create(RuntimeContext& rc, const std::span<const VarValue> args);
 
   VarValue rmv(RuntimeContext& rc, const std::span<const VarValue> args);
@@ -32,6 +34,12 @@ inline const std::map<std::string_view, NativeFunctionDef> NativeFileFunctions
     .params({{"path", NativeType::String}})(),
   DefineNative<file::dir_create>{"dir::create", NativeType::Bool}
     .params({{"path", NativeType::String}})(),
+
+  // write
+  DefineNative<file::write>{"file::write", NativeType::Bool}
+    .params({{"path", NativeType::String}, {"contents", NativeType::String}})(),
+  DefineNative<file::append>{"file::append", NativeType::Bool}
+    .params({{"path", NativeType::String}, {"contents", NativeType::String}})(),
 
   // path
   DefineNative<file::rmv>{"path::rmv", NativeType::Bool}

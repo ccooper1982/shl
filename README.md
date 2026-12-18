@@ -1,57 +1,48 @@
 # shl
 SHell Language, an alternative for shell scripting.
 
-- Build a pipeline with `proc()` and execute with `exec()`
-- Get running services, splitting the result into an array
+- Runtime checks with `assert()`
+- Build a process pipeline and execute
+- Split stdout into an array
 
 ```
-fn get_running_services() -> str[]
-{
-  pipeline := proc("systemctl", "list-units", "--type=service", "--state=running", "--no-legend", "--no-pager", "--plain")
-            | proc("awk", "{print $1}");
+#!/usr/bin/env shl
 
-  result := exec(pipeline, true);
-  return str::split(exec::stdout(result), "\n");
-}
+assert(proc::exists("systemctl"), "systemctl required");
 
-services := get_running_services();
+pipeline := proc("systemctl", "list-units", "--type=service",
+                 "--state=running", "--no-legend", "--plain")
+          | proc("awk", "{print $1}");
 
-println(fmt("Running services ({}):\n{}", array::size(services),
-                                          str::join(services, "\n")));
+result := exec(pipeline, true);
+assert(exec::success(result));
 
-if (array::contains(services, "iwd.service", "systemd-resolved.service")) {
-  println("Wireless and DNS services are running");
+services := str::split(exec::stdout(result), "\n");
+
+println("Running services: ", array::size(services));
+
+for (service in services) {
+    println("  ", service);
 }
 ```
 
-- Recursive filename search (alternative to invoking a pipeline)
+- Check command line arguments
+- Basic file search by extension
+- Write result to file
 ```
-assert (arg_count() == 2, "Usage: find_file <directory> <filename>");
+#!/usr/bin/env shl
 
-dir := arg_str(0);
-name := arg_str(1);
-count := 0;
+assert(arg_count() == 1, "Usage: list_sources <directory>");
 
-find_file(dir, name);
+files := path::list_ext(arg_str(0), ".cpp", true);
 
-println("Searched ", count, " files");
-
-fn find_file(dir: str, name: str)
-{
-  for (path in path::list(dir, true))
-  {
-    if (path::is_dir(path)) {
-      find_file(path, name);
-    }
-    else if (path::is_file(path))
-    {
-      ++count;
-      if (path::filename(path) == name) {
-        println(path);
-      }
-    }
-  }
+for (file in files) {
+    println(file);
 }
+
+println("Found ", array::size(files), " C++ source files");
+
+assert(file::write("sources.txt", str::join(files, "\n")));
 ```
 
 # Examples
@@ -64,7 +55,7 @@ See [example](examples/) scripts:
 - [Find file](examples/find_file.shl)
 
 # Aims
-- A programmer friendly scripting language
+- A programmer friendly shell scripting language
 - No memory management
 - No configuration or virtual environment
 - Integrated knowledge of pipes and processes
