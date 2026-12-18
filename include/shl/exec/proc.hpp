@@ -16,6 +16,7 @@ namespace proc {
   };
 
   VarValue create_proc (RuntimeContext& rc, const std::span<const VarValue> args);
+  VarValue proc_exists (RuntimeContext& rc, const std::span<const VarValue> args);
 
   VarValue exec (RuntimeContext& rc, const std::span<const VarValue> args);
   VarValue exec_success (RuntimeContext&, const std::span<const VarValue> args);
@@ -34,6 +35,8 @@ inline const std::map<std::string_view, NativeFunctionDef> NativeProcFunctions
   DefineVariadic<proc::create_proc>{"proc", NativeType::Process}
     .unnamed_params(1)
     .validator(proc::create_proc_validate)(),
+  DefineNative<proc::proc_exists>{"proc::exists", NativeType::Bool}
+    .params({{"name", NativeType::String}})(),
   DefineVariadic<proc::exec>{"exec", NativeType::ExecResult}
     .unnamed_params(1, 2)
     .validator(proc::exec_validate)(),

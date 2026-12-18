@@ -205,6 +205,45 @@ namespace proc {
     return std::nullopt;
   }
 
+  static bool is_executable(const fs::path& path)
+  {
+    std::error_code ec;
+    return fs::is_regular_file(path, ec) && ::access(path.c_str(), X_OK) == 0;
+  }
+
+  VarValue proc_exists(RuntimeContext&, const std::span<const VarValue> args)
+  {
+    const auto& name = std::get<ShlString>(args[0]);
+
+    if (name.empty()) {
+      return false;
+    }
+
+    // Explicit absolute or relative path
+    if (name.contains('/')) {
+      return is_executable(fs::path{name});
+    }
+
+    const auto* env_path = std::getenv("PATH");
+
+    if (!env_path) {
+      return false;
+    }
+
+    for (const auto& entry : std::string_view{env_path} | vw::split(':'))
+    {
+      const fs::path dir{std::string(std::from_range, entry)};
+
+      if (is_executable(dir / name)) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  // exec //
+
   VarValue exec (RuntimeContext& rc, const std::span<const VarValue> args)
   {
     rc.err_code.clear();

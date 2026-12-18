@@ -63,6 +63,9 @@ fn procs()
 
     result = exec(proc("sh", "-c", "kill -TERM $$"));
     assert(exec::exit_code(result) == 143);
+
+    assert(proc::exists("sh"));
+    assert(!proc::exists("_i_dont_exist_12312"));
 }
 
 fn sequence ()
