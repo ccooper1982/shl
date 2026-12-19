@@ -36,6 +36,7 @@ enum class ErrorCode
   VariableInitType,
   VariableUnknown,
   VariableAssignType,
+  VariableAssignOpType,
   BinaryOperandsInvalid,
   BinaryOperandsVoid,
   UnaryOperandInvalid,
@@ -347,6 +348,13 @@ namespace issue
   inline void var_assign_type_differ (Issues& issues, const AstNode& node)
   {
     issues.add_error("Variable assign type incompatible with expression", node.source, ErrorCode::VariableAssignType);
+  }
+
+  inline void var_assign_op_invalid (Issues& issues, const AstNode& node, const std::string_view op, const std::string_view type)
+  {
+    issues.add_error(std::format("Variable assign operator {} incompatible with {}", op, type),
+      node.source,
+      ErrorCode::VariableAssignOpType);
   }
 
   // TODO decide: don't think we need the 'var' param since displayed from node.source

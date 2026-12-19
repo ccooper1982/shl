@@ -33,7 +33,7 @@ fn init()
 
     joined: str;
     for (s in data) {
-        joined = joined + s; # TODO really need +=
+        joined += s;
     }
 
     assert (joined == "hello world !");

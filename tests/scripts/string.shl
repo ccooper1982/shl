@@ -1,5 +1,6 @@
 #! /home/callum/projects/shl/build/shl
 
+operators();
 split();
 join();
 size();
@@ -8,6 +9,20 @@ trim();
 contains();
 starts_ends_with();
 
+
+fn operators()
+{
+    a := "hello";
+    a += " world";
+
+    assert(a == "hello world");
+
+    a = "hello";
+    a += " ";
+    a += "world";
+
+    assert(a == "hello world");
+}
 
 fn split()
 {

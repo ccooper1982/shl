@@ -331,6 +331,23 @@ void Semantics::process_variable_assign(Context& ctx, const NodeBlock& block, co
   if (assign_expr_type != var_type) {
     issue::var_assign_type_differ(ctx.issues, assign);
   }
+  else if (assign.op != AssignOperator::Assign)
+  {
+    // += : int, dec, str
+    // -= : int, dec
+    if (assign_expr_type.is_array()) {
+      issue::var_assign_op_invalid(ctx.issues, assign, to_string(assign.op), to_string(assign_expr_type));
+    }
+    else
+    {
+      const bool valid = (assign.op == AssignOperator::Add && (var_type == NativeType::Int || var_type == NativeType::Decimal || var_type == NativeType::String)) ||
+                         (assign.op == AssignOperator::Sub && (var_type == NativeType::Int || var_type == NativeType::Decimal));
+
+      if (!valid) {
+        issue::var_assign_op_invalid(ctx.issues, assign, to_string(assign.op), to_string(var_type));
+      }
+    }
+  }
 }
 
 // Expressions //

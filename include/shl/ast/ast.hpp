@@ -324,11 +324,35 @@ struct VariableDecl : public AstNode
 };
 
 
+enum class AssignOperator
+{
+  Assign, // =
+  Add,    // +=
+  Sub     // -=
+};
+
+inline std::string to_string(const AssignOperator op)
+{
+  switch (op)
+  {
+    using enum AssignOperator;
+
+    case Assign:
+      return "=";
+    case Add:
+      return "+=";
+    case Sub:
+      return "-=";
+  }
+}
+
 struct VariableAssign : public AstNode
 {
   static constexpr NodeType Type = NodeType::VariableAssign;
 
-  VariableAssign() : AstNode(Type)
+  VariableAssign(const AssignOperator op = AssignOperator::Assign)
+    : AstNode(Type)
+    , op(op)
   {}
 
   void dump (std::ostream& os, [[maybe_unused]] const uint8_t tab = 0) const override
@@ -339,6 +363,7 @@ struct VariableAssign : public AstNode
 
   std::string_view name;
   NodePtr<Expression> expr;
+  AssignOperator op;
 };
 
 
