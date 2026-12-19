@@ -1,0 +1,12 @@
+#! /home/callum/projects/shl/build/shl
+
+assert(arg_count() == 1);
+
+n := arg_int(0);
+
+if (n == 0) {
+    exit(0);
+}
+else {
+    exit(1);
+}

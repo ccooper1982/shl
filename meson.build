@@ -48,7 +48,6 @@ shl_tests = executable(
         'tests/semantics.cpp',
         'tests/symbol_table.cpp',
         'tests/execute_stack.cpp',
-        'tests/execute_exit_status.cpp',
         'src/parser.cpp',
         'src/semantics.cpp',
         'src/symbol_table.cpp',

@@ -1,10 +1,42 @@
+# Basic formatting
+assert(fmt("Hello") == "Hello");
+assert(fmt("") == "");
+assert(fmt("Hello, {}!", "world") == "Hello, world!");
+
+# Primitive types
+assert(fmt("{}", 42) == "42");
+assert(fmt("{}", -42) == "-42");
+assert(fmt("{}", true) == "true");
+assert(fmt("{}", false) == "false");
+assert(fmt("{:.2f}", 3.14159) == "3.14");
+
+# Mixed types and expressions
 a := 1;
 b := 2;
+assert(fmt("{}+{}={} {}", a, b, a+b, true) == "1+2=3 true");
 
-s := fmt("{}+{}={} {} {:.2f}", a, b, a+b, true, 3.14159);
-assert(s == "1+2=3 true 3.14");
+# Positional arguments
+assert(fmt("{1} {0}", "world", "Hello") == "Hello world");
+assert(fmt("{0} {0}", "foo") == "foo foo");
 
-assert(to_str(a) == "1");
-assert(to_bool(a));
-assert(to_bool(0) == false);
-assert(to_dec("1.5") == 1.5);
+# Escaped braces
+assert(fmt("{{}}") == "{}");
+assert(fmt("{{{}}}", 42) == "{42}");
+
+# Alignment and padding
+assert(fmt("{:04}", 42) == "0042");
+assert(fmt("{:>5}", "abc") == "  abc");
+assert(fmt("{:<5}", "abc") == "abc  ");
+
+# Numeric representation
+assert(fmt("{:x}", 255) == "ff");
+assert(fmt("{:X}", 255) == "FF");
+assert(fmt("{:b}", 10) == "1010");
+
+# Arrays
+assert(fmt("{}", [1, 2, 3]) == "[1, 2, 3]");
+assert(fmt("{}", ["a", "b"]) == "[\"a\", \"b\"]");
+
+# Runtime format string
+pattern := "Value: {}";
+assert(fmt(pattern, 42) == "Value: 42");

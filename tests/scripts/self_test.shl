@@ -22,6 +22,8 @@ assert(path::exists(shl));
 println("Clearing working dir: ", tests_wd);
 exec(proc("rm", "-rf", tests_wd));
 
+core();
+exit_code();
 control_flow();
 procs();
 sequence();
@@ -33,6 +35,26 @@ for_each();
 strings();
 
 # tests
+
+fn core()
+{
+    assert(to_str(1) == "1");
+    assert(to_bool(1));
+    assert(to_bool(0) == false);
+    assert(to_dec("1.5") == 1.5);
+
+}
+
+fn exit_code()
+{
+    script := scripts_path + "/exit_code.shl";
+
+    result := exec(proc(shl, script, 0));
+    assert(exec::success(result));
+
+    result = exec(proc(shl, script, 1));
+    assert(!exec::success(result));
+}
 
 fn control_flow()
 {

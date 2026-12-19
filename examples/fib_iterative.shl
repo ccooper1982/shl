@@ -1,8 +1,6 @@
 fn fibonacci(n: int) -> int
 {
-    if (n <= 1) {
-        return n;
-    }
+    return n if (n <= 1);
 
     a := 0;
     b := 1;
@@ -19,4 +17,6 @@ fn fibonacci(n: int) -> int
     return b;
 }
 
-exit(fibonacci(arg_int(0)));
+assert(arg_count() == 1, "Requires integer");
+
+println(fibonacci(arg_int(0)));
