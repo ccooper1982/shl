@@ -357,6 +357,13 @@ namespace issue
       ErrorCode::VariableAssignOpType);
   }
 
+  inline void var_unexpected_type (Issues& issues, const AstNode& node, const VarName name, const std::string_view type, const std::string_view expected)
+  {
+    issues.add_error(std::format("Variable {} is {}, but expected {}", name, type, expected),
+      node.source,
+      ErrorCode::VariableAssignType);
+  }
+
   // TODO decide: don't think we need the 'var' param since displayed from node.source
   inline void var_unknown (Issues& issues, const AstNode& node, const std::string_view var)
   {

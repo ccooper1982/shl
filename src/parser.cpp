@@ -259,14 +259,27 @@ NodePtr<VariableAssign> Parser::parse_variable_assign(const TSNode& ts_node)
     return nullptr;
   }
 
-  const auto name = child_by_field_name(ts_node, "name");
+  const auto target = child_by_field_name(ts_node, "target");
+  const std::string_view target_type = ts_node_type(target);
   const auto expr = child_by_field_name(ts_node, "value");
   const auto op = child_by_field_name(ts_node, "op");
 
   auto assign_node = make_node<VariableAssign>() ;
-  assign_node->name = from_source(name);
-  assign_node->expr = parse_expression(expr);
+  assign_node->value = parse_expression(expr);
   assign_node->op = get_assign_operator(from_source(op));
+
+  if (target_type == "index_expression")
+  {
+    const auto array = ts_node_child_by_field_name(target, "array", 5);
+    const auto index = ts_node_child_by_field_name(target, "index", 5);
+
+    assign_node->name = from_source(array);
+    assign_node->index = parse_expression(index);
+  }
+  else
+  {
+    assign_node->name = from_source(target);
+  }
 
   set_source_region(ts_node, *assign_node);
   return assign_node;

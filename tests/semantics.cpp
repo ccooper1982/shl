@@ -772,25 +772,43 @@ TEST(Semantics, VariableDecl_Valid)
 
 TEST(Semantics, VariableDecl_ArrayValid)
 {
-  const std::string_view src = R"(
-    a := ["a", "b", "c"];
-    b := ["hello", get_value()];
-    c := ["hello", a[0]];
+  {
+    const std::string_view src = R"(
+      a := ["a", "b", "c"];
+      b := ["hello", get_value()];
+      c := ["hello", a[0]];
 
-    println(a[0]);
-    println(b[0], b[get_index()]);
+      println(a[0]);
+      println(b[0], b[get_index()]);
 
-    fn get_value() -> str { return "world"; }
-    fn get_index() -> int { return 1; }
-  )";
+      fn get_value() -> str { return "world"; }
+      fn get_index() -> int { return 1; }
+    )";
 
-  Parser parser;
-  Semantics sem;
+    Parser parser;
+    Semantics sem;
 
-  auto script = parser.parse(src);
-  sem.process(script);
+    auto script = parser.parse(src);
+    sem.process(script);
 
-  ASSERT_FALSE(script.issues->have_errors());
+    ASSERT_FALSE(script.issues->have_errors());
+  }
+
+  {
+    const std::string_view src = R"(
+      a := [1,2,3];
+      b := [1,2,3];
+      c := a[0] + b[0];
+    )";
+
+    Parser parser;
+    Semantics sem;
+
+    auto script = parser.parse(src);
+    sem.process(script);
+
+    ASSERT_FALSE(script.issues->have_errors());
+  }
 }
 
 TEST(Semantics, VariableDecl_ArrayInvalid)
@@ -849,6 +867,23 @@ TEST(Semantics, VariableDecl_ArrayInvalid)
 
     ASSERT_TRUE(script.issues->have_errors());
     ASSERT_EQ(script.issues->get_count(ErrorCode::ArrayIndexNotInt), 2);
+  }
+
+  {
+    const std::string_view src = R"(
+      a := [1,2,3];
+      b := ["a"];
+      c := a[0] + b[0];
+    )";
+
+    Parser parser;
+    Semantics sem;
+
+    auto script = parser.parse(src);
+    sem.process(script);
+
+    ASSERT_TRUE(script.issues->have_errors());
+    ASSERT_EQ(script.issues->get_count(ErrorCode::BinaryOperandsInvalid), 1);
   }
 }
 

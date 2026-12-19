@@ -11,7 +11,7 @@ fn fibonacci(n: int) -> int
         next := a + b;
         a = b;
         b = next;
-        i = i + 1;
+        ++i;
     }
 
     return b;

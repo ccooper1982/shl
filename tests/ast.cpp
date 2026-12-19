@@ -599,16 +599,16 @@ TEST(Ast, VarAssign)
     const auto& assign = static_cast<const VariableAssign&>(*ast.block.nodes()[i]);
 
     EXPECT_EQ(assign.name, expected[i].first);
-    ASSERT_TRUE(assign.expr->is_expr_type(expected[i].second));
+    ASSERT_TRUE(assign.value->is_expr_type(expected[i].second));
   }
 
   // `e` is assigned from a binary expression of two literals
   {
     const auto& var_e = static_cast<VariableAssign&>(*ast.block.nodes()[4]);
     ASSERT_EQ(var_e.name, "e");
-    ASSERT_TRUE(var_e.expr->is_expr_type(ExpressionType::Binary));
+    ASSERT_TRUE(var_e.value->is_expr_type(ExpressionType::Binary));
 
-    const auto& var_e_bin = static_cast<BinaryExpression&>(*var_e.expr);
+    const auto& var_e_bin = static_cast<BinaryExpression&>(*var_e.value);
     ASSERT_TRUE(var_e_bin.lhs->is_expr_type(ExpressionType::Int));
     ASSERT_TRUE(var_e_bin.rhs->is_expr_type(ExpressionType::Int));
   }
@@ -617,9 +617,9 @@ TEST(Ast, VarAssign)
   {
     const auto& var_f = static_cast<VariableAssign&>(*ast.block.nodes()[5]);
     ASSERT_EQ(var_f.name, "f");
-    ASSERT_TRUE(var_f.expr->is_expr_type(ExpressionType::Binary));
+    ASSERT_TRUE(var_f.value->is_expr_type(ExpressionType::Binary));
 
-    const auto& var_f_bin = static_cast<BinaryExpression&>(*var_f.expr);
+    const auto& var_f_bin = static_cast<BinaryExpression&>(*var_f.value);
     ASSERT_TRUE(var_f_bin.lhs->is_expr_type(ExpressionType::FuncCall));
     ASSERT_TRUE(var_f_bin.rhs->is_expr_type(ExpressionType::FuncCall));
   }
@@ -645,7 +645,7 @@ TEST(Ast, Parenthesis_DeclAssign)
   ASSERT_TRUE(ast.block.nodes()[2]->is_node_type(NodeType::VariableDecl));
 
   const auto& decl_a = static_cast<VariableAssign&>(*ast.block.nodes()[1]);
-  ASSERT_TRUE(decl_a.expr->is_expr_type(ExpressionType::Binary));
+  ASSERT_TRUE(decl_a.value->is_expr_type(ExpressionType::Binary));
 
   const auto& decl_b = static_cast<VariableDecl&>(*ast.block.nodes()[2]);
   ASSERT_TRUE(decl_b.has_initialiser());
@@ -708,14 +708,14 @@ TEST(Ast, Parenthesis_UnaryExpression)
   ASSERT_TRUE(nodes[4]->is_node_type(NodeType::VariableDecl));
 
   ASSERT_TRUE(static_cast<const VariableDecl&>(*nodes[0]).initialiser->is_expr_type(ExpressionType::Unary));
-  ASSERT_TRUE(static_cast<const VariableAssign&>(*nodes[2]).expr->is_expr_type(ExpressionType::Unary));
+  ASSERT_TRUE(static_cast<const VariableAssign&>(*nodes[2]).value->is_expr_type(ExpressionType::Unary));
   ASSERT_TRUE(static_cast<const VariableDecl&>(*nodes[3]).initialiser->is_expr_type(ExpressionType::Unary));
   ASSERT_TRUE(static_cast<const VariableDecl&>(*nodes[4]).initialiser->is_expr_type(ExpressionType::FuncCall));
 
   const auto& unary_a = static_cast<const UnaryExpression&>(*static_cast<const VariableDecl&>(*nodes[0]).initialiser);
   ASSERT_TRUE(unary_a.operand->is_expr_type(ExpressionType::Int));
 
-  const auto& unary_b = static_cast<const UnaryExpression&>(*static_cast<const VariableAssign&>(*nodes[2]).expr);
+  const auto& unary_b = static_cast<const UnaryExpression&>(*static_cast<const VariableAssign&>(*nodes[2]).value);
   ASSERT_TRUE(unary_b.operand->is_expr_type(ExpressionType::Bool));
 
   const auto& unary_c = static_cast<const UnaryExpression&>(*static_cast<const VariableDecl&>(*nodes[3]).initialiser);

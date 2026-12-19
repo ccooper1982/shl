@@ -11,6 +11,7 @@ fn get_index() -> int
 }
 
 init();
+subscript();
 append();
 remove();
 remove_at();
@@ -27,9 +28,7 @@ fn init()
 {
     data := ["hello", " ", get_value(), " ", "!"];
 
-    if (data[get_index()] != "world") {
-        exit(1);
-    }
+    assert(data[get_index()] == "world");
 
     joined: str;
     for (s in data) {
@@ -44,6 +43,32 @@ fn init()
     empty: int[];
     assert(array::is_empty(empty));
 }
+
+fn subscript()
+{
+    # read
+    items := ["foo", "bar", "baz"];
+
+    assert(items[0] == "foo");
+    assert(items[1 + 1] == "baz");
+
+    i := 1;
+    assert(items[i] == "bar");
+
+    assert(items[-1] == "baz");
+    assert(items[-3] == "foo");
+
+    # write
+    data := [1, 2, 3];
+    result := data[0] + data[1];
+    assert(result == 3);
+
+    data[0] = data[0] + data[1];
+    data[1] = 4;
+    data[-1] = 5;
+    assert(data == [3,4,5]);
+}
+
 
 fn append()
 {

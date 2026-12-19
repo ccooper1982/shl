@@ -45,6 +45,18 @@ static VarValue value_from_literal_expr(const Expression& expr)
   return is_true(result.value);
 }
 
+static VarValue& get_array_item(const ShlArrayPtr& array, const ShlInt index, const std::string_view array_name)
+{
+  const auto array_size = std::ssize(array->items);
+
+  if (index < -array_size || index >= array_size) {
+    throw RuntimeError{std::format("Array access out of range: {} index {} size {}", array_name, index, array->items.size())};
+  }
+
+  const auto actual_index = static_cast<std::size_t>(index < 0 ? array_size + index : index);
+  return array->items[actual_index];
+}
+
 
 Executor::Executor(const SymbolTable& sym_table, RuntimeContext& rt_context)
   : m_sym_table(sym_table)
@@ -193,23 +205,38 @@ void Executor::execute (const NodeBlock& block, const VariableDecl& decl)
 
 void Executor::execute (const NodeBlock& block, const VariableAssign& assign)
 {
-  auto& curr_val = get_variable(assign.name).value();
-  auto assigned_value = execute(block, *assign.expr).value;
+  auto get_current_value = [this, &block, &assign]() -> VarValue&
+  {
+    auto& var = get_variable(assign.name);
 
-  // an array is a shared_ptr, so copy the array otherwise we're just assigning the pointers
-  if (assign.expr->is_expr_type(ExpressionType::VariableUse) && std::holds_alternative<ShlArrayPtr>(assigned_value)) {
-    curr_val = copy_array(assigned_value);
+    if (assign.is_array())
+    {
+      auto index = std::get<ShlInt>(execute(block, *assign.index).value);
+      auto& array  = std::get<ShlArrayPtr>(var.value());
+      return get_array_item(array, index, assign.name);
+    }
+    else {
+      return var.value();
+    }
+  };
+
+  auto& curr_val = get_current_value();
+  auto new_value = execute(block, *assign.value).value;
+
+  // assigning from an array: copy the source array otherwise we're just assigning the shared_ptr
+  if (assign.value->is_expr_type(ExpressionType::VariableUse) && std::holds_alternative<ShlArrayPtr>(new_value)) {
+    curr_val = copy_array(new_value);
   }
   else
   {
     if (assign.op == AssignOperator::Assign) {
-      curr_val = std::move(assigned_value) ;
+      curr_val = std::move(new_value) ;
     }
     else if (assign.op == AssignOperator::Add) {
-      curr_val = curr_val + assigned_value;
+      curr_val = curr_val + new_value;
     }
     else if (assign.op == AssignOperator::Sub) {
-      curr_val = curr_val - assigned_value;
+      curr_val = curr_val - new_value;
     }
   }
 }
@@ -297,21 +324,9 @@ ExecutionResult Executor::execute (const NodeBlock& block, const Expression& exp
 
     const auto index_result = execute(block, *index_var.index_expr);
     const auto index = std::get<ShlInt>(index_result.value);
+    const auto& array = std::get<ShlArrayPtr>(variable.value());
 
-    if (!std::holds_alternative<std::shared_ptr<ShlArray>>(variable.value())) {
-      throw RuntimeError{std::format("Variable {} expected to be a ShlArray", index_var.name)};
-    }
-
-    const auto& array = std::get<std::shared_ptr<ShlArray>>(variable.value());
-    const auto array_size = std::ssize(array->items);
-
-    if (index < -array_size || index >= array_size) {
-      throw RuntimeError{std::format("Array access out of range: {} index {} size {}", index_var.name, index, array->items.size())};
-    }
-
-    const auto actual_index = static_cast<std::size_t>(index < 0 ? array_size + index : index);
-
-    result.value = array->items[actual_index];
+    result.value = get_array_item(array, index, index_var.name);
   }
 
   return result;

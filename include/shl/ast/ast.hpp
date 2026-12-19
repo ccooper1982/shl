@@ -358,12 +358,19 @@ struct VariableAssign : public AstNode
   void dump (std::ostream& os, [[maybe_unused]] const uint8_t tab = 0) const override
   {
     os << name << ':';
-    expr->dump(os, tab);
+    value->dump(os, tab);
   }
 
-  std::string_view name;
-  NodePtr<Expression> expr;
-  AssignOperator op;
+  bool is_array() const
+  {
+    return index != nullptr;
+  }
+
+  // `my_array[0] = "abc";
+  std::string_view name;      // "my_array"
+  NodePtr<Expression> index;  // Integer
+  AssignOperator op;          // Assign
+  NodePtr<Expression> value;  // String
 };
 
 
