@@ -1,7 +1,6 @@
 # TODO
 
 # General
-- Review test scripts in `tests/scripts`. Some were created when shl was young and useless
 - Start docs
 - Compiler diagnostics: many of them omit useful contextual info
 - Read script from stdin

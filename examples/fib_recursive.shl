@@ -1,0 +1,9 @@
+fn fibonacci(n: int) -> int
+{
+    return n if (n <= 1);
+    return fibonacci(n - 1) + fibonacci(n - 2);
+}
+
+assert(arg_count() == 1, "Requires integer");
+
+println(fibonacci(arg_int(0)));

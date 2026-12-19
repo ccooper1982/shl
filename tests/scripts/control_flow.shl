@@ -32,20 +32,6 @@ fn loop_if() -> int
 assert(loop_if() == 3);
 
 
-# recursion #
-fn recurse(i: int, max: int) -> int
-{
-    if (i == max) {
-        return i;
-    }
-    else {
-        return recurse(i+1, max);
-    }
-}
-
-assert(recurse(0, 5) == 5);
-
-
 # return_if #
 # see return_if.shl for more tests #
 fn ret_if(i: int) -> int
@@ -56,10 +42,30 @@ fn ret_if(i: int) -> int
     assert(false, "Why am I here");
 }
 
-
 assert(ret_if(0) == 0);
 assert(ret_if(1) == 1);
 assert(ret_if(2) == 20);
+
+
+# recursion #
+fn recurse(i: int, max: int) -> int
+{
+    return i if (i == max);
+    return recurse(i+1, max);
+}
+
+assert(recurse(0, 5) == 5);
+
+
+fn factorial(n: int) -> int
+{
+    return 1 if (n == 0);
+    return n * factorial(n - 1);
+}
+
+assert(factorial(0) == 1);
+assert(factorial(1) == 1);
+assert(factorial(5) == 120);
 
 
 # this lets the self_test confirm we reached the end.
