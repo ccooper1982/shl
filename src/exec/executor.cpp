@@ -79,7 +79,7 @@ ExecutionResult Executor::execute(const NodeBlock& block, std::map<VarName, Vari
         execute(block, static_cast<const VariableDecl&>(*node));
         break;
       case NodeType::VariableAssign:
-        execute(block, static_cast<const VariableAssign&>(*node)); // TODO should this return value for: `a = b = c;`
+        execute(block, static_cast<const VariableAssign&>(*node));
         break;
       default:
         throw std::runtime_error{"Unexpected node type in block"};
@@ -193,20 +193,23 @@ void Executor::execute (const NodeBlock& block, const VariableDecl& decl)
 
 void Executor::execute (const NodeBlock& block, const VariableAssign& assign)
 {
-  auto& var = get_variable(assign.name);
+  auto& curr_val = get_variable(assign.name).value();
+  auto assigned_value = execute(block, *assign.expr).value;
 
-  if (assign.expr->is_literal()) {
-    var.value() = value_from_literal_expr(*assign.expr);
+  // an array is a shared_ptr, so copy the array otherwise we're just assigning the pointers
+  if (assign.expr->is_expr_type(ExpressionType::VariableUse) && std::holds_alternative<ShlArrayPtr>(assigned_value)) {
+    curr_val = copy_array(assigned_value);
   }
   else
   {
-    auto value = execute(block, *assign.expr).value;
-
-    if (assign.expr->is_expr_type(ExpressionType::VariableUse) && std::holds_alternative<ShlArrayPtr>(value)) {
-      var.value() = copy_array(value);
+    if (assign.op == AssignOperator::Assign) {
+      curr_val = std::move(assigned_value) ;
     }
-    else {
-      var.value() = std::move(value) ;
+    else if (assign.op == AssignOperator::Add) {
+      curr_val = curr_val + assigned_value;
+    }
+    else if (assign.op == AssignOperator::Sub) {
+      curr_val = curr_val - assigned_value;
     }
   }
 }

@@ -953,6 +953,48 @@ TEST(Semantics, VarAssign)
     ASSERT_TRUE(script.issues->have_errors());
     ASSERT_EQ(script.issues->get_count(ErrorCode::VariableAssignType), 1);
   }
+
+  {
+    const std::string_view src = R"(
+      a :int;
+      a += 1;
+      a -= 1;
+
+      b :str;
+      b += "";
+
+      c :dec;
+      c += 1.5;
+      c -= 1.5;
+    )";
+
+    Parser parser;
+    Semantics sem;
+
+    auto script = parser.parse(src);
+    sem.process(script);
+
+    ASSERT_FALSE(script.issues->have_errors());
+  }
+
+  {
+    const std::string_view src = R"(
+      a :str;
+      a -= "sda";
+
+      b :bool;
+      b += true;
+    )";
+
+    Parser parser;
+    Semantics sem;
+
+    auto script = parser.parse(src);
+    sem.process(script);
+
+    ASSERT_TRUE(script.issues->have_errors());
+    ASSERT_EQ(script.issues->get_count(ErrorCode::VariableAssignOpType), 2);
+  }
 }
 
 

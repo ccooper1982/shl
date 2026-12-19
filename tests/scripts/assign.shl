@@ -1,0 +1,53 @@
+# Integer compound assignments
+a := 10;
+a += 5;
+assert(a == 15);
+a -= 20;
+assert(a == -5);
+
+# Decimal compound assignments
+b := 1.5;
+b += 0.5;
+assert(b == 2.0);
+b -= 0.25;
+assert(b == 1.75);
+
+# String concatenation
+s := "Hello";
+s += " world";
+assert(s == "Hello world");
+s += "";
+assert(s == "Hello world");
+
+# Expression evaluation
+a = 10;
+a += 2 * 3;
+assert(a == 16);
+
+# Self-reference
+a = 5;
+a += a;
+assert(a == 10);
+a -= a;
+assert(a == 0);
+
+
+# via ref param
+fn increment(n: ref int)
+{
+    n += 5;
+}
+
+fn increment_twice(n: ref int)
+{
+    increment(ref n);
+    increment(ref n);
+}
+
+n := 10;
+increment(ref n);
+assert(n == 15);
+
+n = 10;
+increment_twice(ref n);
+assert(n == 20);

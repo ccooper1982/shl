@@ -200,7 +200,7 @@ export default grammar({
     var_assign: ($) =>
       seq(
         field("name", $.identifier),
-        "=",
+        field("op", choice("=", "+=", "-=")),
         field("value", $.expression),
     ),
 

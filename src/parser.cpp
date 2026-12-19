@@ -55,6 +55,15 @@ static UnaryOperator get_unary_operator(const std::string_view op)
   throw std::runtime_error{"Unhandled unary operator"};
 }
 
+static AssignOperator get_assign_operator(const std::string_view op)
+{
+  if (op == "=")  return AssignOperator::Assign;
+  if (op == "+=")  return AssignOperator::Add;
+  if (op == "-=")  return AssignOperator::Sub;
+
+  throw std::runtime_error{"Unhandled assign operator"};
+}
+
 static void set_source_region (const TSNode& ts_node, AstNode& ast_node)
 {
   ast_node.source = SourceRegion{ts_node_start_byte(ts_node), ts_node_end_byte(ts_node)};
@@ -252,10 +261,13 @@ NodePtr<VariableAssign> Parser::parse_variable_assign(const TSNode& ts_node)
 
   const auto name = child_by_field_name(ts_node, "name");
   const auto expr = child_by_field_name(ts_node, "value");
+  const auto op = child_by_field_name(ts_node, "op");
 
   auto assign_node = make_node<VariableAssign>() ;
   assign_node->name = from_source(name);
   assign_node->expr = parse_expression(expr);
+  assign_node->op = get_assign_operator(from_source(op));
+
   set_source_region(ts_node, *assign_node);
   return assign_node;
 }

@@ -26,8 +26,6 @@
 # Language
 
 ## Operators
-- `+=` for `int`, `dec` and `str`
-- `-=` for `int` and `dec`
 - Ternary: `<condition> ? <true_expr> : <false_expr>`
 
 
