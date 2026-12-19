@@ -23,6 +23,7 @@ println("Clearing working dir: ", tests_wd);
 exec(proc("rm", "-rf", tests_wd));
 
 core();
+assign();
 exit_code();
 control_flow();
 procs();
@@ -43,6 +44,12 @@ fn core()
     assert(to_bool(0) == false);
     assert(to_dec("1.5") == 1.5);
 
+}
+
+fn assign()
+{
+    script := scripts_path + "/assign.shl";
+    assert(exec::success(exec(proc(shl, script))));
 }
 
 fn exit_code()
