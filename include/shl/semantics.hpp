@@ -72,6 +72,7 @@ private:
   VarType process_expression(Context& ctx, const AstNode& parent, const NodeBlock& block, const Return& expr);
   VarType process_expression(Context& ctx, const AstNode& parent, const NodeBlock& block, const ArrayLiteral& expr);
   VarType process_expression(Context& ctx, const AstNode& parent, const NodeBlock& block, const IndexedVariable& expr);
+  VarType process_expression(Context& ctx, const AstNode& parent, const NodeBlock& block, const Ternary& expr);
 
   // operators
   VarType process_operator(Context& ctx, const VarType& operand_type, const UnaryExpression& expr);
@@ -181,6 +182,8 @@ private:
         return process_expression(ctx, parent, block, static_cast<const ArrayLiteral&>(expr));
       case ExpressionType::IndexedVariable:
         return process_expression(ctx, parent, block, static_cast<const IndexedVariable&>(expr));
+      case ExpressionType::Ternary:
+        return process_expression(ctx, parent, block, static_cast<const Ternary&>(expr));
       default:
       {
         // literal expression. Validate escape sequences in strings

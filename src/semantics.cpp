@@ -381,23 +381,21 @@ VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const
 
   VarType return_type = resolved_func.return_type;
 
-  if (is_native_function)
+  // only native functions can be variadic
+  if (is_variadic)
   {
     const auto& native_def = m_symbol_table.get_native_function(call.name);
 
-    // only native functions can be variadic
-    if (is_variadic)
+    // arg count must be at least the minimum (which can be 0), and not greater than the max if defined
+    if ((supplied_arg_count < expected_arg_count) || (native_def.max_args && supplied_arg_count > *native_def.max_args))
     {
-      // arg count must be at least the minimum (which can be 0), and not greater than the max if defined
-      if ((supplied_arg_count < expected_arg_count) || (native_def.max_args && supplied_arg_count > *native_def.max_args))
-      {
-        issue::func_arg_native_count(ctx.issues, call, supplied_arg_count, native_def.min_args, native_def.max_args);
-        return unresolved_type;
-      }
+      issue::func_arg_native_count(ctx.issues, call, supplied_arg_count, native_def.min_args, native_def.max_args);
+      return unresolved_type;
     }
   }
 
-  if ((!is_variadic && supplied_arg_count != expected_arg_count))
+  // non-variadic (fixed) functions require all parameters
+  if (!is_variadic && supplied_arg_count != expected_arg_count)
   {
     issue::func_arg_count(ctx.issues, call, expected_arg_count, supplied_arg_count);
     return unresolved_type;
@@ -424,24 +422,15 @@ VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const
 
     if (validator)
     {
-      if (const auto validate_result = validator(arg_types); validate_result)
+      if (const auto validate_error = validator(arg_types); validate_error)
       {
-        const auto& [index, msg] = *validate_result;
-
-        VarType expected_type = unresolved_type;
-        std::string_view arg_name;
-
-        if (index < native_def.signature.params.size())
-        {
-          expected_type = native_def.signature.params[index].type;
-          arg_name = native_def.signature.params[index].name;
-        }
-
+        const auto& [index, msg] = *validate_error;
         issue::func_arg_native_type(ctx.issues, call, index+1, msg);
         return unresolved_type;
       }
     }
 
+    // some variadic function's cannot resolve their return type until runtime, i.e. array::intersect()
     if (return_type_resolver) {
       return_type = return_type_resolver(arg_types);
     }
@@ -743,6 +732,28 @@ VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const
     issue::array_index_type(ctx.issues, expr);
     return unresolved_type;
   }
+}
+
+
+VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const NodeBlock& block, const Ternary& expr)
+{
+  const auto cond_type = handle_expression(ctx, parent, block, *expr.condition);
+  const auto true_type = handle_expression(ctx, parent, block, *expr.true_expr);
+  const auto false_type = handle_expression(ctx, parent, block, *expr.false_expr);
+
+  VarType type{unresolved_type};
+
+  if (cond_type != NativeType::Bool) {
+    issue::condition_not_bool(ctx.issues, expr);
+  }
+  else if (true_type != false_type || (true_type.is_array() != false_type.is_array())) {
+    issue::ternary_exprs_differ(ctx.issues, expr, to_string(true_type), to_string(false_type));
+  }
+  else {
+    type = true_type;
+  }
+
+  return type;
 }
 
 

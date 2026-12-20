@@ -328,6 +328,17 @@ ExecutionResult Executor::execute (const NodeBlock& block, const Expression& exp
 
     result.value = get_array_item(array, index, index_var.name);
   }
+  else if (expr.is_expr_type(ExpressionType::Ternary))
+  {
+    const auto& ternary = static_cast<const Ternary&>(expr);
+
+    if (is_true(execute(block, *ternary.condition))) {
+      result = execute(block, *ternary.true_expr);
+    }
+    else {
+      result = execute(block, *ternary.false_expr);
+    }
+  }
 
   return result;
 }

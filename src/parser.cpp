@@ -200,6 +200,17 @@ NodePtr<Expression> Parser::parse_expression(const TSNode& expr_node)
 
     expr = std::move(indexed_ast);
   }
+  else if (expr_type == "ternary")
+  {
+    auto ast = make_node<Ternary>();
+
+    const TSNode ternary_node = ts_node_named_child(expr_node, 0);
+    ast->condition = parse_expression(child_by_field_name(ternary_node, "condition"));
+    ast->true_expr = parse_expression(child_by_field_name(ternary_node, "true_expr"));
+    ast->false_expr = parse_expression(child_by_field_name(ternary_node, "false_expr"));
+
+    expr = std::move(ast);
+  }
 
   if (expr) {
     set_source_region(expr_node, *expr);

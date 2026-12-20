@@ -128,11 +128,15 @@ export default grammar({
         repeat($.else_if_clause),
         optional($.else_clause),
       ),
-//
-//     return: ($) =>
-//       seq("return",
-//           optional(field("expression", $.expression))
-//       ),
+
+    ternary: ($) =>
+        prec.right(1, seq(
+            field("condition", $.expression),
+            "?",
+            field("true_expr", $.expression),
+            ":",
+            field("false_expr", $.expression),
+        )),
 
       return: $ => seq(
         "return",
@@ -221,6 +225,7 @@ export default grammar({
       $.function_call,
       $.index_expression,
       $.identifier,
+      $.ternary,
       $.unary_expression,
       $.binary_expression,
       $.parenthesized_expression,

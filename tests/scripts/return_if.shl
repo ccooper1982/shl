@@ -1,5 +1,3 @@
-#! /home/callum/projects/shl/build/shl
-
 
 fn get_response(code: int) -> str
 {

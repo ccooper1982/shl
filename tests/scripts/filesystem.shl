@@ -1,4 +1,3 @@
-#! /home/callum/projects/shl/build/shl
 
 fn rmv_wd(wd: str, create: bool) -> bool
 {
