@@ -112,7 +112,7 @@ void SymbolTable::dump (std::ostream& os) const
   }
 }
 
-const ResolvedSymbol * SymbolTable::get_resolved_variable(std::string_view name, const NodeBlock * block, const bool visit_parents) const
+const ResolvedSymbol * SymbolTable::get_resolved_variable(const std::string_view name, const NodeBlock * block, const bool visit_parents) const
 {
   auto in_scope = [&name](const Scope * scope) -> const ResolvedSymbol*
   {
