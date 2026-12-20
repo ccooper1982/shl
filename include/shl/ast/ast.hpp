@@ -69,7 +69,7 @@ struct ConditionIf : public AstNode
     NodeBlock body;
   };
 
-  ConditionIf() : AstNode(NodeType::ConditionIf)
+  ConditionIf() : AstNode(Type)
   {}
 
   const NodeBlock& if_body () const { return if_.body; }
@@ -123,7 +123,7 @@ struct LoopWhile : public AstNode
 {
   static constexpr NodeType Type = NodeType::LoopWhile;
 
-  LoopWhile() : AstNode(NodeType::LoopWhile)
+  LoopWhile() : AstNode(Type)
   {}
 
   void dump (std::ostream& os, const uint8_t tab = 0) const override
@@ -142,7 +142,7 @@ struct LoopForEach : public AstNode
 {
   static constexpr NodeType Type = NodeType::LoopForEach;
 
-  LoopForEach() : AstNode(NodeType::LoopForEach)
+  LoopForEach() : AstNode(Type)
   {}
 
   void dump (std::ostream& os, const uint8_t tab = 0) const override
@@ -166,7 +166,7 @@ struct FunctionParam : public AstNode
 {
   static constexpr NodeType Type = NodeType::FunctionParam;
 
-  FunctionParam() : AstNode(NodeType::FunctionParam)
+  FunctionParam() : AstNode(Type)
   {}
 
   FunctionParam(const std::string_view param_name, const std::string_view type)

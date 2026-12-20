@@ -1,5 +1,3 @@
-#! /home/callum/projects/shl/build/shl
-
 /#
 Use a shl script to test shl, marking its own homework.
 #/
@@ -34,6 +32,7 @@ format();
 arrays();
 for_each();
 strings();
+ternary();
 
 # tests
 
@@ -151,4 +150,10 @@ fn strings()
     script := scripts_path + "/string.shl";
     exec_result := exec(proc(shl, script));
     assert(exec::success(exec_result));
+}
+
+fn ternary()
+{
+    script := scripts_path + "/ternary.shl";
+    assert(exec::success(exec(proc(shl, script))));
 }

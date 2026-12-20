@@ -1,0 +1,53 @@
+# Arithmetic precedence
+assert((2 + 3 > 4 ? 10 : 20) == 10);
+
+# Arithmetic within branches
+assert((true ? 2 + 3 : 4 * 5) == 5);
+assert((false ? 2 + 3 : 4 * 5) == 20);
+
+# Logical precedence
+assert((false && true ? 10 : 20) == 20);
+assert((true || false ? 10 : 20) == 10);
+
+# Right associativity
+assert((false ? 1 : true ? 2 : 3) == 2);
+assert((false ? 1 : false ? 2 : 3) == 3);
+
+# Explicit parentheses override precedence
+assert(2 + (true ? 3 : 4) == 5);
+
+
+# arrays
+strs := ["foo", "bar"];
+assert((true ? strs[0] : strs[99]) == "foo");
+assert((false ? strs[99] : strs[1]) == "bar");
+
+ints := true ? [1, 2, 3] : [4, 5];
+assert(ints == [1, 2, 3]);
+
+# correct branch (lazy eval)
+fn increment(n: ref int) -> int
+{
+    ++n;
+    return n;
+}
+
+n := 0;
+
+a := true ? 42 : increment(ref n);
+assert(a == 42);
+assert(n == 0);
+
+b := false ? increment(ref n) : 99;
+assert(b == 99);
+assert(n == 0);
+
+c := true ? increment(ref n) : 42;
+assert(c == 1);
+assert(n == 1);
+
+
+# non-primitive types
+command := true ? proc("echo", "foo") : proc("echo", "bar");
+result := exec(command, true);
+assert(exec::stdout(result) == "foo");

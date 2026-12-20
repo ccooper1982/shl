@@ -439,4 +439,11 @@ namespace issue
   {
     issues.add_error("Foreach iterable expression must be an array", node.source, ErrorCode::ForEachIterable);
   }
+
+  inline void ternary_exprs_differ(Issues& issues, const AstNode& node, const std::string_view true_type, const std::string_view false_type)
+  {
+    issues.add_error(std::format("Ternary expressions do not resolve to the same type: {} and {}", true_type, false_type),
+      node.source,
+      ErrorCode::ForEachIterable);
+  }
 }

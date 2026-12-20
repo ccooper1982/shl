@@ -1,5 +1,3 @@
-#! /home/callum/projects/shl/build/shl
-
 fn early_return()
 {
     return;

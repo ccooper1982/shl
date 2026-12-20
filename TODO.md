@@ -25,16 +25,26 @@
 
 # Language
 
-## Operators
-- Ternary: `<condition> ? <true_expr> : <false_expr>`
-
-
 ## for
+
+Either a traditional:
 ```
 for ([init_expr] ; <condition_expr:bool> ; [iteration_expr])
 {
   <NodeBlock>
 }
+```
+
+or use existing foreach:
+
+```
+for ([var_decl] in range(min, max))
+{
+  <NodeBlock>
+}
+
+for(i in range(0, 100)) {}
+for(i in range(0, array::size(foo_array))) {}
 ```
 
 ## Associative Container

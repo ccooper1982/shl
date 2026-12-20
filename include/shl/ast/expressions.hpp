@@ -44,6 +44,7 @@ enum class ExpressionType
   FuncCall,
   VariableUse,
   Return,
+  Ternary,
   Array,
   IndexedVariable
 };
@@ -67,7 +68,7 @@ struct Expression : public AstNode
   bool is_literal () const { return m_is_literal; };
 
   virtual bool is_convertible_to([[maybe_unused]] const NativeType t) const { return false; }
-  virtual VarType get_var_type() const = 0;
+  virtual VarType get_var_type() const = 0; // TODO is this used? It's generally only usefor for literals
 
   ExpressionType expr_type() const { return m_ex_type; }
 
@@ -127,6 +128,35 @@ struct Return : public Expression
   NodePtr<Expression> condition_expr;
 };
 
+struct Ternary : public Expression
+{
+  static constexpr ExpressionType ExprType = ExpressionType::Ternary;
+
+  Ternary() : Expression(ExprType, false)
+  {
+
+  }
+
+  VarType get_var_type() const override
+  {
+    // the type would be the type of either the true_expr or false_expr,
+    // but only if they're the same. And that's the job of semantics.
+    throw std::runtime_error{"get_var_type() called on Ternary"};
+  }
+
+  void dump (std::ostream& os, const uint8_t tab = 0) const override
+  {
+    condition->dump(os, tab);
+    os << '?';
+    true_expr->dump(os, tab);
+    os << ':';
+    false_expr->dump(os, tab);
+  }
+
+  std::unique_ptr<Expression> condition;
+  std::unique_ptr<Expression> true_expr;
+  std::unique_ptr<Expression> false_expr;
+};
 
 struct IntegerLiteral : public Expression
 {
@@ -561,5 +591,7 @@ inline std::string_view to_string(const Expression& expr)
       return "Array";
     case IndexedVariable:
       return "IndexedVariable";
+    case Ternary:
+      return "Ternary";
   }
 }
