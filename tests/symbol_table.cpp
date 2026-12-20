@@ -687,9 +687,9 @@ TEST(SymbolTable, FuncCall_VarAssign)
     ASSERT_EQ(sym_table.get_variable("a", if_).type, NativeType::Bool);
 
     const auto& assign_root = dynamic_cast<const VariableAssign&>(*root.nodes()[2]);
-    ASSERT_TRUE(assign_root.expr->is_expr_type(ExpressionType::Int));
+    ASSERT_TRUE(assign_root.value->is_expr_type(ExpressionType::Int));
 
     const auto& assign_if = dynamic_cast<const VariableAssign&>(*if_.nodes()[1]);
-    ASSERT_TRUE(assign_if.expr->is_expr_type(ExpressionType::Bool));
+    ASSERT_TRUE(assign_if.value->is_expr_type(ExpressionType::Bool));
   }
 }
