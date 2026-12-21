@@ -295,19 +295,25 @@ namespace issue
       ErrorCode::FunctionCallArgsCount);
   }
 
-  inline void func_arg_ref_required (Issues& issues, const AstNode& node)
+  inline void func_arg_ref_required (Issues& issues, const AstNode& node, const std::string_view param_name, const size_t param_index)
   {
-    issues.add_error("Function argument requires explicit 'ref'", node.source, ErrorCode::FunctionCallRefRequired);
+    issues.add_error(std::format("Function argument {} requires explicit 'ref': {}", param_index, param_name),
+      node.source,
+      ErrorCode::FunctionCallRefRequired);
   }
 
-  inline void func_arg_not_ref (Issues& issues, const AstNode& node)
+  inline void func_arg_not_ref (Issues& issues, const AstNode& node, const std::string_view param_name, const size_t param_index)
   {
-    issues.add_error("Function parameter is not a reference", node.source, ErrorCode::FunctionCallParamNotRef);
+    issues.add_error(std::format("Function argument {} is not a reference: {}", param_index, param_name),
+      node.source,
+      ErrorCode::FunctionCallParamNotRef);
   }
 
-  inline void func_arg_ref_type (Issues& issues, const AstNode& node)
+  inline void func_arg_ref_type (Issues& issues, const AstNode& node, const std::string_view param_name)
   {
-    issues.add_error("A ref parameter must be a variable", node.source, ErrorCode::FunctionCallParamRefTypeInvalid);
+    issues.add_error(std::format("ref parameter {} must be a variable", param_name),
+      node.source,
+      ErrorCode::FunctionCallParamRefTypeInvalid);
   }
 
   inline void func_return_path (Issues& issues, const std::string_view func_name)
