@@ -1,0 +1,53 @@
+#! /home/callum/projects/shl/build/shl
+
+no_input();
+one_consumer();
+two_consumers();
+more_input();
+
+
+
+fn no_input()
+{
+    result := exec(proc("seq", 1, 5), true);
+    assert(exec::success(result));
+
+    output := str::split(exec::stdout(result), "\n");
+    assert(output == ["1", "2", "3", "4", "5"]);
+}
+
+fn one_consumer()
+{
+    result := exec("Hello\n", proc("cat"), true);
+    assert(exec::stdout(result) == "Hello");
+}
+
+fn two_consumers()
+{
+    names := ["Charlie", "Alice", "Bob", "Alice"];
+
+    pipeline := proc("sort") | proc("uniq");
+    result := exec(str::join(names, "\n") + "\n", pipeline, true);
+
+    assert(exec::success(result));
+    assert(exec::stdout(result) == "Alice\nBob\nCharlie");
+}
+
+/#
+# Test bidirectional pipe communication with input exceeding
+# typical pipe buffer capacity. Verify that incremental reads
+# and writes preserve all data without deadlocking.
+#/
+fn more_input()
+{
+    input := "";
+
+    while (str::size(input) < 1024 * 1024) {
+        input += "abcdefghijklmnopqrstuvwxyz\n";
+    }
+
+    result := exec(input, proc("cat"));
+
+    assert(exec::success(result));
+    assert(exec::stdout(result) == input);
+}

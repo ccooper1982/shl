@@ -38,7 +38,7 @@ inline const std::map<std::string_view, NativeFunctionDef> NativeProcFunctions
   DefineNative<proc::proc_exists>{"proc::exists", NativeType::Bool}
     .params({{"name", NativeType::String}})(),
   DefineVariadic<proc::exec>{"exec", NativeType::ExecResult}
-    .unnamed_params(1, 2)
+    .unnamed_params(1, 3)
     .validator(proc::exec_validate)(),
   DefineNative<proc::exec_success>{"exec::success", NativeType::Bool}
     .params({{"result", NativeType::ExecResult}})(),

@@ -5,7 +5,6 @@
 - Compiler diagnostics: many of them omit useful contextual info
 - Read script from stdin
 
-
 # Library
 
 ## Array
@@ -17,6 +16,7 @@
 - `path::perms(path: str) -> int` - get permissions
 
 ## String
+- Review string concat implementation
 - `str::iequals(s1: str, s2: str) -> bool`
 
 ## Time
@@ -24,6 +24,28 @@
 - `time::format(timestamp: int, format: str) -> str`
 
 # Language
+
+## include
+
+`foo.shl`:
+```
+a := "abc";
+
+fn foo()
+{
+  # use a here
+}
+```
+
+```
+include "foo_lib.shl"
+
+foo();
+
+# cannot access a from here
+```
+
+- Only functions from included files are visible
 
 ## for
 

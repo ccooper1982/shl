@@ -94,6 +94,10 @@ fn procs()
 
     assert(proc::exists("sh"));
     assert(!proc::exists("_i_dont_exist_12312"));
+
+    script := scripts_path + "/pipeline.shl";
+    result = exec(proc(shl, script), true);
+    assert(exec::success(result));
 }
 
 fn sequence ()

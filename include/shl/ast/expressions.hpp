@@ -535,19 +535,21 @@ inline std::string_view to_string(const BinaryOperator op)
 {
   switch (op)
   {
-    case BinaryOperator::Add:           return "+";
-    case BinaryOperator::Subtract:      return "-";
-    case BinaryOperator::Multiply:      return "*";
-    case BinaryOperator::Divide:        return "/";
-    case BinaryOperator::Equal:         return "==";
-    case BinaryOperator::NotEqual:      return "!=";
-    case BinaryOperator::Less:          return "<";
-    case BinaryOperator::Greater:       return ">";
-    case BinaryOperator::LessEqual:     return "<=";
-    case BinaryOperator::GreaterEqual:  return ">=";
-    case BinaryOperator::LogicalAnd:    return "&&";
-    case BinaryOperator::LogicalOr:     return "||";
-    case BinaryOperator::Pipe:          return "|";
+    using enum BinaryOperator;
+
+    case Add:             return "+";
+    case Subtract:        return "-";
+    case Multiply:        return "*";
+    case Divide:          return "/";
+    case Equal:           return "==";
+    case NotEqual:        return "!=";
+    case Less:            return "<";
+    case Greater:         return ">";
+    case LessEqual:       return "<=";
+    case GreaterEqual:    return ">=";
+    case LogicalAnd:      return "&&";
+    case LogicalOr:       return "||";
+    case Pipe:            return "|";
   }
 }
 

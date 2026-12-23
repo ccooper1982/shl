@@ -440,13 +440,12 @@ VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const
 }
 
 
-// TODO this became confusing when variadic functions were added, then more confusing when variadic validators were added
 VarType Semantics::process_function_call_argument(Context& ctx, const AstNode& parent, const NodeBlock& block, const FunctionCall& call, const size_t param_index)
 {
   const auto& resolved_func = m_symbol_table.get_function(call.name);
   const bool is_variadic = resolved_func.param_mode == ParamMode::VariadicAny;
   const auto arg_type = is_variadic ? unresolved_type : resolved_func.params[param_index].type.value_as<NativeType>();
-  const auto param_name = is_variadic ? std::to_string(param_index) : std::string(resolved_func.params[param_index].name);
+  auto param_name = std::to_string(param_index); // because some variadic functions are all unnamed params, like println() and fmt()
 
   if (!is_variadic && !arg_type) {
     return unresolved_type;
@@ -454,110 +453,46 @@ VarType Semantics::process_function_call_argument(Context& ctx, const AstNode& p
 
   const auto arg_is_ref = call.args[param_index].is_ref;
   const auto& arg_expr = *call.args[param_index].expr;
-  VarType expr_type {unresolved_type};
 
   if (param_index < resolved_func.params.size())
   {
-    // arg is not a ref but function parameter is a ref
+    param_name = resolved_func.params[param_index].name;
+
     if (!arg_is_ref && resolved_func.params[param_index].is_ref)
     {
-      issue::func_arg_ref_required(ctx.issues, arg_expr);
+      // arg is not a ref but function parameter is a ref
+      issue::func_arg_ref_required(ctx.issues, call, param_name, param_index+1);
       return unresolved_type;
     }
-
-    // arg is ref but function parameter is not ref
-    if (arg_is_ref && !resolved_func.params[param_index].is_ref)
+    else if (arg_is_ref && !resolved_func.params[param_index].is_ref)
     {
-      issue::func_arg_not_ref(ctx.issues, arg_expr);
+      // arg is ref but function parameter is not ref
+      issue::func_arg_not_ref(ctx.issues, call, param_name, param_index+1);
       return unresolved_type;
     }
-
-    // ref must a variable: `foo(ref a)` ok, but not `foo(ref 42)`
-    if (arg_is_ref && !arg_expr.is_expr_type(ExpressionType::VariableUse))
+    else if (arg_is_ref && !arg_expr.is_expr_type(ExpressionType::VariableUse))
     {
-      issue::func_arg_ref_type(ctx.issues, arg_expr);
+      // ref must a variable: `foo(ref a)` ok, but not `foo(ref 42)`
+      issue::func_arg_ref_type(ctx.issues, call, param_name);
       return unresolved_type;
     }
   }
-  else if (is_variadic && arg_is_ref)
-  {
-    // function is variadic, but this parameter has not been defined. All we can do is
-    // confirm it's not a reference (refs are explicit), i.e.
-    //   `array::append(ref a, ref b);`
-    // array::append() says the first param must be a ref.
-    issue::func_arg_not_ref(ctx.issues, arg_expr);
-    return unresolved_type;
-  }
 
-  // now check the argument's type.
-  // TODO why are we not calling handle_expression()?
-  if (arg_expr.is_expr_type(ExpressionType::FuncCall))
-  {
-    const auto& func_call = static_cast<const FunctionCall&>(arg_expr);
+  // check the argument's type
+  auto expr_type = handle_expression(ctx, parent, block, arg_expr);
 
-    if (expr_type = process_expression(ctx, call, block, func_call); expr_type)
-    {
-      if (expr_type == NativeType::Void) {
-        issue::func_arg_void(ctx.issues, arg_expr, param_name);
-      }
-      else if (!is_variadic && expr_type != *arg_type) {
-        issue::func_arg_type(ctx.issues, arg_expr, param_name, *arg_type, expr_type);
-      }
-    }
-  }
-  else if (arg_expr.is_expr_type(ExpressionType::Unary))
+  if (expr_type == NativeType::Void)
   {
-    const auto& expr = static_cast<const UnaryExpression&>(arg_expr);
-    expr_type = process_expression(ctx, parent, block, expr);
+    issue::func_arg_void(ctx.issues, arg_expr, param_name);
+    expr_type = unresolved_type;
   }
-  else if (arg_expr.is_expr_type(ExpressionType::Binary))
-  {
-    const auto& expr = static_cast<const BinaryExpression&>(arg_expr);
-    expr_type = process_expression(ctx, parent, block, expr);
-  }
-  else if (arg_expr.is_expr_type(ExpressionType::VariableUse))
-  {
-    const auto& var = static_cast<const VariableUse&>(arg_expr);
-
-    // if the variable is unknown, process_expression() creates an issue
-    if (expr_type = process_expression(ctx, call, block, var); expr_type)
-    {
-      if (!is_variadic && expr_type != *arg_type)
-      {
-        issue::func_arg_type(ctx.issues, call, param_name, *arg_type, expr_type);
-        return unresolved_type;
-      }
-    }
-  }
-  else if (arg_expr.is_expr_type(ExpressionType::IndexedVariable))
-  {
-    const auto& var = static_cast<const IndexedVariable&>(arg_expr);
-
-    if (expr_type = process_expression(ctx, parent, block, var); expr_type)
-    {
-      if (!is_variadic && expr_type != *arg_type)
-      {
-        issue::func_arg_type(ctx.issues, call, param_name, *arg_type, expr_type);
-        return unresolved_type;
-      }
-
-      expr_type = handle_expression(ctx, parent, block, *var.index_expr);
-    }
-  }
-  else if (arg_expr.is_expr_type(ExpressionType::Array))
-  {
-    const auto& array_literal = static_cast<const ArrayLiteral&>(arg_expr);
-    expr_type = process_expression(ctx, parent, block, array_literal);
-  }
-  else
-  {
-    // literal
-     if (!is_variadic && !arg_expr.is_convertible_to(*arg_type)) {
-       issue::func_arg_type(ctx.issues, call, param_name, *arg_type, arg_expr.get_var_type());
-     }
-     else {
-       expr_type = arg_expr.get_var_type();
-     }
+  else if (!is_variadic && expr_type && expr_type != *arg_type) {
+    // arg expression is set but type differnt from expected
+    // the arg is unset if the expression failed semantics, i.e.:
+    //   foo(b);
+    // but `b` is not declared
+    issue::func_arg_type(ctx.issues, arg_expr, param_name, *arg_type, expr_type);
+    expr_type = unresolved_type;
   }
 
   return expr_type;
@@ -595,8 +530,7 @@ VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const
   const VarType lhs_type = handle_expression(ctx, parent, block, *expr.lhs);
   const VarType rhs_type = handle_expression(ctx, parent, block, *expr.rhs);
 
-  const bool valid = lhs_type != unresolved_type && rhs_type  != unresolved_type;
-  return valid ? process_operator(ctx, lhs_type, rhs_type, expr) : unresolved_type ;
+  return lhs_type && rhs_type ? process_operator(ctx, lhs_type, rhs_type, expr) : unresolved_type ;
 }
 
 

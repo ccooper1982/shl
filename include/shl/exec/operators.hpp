@@ -81,7 +81,7 @@ inline VarValue do_binary_operator (const VarValue& lhs, const VarValue& rhs, Op
     constexpr bool is_array = AreSame<L,R,ShlArrayPtr> && IsArrayOperation<OpF>;
 
     if constexpr (!(is_arithmetic || is_strings || is_boolean || is_array)) {
-      throw std::logic_error{"Called do_binary_operator() on unsupported type"};
+      throw std::logic_error{"Called do_binary_operator() on unsupported types"};
     }
     else if constexpr (is_arithmetic) {
       return do_binary_arithmetic(val_l, val_r, op);
@@ -96,6 +96,49 @@ inline VarValue do_binary_operator (const VarValue& lhs, const VarValue& rhs, Op
 
   return std::visit(handle, lhs, rhs);
 }
+
+// compound //
+struct PlusAssign
+{
+  template<typename L, typename R>
+  constexpr decltype(auto) operator()(L& lhs, const R& rhs) const
+  {
+    return lhs += rhs;
+  }
+};
+
+struct MinusAssign
+{
+  template<typename L, typename R>
+  constexpr decltype(auto) operator()(L& lhs, const R& rhs) const
+  {
+    return lhs -= rhs;
+  }
+};
+
+template<class OpF>
+inline void do_compound_assignment(VarValue& lhs, const VarValue& rhs, OpF op)
+{
+  auto handle = [&](auto& val_l, const auto& val_r)
+  {
+    using L = std::decay_t<decltype(val_l)>;
+    using R = std::decay_t<decltype(val_r)>;
+
+    if constexpr (std::is_same_v<OpF, PlusAssign> && (AreShlString<L, R> || AreShlArithmetic<L,R>)) {
+      op(val_l, val_r);
+    }
+    else if constexpr (std::is_same_v<OpF, MinusAssign> && AreShlArithmetic<L,R>) {
+      op(val_l, val_r);
+    }
+    else {
+      throw std::logic_error{"Called do_compound_assignment() on unsupported types"};
+    }
+  };
+
+  std::visit(handle, lhs, rhs);
+}
+
+// arithmetic   //
 
 inline VarValue operator+(const VarValue& lhs, const VarValue& rhs)
 {
@@ -117,8 +160,23 @@ inline VarValue operator*(const VarValue& lhs, const VarValue& rhs)
   return do_binary_operator(lhs, rhs, std::multiplies<>{});
 }
 
+// compound assignment //
 
-// binary comparison //
+inline VarValue& operator+=(VarValue& lhs, const VarValue& rhs)
+{
+  do_compound_assignment(lhs, rhs, PlusAssign{});
+  return lhs;
+}
+
+
+inline VarValue& operator-=(VarValue& lhs, const VarValue& rhs)
+{
+  do_compound_assignment(lhs, rhs, MinusAssign{});
+  return lhs;
+}
+
+
+// comparison //
 
 inline bool operator<(const VarValue& lhs, const VarValue& rhs)
 {

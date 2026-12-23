@@ -10,16 +10,14 @@ Shows basic operations of shl:
 #/
 
 # declare variables
-name := "shl";  # infer type (str)
-version :int = 1;  # explicit type with initial value
-enabled :bool;  # explicit type with default value (false)
+name := "shl";      # infer type (str)
+version :int = 1;   # explicit type with value initialiser
+enabled :bool;      # explicit type with default value initialiser (false)
 
-# use fmt() to create a formatted string
-println(fmt("Welcome to {}!", name));
-
-# println() accepts multiple arguments
-println("Version: ", version);
-
+# println()
+println("Welcome to ", name, "\nVersion: ", version);
+# fmt()
+println(fmt("Welcome to {}\nVersion: {}", name, version));
 
 # calling a user-defined function
 result := add(10, 20);
