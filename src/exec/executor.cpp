@@ -221,7 +221,7 @@ void Executor::execute (const NodeBlock& block, const VariableAssign& assign)
   };
 
   auto& curr_val = get_current_value();
-  auto new_value = execute(block, *assign.value).value;
+  const auto& new_value = execute(block, *assign.value).value;
 
   // assigning from an array: copy the source array otherwise we're just assigning the shared_ptr
   if (assign.value->is_expr_type(ExpressionType::VariableUse) && std::holds_alternative<ShlArrayPtr>(new_value)) {
@@ -233,10 +233,10 @@ void Executor::execute (const NodeBlock& block, const VariableAssign& assign)
       curr_val = std::move(new_value) ;
     }
     else if (assign.op == AssignOperator::Add) {
-      curr_val = curr_val + new_value;
+      curr_val += new_value;
     }
     else if (assign.op == AssignOperator::Sub) {
-      curr_val = curr_val - new_value;
+      curr_val -= new_value;
     }
   }
 }
