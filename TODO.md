@@ -16,7 +16,6 @@
 - `path::perms(path: str) -> int` - get permissions
 
 ## String
-- Review string concat implementation
 - `str::iequals(s1: str, s2: str) -> bool`
 
 ## Time

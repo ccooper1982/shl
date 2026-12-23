@@ -1,29 +1,22 @@
 # shl
 SHell Language, an alternative for shell scripting.
 
-- Runtime checks with `assert()`
+- Create a string array then join into a string
 - Build a process pipeline and execute
-- Split stdout into an array
-
+- Runtime checks with `assert()`
+ 
 ```
 #!/usr/bin/env shl
 
-assert(proc::exists("systemctl"), "systemctl required");
+names := ["Charlie", "Alice", "Bob", "Alice"];
 
-pipeline := proc("systemctl", "list-units", "--type=service",
-                 "--state=running", "--no-legend", "--plain")
-          | proc("awk", "{print $1}");
+input := str::join(names, "\n") + "\n";
+pipeline := proc("sort") | proc("uniq");
 
-result := exec(pipeline, true);
+result := exec(input, pipeline, true);
 assert(exec::success(result));
 
-services := str::split(exec::stdout(result), "\n");
-
-println("Running services: ", array::size(services));
-
-for (service in services) {
-    println("  ", service);
-}
+println(exec::stdout(result));
 ```
 
 - Check command line arguments
@@ -37,7 +30,7 @@ assert(arg_count() == 1, "Usage: list_sources <directory>");
 files := path::list_ext(arg_str(0), ".cpp", true);
 
 for (file in files) {
-    println(file);
+  println(file);
 }
 
 println("Found ", array::size(files), " C++ source files");

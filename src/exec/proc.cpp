@@ -112,9 +112,7 @@ namespace proc {
 
   static bool can_retry_io(const int error)
   {
-    return error == EINTR ||
-           error == EAGAIN ||
-           error == EWOULDBLOCK;
+    return error == EINTR || error == EAGAIN || error == EWOULDBLOCK;
   }
 
   /// A surprising amount of code for essentially:
@@ -419,14 +417,14 @@ namespace proc {
       if (!(args[1] == Pipeline || args[1] == Process)) {
         return ValidatorArgError{1, "Expected pipeline or process"};
       }
-      if (args.size() == 3 && args[2] != NativeType::Bool) {
+      if (args.size() == 3 && args[2] != Bool) {
         return ValidatorArgError{2, "Expected bool"};
       }
     }
     else if (args[0] == Pipeline || args[0] == Process)
     {
       // output only
-      if (args.size() == 2 && args[1] != NativeType::Bool) {
+      if (args.size() == 2 && args[1] != Bool) {
         return ValidatorArgError{1, "Expected bool"};
       }
     }
