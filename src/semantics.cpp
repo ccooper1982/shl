@@ -530,8 +530,7 @@ VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const
   const VarType lhs_type = handle_expression(ctx, parent, block, *expr.lhs);
   const VarType rhs_type = handle_expression(ctx, parent, block, *expr.rhs);
 
-  const bool valid = lhs_type != unresolved_type && rhs_type  != unresolved_type;
-  return valid ? process_operator(ctx, lhs_type, rhs_type, expr) : unresolved_type ;
+  return lhs_type && rhs_type ? process_operator(ctx, lhs_type, rhs_type, expr) : unresolved_type ;
 }
 
 

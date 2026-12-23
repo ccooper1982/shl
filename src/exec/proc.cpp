@@ -4,7 +4,10 @@
 #include <shl/functional.hpp>
 #include <cstdio>
 #include <cstring>
+#include <fcntl.h>
+#include <poll.h>
 #include <stdexcept>
+#include <string_view>
 #include <sys/types.h>
 #include <shl/exec/proc.hpp>
 #include <system_error>
@@ -34,6 +37,14 @@ namespace proc {
     return argv;
   }
 
+  static void set_nonblocking(const int fd)
+  {
+    const int flags = fcntl(fd, F_GETFL);
+    if (flags == -1 || fcntl(fd, F_SETFL, flags | O_NONBLOCK) == -1) {
+      throw RuntimeError{"Failed to set non-blocking mode"};
+    }
+  }
+
   static std::vector<pid_t> start_processes(RuntimeContext& rc, const std::vector<Process> processes, const std::vector<Pipe>& pipes)
   {
     std::vector<pid_t> pids;
@@ -44,11 +55,8 @@ namespace proc {
       posix_spawn_file_actions_t actions;
       posix_spawn_file_actions_init(&actions);
 
-      posix_spawn_file_actions_adddup2(&actions, pipes[i].write, STDOUT_FILENO);
-
-      if (i > 0) {
-        posix_spawn_file_actions_adddup2(&actions, pipes[i-1].read, STDIN_FILENO);
-      }
+      posix_spawn_file_actions_adddup2(&actions, pipes[i].read, STDIN_FILENO);
+      posix_spawn_file_actions_adddup2(&actions, pipes[i+1].write, STDOUT_FILENO);
 
       for (const auto& p : pipes)
       {
@@ -93,22 +101,160 @@ namespace proc {
     return true;
   }
 
-  static VarValue exec_pipeline (RuntimeContext& rc, const Pipeline& pl, const bool trim)
+  static void close_fd(pollfd& poll_fd)
   {
-    std::vector<Pipe> pipes;
-    pipes.reserve(pl.processes.size());
-
-    for (size_t i = 0 ; i < pl.processes.size(); ++i)
+    if (poll_fd.fd != -1)
     {
-      int fds[2];
+      close(poll_fd.fd);
+      poll_fd.fd = -1;
+    }
+  }
 
-      if (pipe(fds) == -1) {
-        throw RuntimeError{"pipe() failed"};
-      }
-      pipes.emplace_back(fds[0], fds[1]);
+  static bool can_retry_io(const int error)
+  {
+    return error == EINTR ||
+           error == EAGAIN ||
+           error == EWOULDBLOCK;
+  }
+
+  /// A surprising amount of code for essentially:
+  /// - Set up polling file descriptors.
+  /// - Poll:
+  ///   - If data is available on the read FD, append it to output.
+  ///   - Write to the write FD when there is capacity.
+  ///
+  /// Most of the code handles errors and edge cases:
+  /// - poll() failures.
+  /// - Invalid descriptors (POLLNVAL).
+  /// - Descriptor errors (POLLERR).
+  /// - Partial reads/writes and transient I/O errors.
+  /// - POLLHUP indicates that all write ends of the output pipe
+  ///   have been closed, but buffered data may still be available.
+  ///
+  /// The child may stop consuming input before all data has been
+  /// written. This is not necessarily an execution error, e.g.:
+  ///
+  ///     seq 1 100000 | head -n 1
+  ///
+  /// head outputs the first line and exits, as designed.
+  /// Stop writing input, but continue collecting output.
+  static std::error_code read_write(int read_fd, int write_fd, const std::string_view input, std::string& output)
+  {
+    pollfd poll_fds[2] = {
+      {write_fd, POLLOUT, 0},
+      {read_fd, POLLIN, 0}
+    };
+
+    auto& in = poll_fds[0];
+    auto& out = poll_fds[1];
+
+    set_nonblocking(in.fd);
+    set_nonblocking(out.fd);
+
+    if (input.empty()) {
+      close_fd(in);
     }
 
-    const std::vector<pid_t> pids = start_processes(rc, pl.processes, pipes);
+    char buffer[4096];
+    size_t input_pos{};
+    std::error_code ec;
+
+    while (in.fd != -1 || out.fd != -1)
+    {
+      const auto ret = poll(poll_fds, 2, -1);
+
+      if (ret == -1)
+      {
+        if (errno == EINTR)
+          continue;
+
+        ec = std::error_code(errno, std::generic_category());
+        break;
+      }
+
+      if ((in.revents | out.revents) & POLLNVAL)
+      {
+        ec = std::make_error_code(std::errc::bad_file_descriptor);
+        break;
+      }
+
+      if (out.revents & POLLERR)
+      {
+        // can't read, bail
+        ec = std::make_error_code(std::errc::io_error);
+        break;
+      }
+
+      if (in.revents & POLLERR) {
+        close_fd(in);
+      }
+      else if (in.revents & POLLOUT)
+      {
+        const auto n = write(in.fd,input.data() + input_pos,input.size() - input_pos);
+
+        if (n > 0)
+        {
+          input_pos += static_cast<size_t>(n);
+
+          if (input_pos == input.size()) {
+            close_fd(in);
+          }
+        }
+        else if (n == -1)
+        {
+          if (errno == EPIPE) {
+            close_fd(in);
+          }
+          else if (!can_retry_io(errno))
+          {
+            ec = std::error_code(errno, std::generic_category());
+            break;
+          }
+        }
+      }
+
+      if (out.revents & (POLLIN | POLLHUP))
+      {
+        const auto n = read(out.fd, buffer, sizeof(buffer));
+
+        if (n > 0) {
+          output.append(buffer, static_cast<size_t>(n));
+        }
+        else if (n == 0) {
+          close_fd(out);
+        }
+        else if (!can_retry_io(errno))
+        {
+          ec = std::error_code(errno, std::generic_category());
+          break;
+        }
+      }
+    }
+
+    close_fd(in);
+    close_fd(out);
+
+    return ec;
+  }
+
+  static VarValue exec_pipeline (RuntimeContext& rc, const Pipeline& pl, std::string_view input, const bool trim)
+  {
+    const auto pipe_count = pl.processes.size() + 1;
+
+    std::vector<Pipe> pipes;
+    pipes.reserve(pipe_count);
+
+    for (size_t i = 0; i < pipe_count; ++i)
+    {
+      if (int fds[2]; pipe(fds) == -1) {
+        throw RuntimeError{"pipe() failed"};
+      }
+      else {
+        pipes.emplace_back(fds[0], fds[1]);
+      }
+    }
+
+    const auto pids = start_processes(rc, pl.processes, pipes);
 
     if (rc.err_code) {
       return make_void_value();
@@ -116,7 +262,9 @@ namespace proc {
 
     for (size_t i = 0; i < pipes.size(); ++i)
     {
-      close(pipes[i].write);
+      if (i != 0) {
+        close(pipes[i].write);
+      }
 
       if (i + 1 < pipes.size()) {
         close(pipes[i].read);
@@ -126,22 +274,7 @@ namespace proc {
     ExecResult result;
     result.stdout.reserve(256);
 
-    char buffer[4096];
-    while (true)
-    {
-      // TODO why not write directly into result.stdout ?
-      if (const auto n = read(pipes.back().read, buffer, sizeof(buffer)); n > 0) {
-        result.stdout.append(buffer, static_cast<size_t>(n));
-      }
-      else if (n == 0) {
-        break;
-      }
-      else if (errno != EINTR) {
-        break;
-      }
-    }
-
-    close(pipes.back().read);
+    rc.err_code = read_write(pipes.back().read, pipes.front().write, input, result.stdout);
 
     int exit_status{}; // exit status of the final process
     bool wait_success{true};
@@ -247,28 +380,60 @@ namespace proc {
   VarValue exec (RuntimeContext& rc, const std::span<const VarValue> args)
   {
     rc.err_code.clear();
-    const bool trim = args.size() == 2 && std::get<ShlBool>(args[1]);
+    std::string_view input;
+    bool trim{};
+    size_t pipe_proc_index{};
 
-    if (const auto * proc = std::get_if<Process>(&args[0]); proc)
+    if (std::holds_alternative<ShlString>(args[0]))
+    {
+      input = std::get<ShlString>(args[0]);
+      pipe_proc_index = 1;
+    }
+    if (std::holds_alternative<ShlBool>(args.back())) {
+      trim = std::get<ShlBool>(args.back());
+    }
+
+    if (const auto * proc = std::get_if<Process>(&args[pipe_proc_index]); proc)
     {
       Pipeline pipeline = {{*proc}};
-      return exec_pipeline(rc, pipeline, trim);
+      return exec_pipeline(rc, pipeline, input, trim);
     }
     else
     {
-      const auto pipeline = std::get<Pipeline>(args[0]);
-      return exec_pipeline(rc, pipeline, trim);
+      const auto pipeline = std::get<Pipeline>(args[pipe_proc_index]);
+      return exec_pipeline(rc, pipeline, input, trim);
     }
   }
 
+  // exec(pipe|proc)	           : no input, default output `trim`
+  // exec(pipe|proc, bool)       : no input, set `trim`
+  // exec(str, pipe|proc)        : input, default `trim`
+  // exec(str, pipe|proc, bool)  : input, set `trim`
   ValidatorArgResult exec_validate(const std::span<const VarType> args)
   {
-    if (!(args[0] == NativeType::Process || args[0] == NativeType::Pipeline)) {
+    using enum NativeType;
+
+    if (args[0] == String)
+    {
+      // input supplied
+      if (!(args[1] == Pipeline || args[1] == Process)) {
+        return ValidatorArgError{1, "Expected pipeline or process"};
+      }
+      if (args.size() == 3 && args[2] != NativeType::Bool) {
+        return ValidatorArgError{2, "Expected bool"};
+      }
+    }
+    else if (args[0] == Pipeline || args[0] == Process)
+    {
+      // output only
+      if (args.size() == 2 && args[1] != NativeType::Bool) {
+        return ValidatorArgError{1, "Expected bool"};
+      }
+    }
+    else {
       return ValidatorArgError{0, "Expected process or pipeline"};
     }
-    if (args.size() == 2 && args[1] != NativeType::Bool) {
-      return ValidatorArgError{1, "Expected bool"};
-    }
+
     return std::nullopt;
   }
 

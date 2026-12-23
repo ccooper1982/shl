@@ -10,7 +10,7 @@
 # Execute a simple command
 result := exec(proc("uname", "-s"), true);
 
-println(fmt("Operating system: {}", exec::stdout(result)));
+println("Operating system: ", exec::stdout(result));
 
 # Construct a process without executing it
 command := proc("seq", 1, 10);
