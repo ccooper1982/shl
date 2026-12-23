@@ -336,14 +336,14 @@ namespace proc {
     return std::nullopt;
   }
 
-  static bool is_executable(const fs::path& path)
-  {
-    std::error_code ec;
-    return fs::is_regular_file(path, ec) && ::access(path.c_str(), X_OK) == 0;
-  }
-
   VarValue proc_exists(RuntimeContext&, const std::span<const VarValue> args)
   {
+    auto is_executable = [](const fs::path& path)
+    {
+      std::error_code ec;
+      return fs::is_regular_file(path, ec) && ::access(path.c_str(), X_OK) == 0;
+    };
+
     const auto& name = std::get<ShlString>(args[0]);
 
     if (name.empty()) {
@@ -355,7 +355,7 @@ namespace proc {
       return is_executable(fs::path{name});
     }
 
-    const auto* env_path = std::getenv("PATH");
+    const auto * env_path = std::getenv("PATH");
 
     if (!env_path) {
       return false;
