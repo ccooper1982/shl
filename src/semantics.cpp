@@ -771,6 +771,11 @@ VarType Semantics::process_operator(Context& ctx, const VarType& left_type, cons
         result_type = left_type;
         break;
 
+      case Remainder:
+        valid = left_type == Int;
+        result_type = Int;
+        break;
+
       case Equal:
       case NotEqual:
         valid = true;

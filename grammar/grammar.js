@@ -240,7 +240,7 @@ export default grammar({
     binary_expression: ($) => choice(
         prec.left(8, seq(
             field("lhs", $.expression),
-            field("op", choice("*", "/")),
+            field("op", choice("*", "/", "%")),
             field("rhs", $.expression),
         )),
 

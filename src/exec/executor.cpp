@@ -495,6 +495,8 @@ VarValue Executor::apply_operator(const NodeBlock& block, const Expression& lhs,
       return lhs_val - rhs_val;
     case Divide:
       return lhs_val / rhs_val;
+    case Remainder:
+      return lhs_val % rhs_val;
     case Multiply:
       return lhs_val * rhs_val;
     case Less:
