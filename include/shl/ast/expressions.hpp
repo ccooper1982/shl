@@ -13,6 +13,7 @@ enum class BinaryOperator
   Subtract,
   Multiply,
   Divide,
+  Remainder,
   Equal,
   NotEqual,
   Less,
@@ -541,6 +542,7 @@ inline std::string_view to_string(const BinaryOperator op)
     case Subtract:        return "-";
     case Multiply:        return "*";
     case Divide:          return "/";
+    case Remainder:       return "%";
     case Equal:           return "==";
     case NotEqual:        return "!=";
     case Less:            return "<";

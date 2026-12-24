@@ -20,9 +20,10 @@ assert(path::exists(shl));
 println("Clearing working dir: ", tests_wd);
 exec(proc("rm", "-rf", tests_wd));
 
+exit_code();
 core();
 assign();
-exit_code();
+operators();
 control_flow();
 procs();
 sequence();
@@ -35,6 +36,17 @@ strings();
 ternary();
 
 # tests
+
+fn exit_code()
+{
+    script := scripts_path + "/exit_code.shl";
+
+    result := exec(proc(shl, script, 0));
+    assert(exec::success(result));
+
+    result = exec(proc(shl, script, 1));
+    assert(!exec::success(result));
+}
 
 fn core()
 {
@@ -51,15 +63,13 @@ fn assign()
     assert(exec::success(exec(proc(shl, script))));
 }
 
-fn exit_code()
+fn operators()
 {
-    script := scripts_path + "/exit_code.shl";
+    script := scripts_path + "/operators.shl";
+    result := exec(proc(shl, script), true);
 
-    result := exec(proc(shl, script, 0));
     assert(exec::success(result));
-
-    result = exec(proc(shl, script, 1));
-    assert(!exec::success(result));
+    assert(exec::stdout(result) == "OPERATOR_TESTS_PASSED");
 }
 
 fn control_flow()

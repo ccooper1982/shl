@@ -1,0 +1,326 @@
+#!/usr/bin/env shl
+
+# Integer arithmetic.
+
+assert(10 + 3 == 13);
+assert(10 - 3 == 7);
+assert(10 * 3 == 30);
+assert(10 / 3 == 3);
+assert(10 % 3 == 1);
+
+assert(0 + 0 == 0);
+assert(10 - 10 == 0);
+assert(10 * 0 == 0);
+assert(0 / 10 == 0);
+assert(0 % 10 == 0);
+
+# Negative integer arithmetic.
+
+assert(-10 + 3 == -7);
+assert(-10 - 3 == -13);
+assert(-10 * 3 == -30);
+assert(-10 * -3 == 30);
+
+assert(-10 / 3 == -3);
+assert(10 / -3 == -3);
+assert(-10 / -3 == 3);
+
+assert(-10 % 3 == -1);
+assert(10 % -3 == 1);
+assert(-10 % -3 == -1);
+
+assert(10 % 5 == 0);
+assert(3 % 10 == 3);
+assert(10 % -1 == 0);
+
+# Integer boundaries.
+
+int_max := 9223372036854775807;
+int_min := -9223372036854775807 - 1;
+
+assert(int_max + 0 == int_max);
+assert(int_min - 0 == int_min);
+assert(int_min * 1 == int_min);
+assert(int_min / 1 == int_min);
+assert(int_min % -1 == 0);
+assert(int_min % 2 == 0);
+assert(int_max % 2 == 1);
+
+# Floating-point arithmetic.
+# Use exactly representable values to avoid rounding issues.
+
+assert(2.5 + 1.5 == 4.0);
+assert(2.5 - 1.5 == 1.0);
+assert(2.5 * 2.0 == 5.0);
+assert(5.0 / 2.0 == 2.5);
+
+assert(-2.5 + 1.5 == -1.0);
+assert(-2.5 * -2.0 == 5.0);
+assert(-5.0 / 2.0 == -2.5);
+
+# Integer comparisons.
+
+assert(10 == 10);
+assert(10 != 20);
+
+assert(10 < 20);
+assert(!(20 < 10));
+assert(!(10 < 10));
+
+assert(10 <= 20);
+assert(10 <= 10);
+assert(!(20 <= 10));
+
+assert(20 > 10);
+assert(!(10 > 20));
+assert(!(10 > 10));
+
+assert(20 >= 10);
+assert(10 >= 10);
+assert(!(10 >= 20));
+
+# Floating-point comparisons.
+
+assert(2.5 == 2.5);
+assert(2.5 != 3.5);
+assert(2.5 < 3.5);
+assert(2.5 <= 2.5);
+assert(3.5 > 2.5);
+assert(3.5 >= 3.5);
+
+# String concatenation and equality.
+
+assert("Hello" + " World" == "Hello World");
+assert("" + "Hello" == "Hello");
+assert("Hello" + "" == "Hello");
+assert("" + "" == "");
+
+assert("Hello" == "Hello");
+assert("Hello" != "hello");
+assert("Hello" != "World");
+assert("" == "");
+assert("" != "Hello");
+
+# Boolean equality.
+
+assert(true == true);
+assert(false == false);
+assert(true != false);
+assert(false != true);
+
+# Array equality.
+
+assert([1, 2, 3] == [1, 2, 3]);
+assert([1, 2, 3] != [3, 2, 1]);
+assert([1, 2, 3] != [1, 2]);
+assert([1, 2, 3] != [1, 2, 4]);
+
+assert(["a", "b"] == ["a", "b"]);
+assert(["a", "b"] != ["b", "a"]);
+
+assert([true, false] == [true, false]);
+assert([true, false] != [false, true]);
+
+assert([1.5, 2.5] == [1.5, 2.5]);
+assert([1.5, 2.5] != [2.5, 1.5]);
+
+empty_a: int[];
+empty_b: int[];
+
+assert(empty_a == empty_b);
+assert(empty_a != [1]);
+
+# Logical AND.
+
+assert(true && true);
+assert(!(true && false));
+assert(!(false && true));
+assert(!(false && false));
+
+# Logical OR.
+
+assert(true || true);
+assert(true || false);
+assert(false || true);
+assert(!(false || false));
+
+# Logical NOT.
+
+assert(!false);
+assert(!true == false);
+assert(!!true);
+assert(!(!!false));
+
+# Short-circuit evaluation.
+# The RHS must not be evaluated when the LHS determines the result.
+
+numbers: int[];
+
+assert(!(false && numbers[0] == 10));
+assert(true || numbers[0] == 10);
+assert(!(!array::is_empty(numbers) && numbers[0] == 10));
+
+# Verify short-circuit evaluation using observable side effects.
+
+fn check(count: ref int, result: bool) -> bool {
+    count += 1;
+    return result;
+}
+
+count := 0;
+
+assert(!(false && check(ref count, true)));
+assert(true || check(ref count, false));
+assert(count == 0);
+
+assert(true && check(ref count, true));
+assert(count == 1);
+
+assert(false || check(ref count, true));
+assert(count == 2);
+
+assert(!(true && check(ref count, false)));
+assert(count == 3);
+
+assert(!(false || check(ref count, false)));
+assert(count == 4);
+
+# Unary arithmetic negation.
+
+value := 10;
+
+assert(-value == -10);
+assert(-(-value) == 10);
+assert(-0 == 0);
+
+decimal := 2.5;
+
+assert(-decimal == -2.5);
+assert(-(-decimal) == 2.5);
+
+# Integer compound assignment.
+
+integer := 10;
+
+integer += 5;
+assert(integer == 15);
+
+integer -= 3;
+assert(integer == 12);
+
+integer += -2;
+assert(integer == 10);
+
+integer -= -5;
+assert(integer == 15);
+
+# Floating-point compound assignment.
+
+decimal = 2.5;
+
+decimal += 1.5;
+assert(decimal == 4.0);
+
+decimal -= 0.5;
+assert(decimal == 3.5);
+
+# String compound assignment.
+
+message := "Hello";
+
+message += ", ";
+message += "World!";
+
+assert(message == "Hello, World!");
+
+message += "";
+assert(message == "Hello, World!");
+
+# Arithmetic precedence.
+
+assert(2 + 3 * 4 == 14);
+assert((2 + 3) * 4 == 20);
+
+assert(10 - 6 / 2 == 7);
+assert((10 - 6) / 2 == 2);
+
+assert(2 + 10 % 3 == 3);
+assert(10 % 3 * 2 == 2);
+
+assert(-2 * 3 + 10 == 4);
+
+# Arithmetic associativity.
+
+assert(10 - 3 - 2 == 5);
+assert(10 - (3 - 2) == 9);
+
+assert(100 / 10 / 2 == 5);
+assert(100 / (10 / 2) == 20);
+
+assert(17 % 5 % 2 == 0);
+assert(17 % (5 % 2) == 0);
+
+# Comparison and logical precedence.
+
+assert(2 + 3 == 5);
+assert(2 * 3 < 10);
+assert(2 + 3 * 4 >= 14);
+
+assert(1 < 2 && 3 < 4);
+assert(1 > 2 || 3 < 4);
+
+assert(true || false && false);
+assert(!(false && false || false));
+assert(!((true || false) && false));
+
+# Conditional operator.
+
+assert((true ? 10 : 20) == 10);
+assert((false ? 10 : 20) == 20);
+
+assert((true ? "yes" : "no") == "yes");
+assert((false ? "yes" : "no") == "no");
+
+assert((true ? 1.5 : 2.5) == 1.5);
+assert((false ? true : false) == false);
+
+assert((true ? [1, 2] : [3, 4]) == [1, 2]);
+
+# Conditional operator precedence and right associativity.
+
+assert((2 + 3 == 5 ? 10 : 20) == 10);
+assert((true || false ? 10 : 20) == 10);
+assert((true ? 10 : true ? 20 : 30) == 10);
+assert((false ? 10 : true ? 20 : 30) == 20);
+assert((false ? 10 : false ? 20 : 30) == 30);
+
+# Conditional expressions must only evaluate the selected branch.
+
+assert((true ? 10 : numbers[0]) == 10);
+assert((false ? numbers[0] : 20) == 20);
+
+count = 0;
+
+assert(true ? check(ref count, true) : check(ref count, false));
+assert(count == 1);
+
+assert(false ? check(ref count, false) : check(ref count, true));
+assert(count == 2);
+
+# Pipeline operator.
+
+pipeline := proc("cat") | proc("cat");
+
+result := exec("Hello, World!\n", pipeline);
+assert(exec::success(result));
+assert(exec::stdout(result) == "Hello, World!\n");
+
+# Extending an existing pipeline.
+
+extended := pipeline | proc("cat");
+
+result = exec("Hello\n", extended);
+assert(exec::success(result));
+assert(exec::stdout(result) == "Hello\n");
+
+println("OPERATOR_TESTS_PASSED");

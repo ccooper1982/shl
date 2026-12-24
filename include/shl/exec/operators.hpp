@@ -22,6 +22,7 @@ constexpr VarValue do_binary_arithmetic (auto& val_l, auto& val_r, OpF op)
       throw RuntimeError{"Divide by 0"};
     }
 
+    // check for: `INT64_MIN / -1`
     if (val_l == std::numeric_limits<ShlInt>::min() && val_r == -1) {
       throw RuntimeError{"Integer division overflow"};
     }
@@ -61,6 +62,18 @@ constexpr VarValue do_binary_arithmetic (auto& val_l, auto& val_r, OpF op)
       return res;
     }
   }
+  else if constexpr (std::is_same_v<OpF, std::modulus<>> && AreShlInteger<L,R>)
+  {
+    if (val_r == 0) {
+      throw RuntimeError{"Remainder by 0"};
+    }
+
+    // check for: `INT64_MIN % -1`
+    if (val_l == std::numeric_limits<ShlInt>::min() && val_r == -1) {
+      return ShlInt{0};
+    }
+  }
+
   return op(val_l, val_r);
 }
 
@@ -74,16 +87,18 @@ inline VarValue do_binary_operator (const VarValue& lhs, const VarValue& rhs, Op
     using R = std::decay_t<decltype(val_r)>;
 
     // not all combinations are valid C++, and some are valid C++ but invalid shl.
-    // if invalid shl, the semantic checker raises an issue prior to execution
-    constexpr bool is_arithmetic = AreShlArithmetic<L,R>;
+    // if invalid shl, the semantic checker should raise an issue prior to execution
+    constexpr bool is_arithmetic = AreShlArithmetic<L,R> && !std::is_same_v<OpF, std::modulus<>>;
+    constexpr bool is_modulus = AreShlInteger<L,R> && std::is_same_v<OpF, std::modulus<>>;
     constexpr bool is_boolean = AreSame<L,R,ShlBool>;
     constexpr bool is_strings = AreSame<L,R,ShlString> && IsStringOperation<OpF>;
     constexpr bool is_array = AreSame<L,R,ShlArrayPtr> && IsArrayOperation<OpF>;
 
-    if constexpr (!(is_arithmetic || is_strings || is_boolean || is_array)) {
+    // final condition because modulus only permitted on integers
+    if constexpr (!(is_arithmetic || is_strings || is_boolean || is_array || is_modulus)) {
       throw std::logic_error{"Called do_binary_operator() on unsupported types"};
     }
-    else if constexpr (is_arithmetic) {
+    else if constexpr (is_arithmetic || is_modulus) {
       return do_binary_arithmetic(val_l, val_r, op);
     }
     else if constexpr(is_array) {
@@ -125,9 +140,11 @@ inline void do_compound_assignment(VarValue& lhs, const VarValue& rhs, OpF op)
     using R = std::decay_t<decltype(val_r)>;
 
     if constexpr (std::is_same_v<OpF, PlusAssign> && (AreShlString<L, R> || AreShlArithmetic<L,R>)) {
+      // += with str, int or dec
       op(val_l, val_r);
     }
     else if constexpr (std::is_same_v<OpF, MinusAssign> && AreShlArithmetic<L,R>) {
+      // -= with int or dec
       op(val_l, val_r);
     }
     else {
@@ -158,6 +175,11 @@ inline VarValue operator/(const VarValue& lhs, const VarValue& rhs)
 inline VarValue operator*(const VarValue& lhs, const VarValue& rhs)
 {
   return do_binary_operator(lhs, rhs, std::multiplies<>{});
+}
+
+inline VarValue operator%(const VarValue& lhs, const VarValue& rhs)
+{
+  return do_binary_operator(lhs, rhs, std::modulus<>{});
 }
 
 // compound assignment //

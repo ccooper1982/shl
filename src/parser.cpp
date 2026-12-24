@@ -27,19 +27,22 @@ static NodePtr<NodeT> make_node (Args&&... args)
 
 static BinaryOperator get_binary_operator(const std::string_view op)
 {
-  if (op == "+")  return BinaryOperator::Add;
-  if (op == "-")  return BinaryOperator::Subtract;
-  if (op == "*")  return BinaryOperator::Multiply;
-  if (op == "/")  return BinaryOperator::Divide;
-  if (op == "==") return BinaryOperator::Equal;
-  if (op == "!=") return BinaryOperator::NotEqual;
-  if (op == "<")  return BinaryOperator::Less;
-  if (op == ">")  return BinaryOperator::Greater;
-  if (op == "<=") return BinaryOperator::LessEqual;
-  if (op == ">=") return BinaryOperator::GreaterEqual;
-  if (op == "&&") return BinaryOperator::LogicalAnd;
-  if (op == "||") return BinaryOperator::LogicalOr;
-  if (op == "|") return BinaryOperator::Pipe;
+  using Op = BinaryOperator;
+
+  if (op == "+")  return Op::Add;
+  if (op == "-")  return Op::Subtract;
+  if (op == "*")  return Op::Multiply;
+  if (op == "/")  return Op::Divide;
+  if (op == "%")  return Op::Remainder;
+  if (op == "==") return Op::Equal;
+  if (op == "!=") return Op::NotEqual;
+  if (op == "<")  return Op::Less;
+  if (op == ">")  return Op::Greater;
+  if (op == "<=") return Op::LessEqual;
+  if (op == ">=") return Op::GreaterEqual;
+  if (op == "&&") return Op::LogicalAnd;
+  if (op == "||") return Op::LogicalOr;
+  if (op == "|")  return Op::Pipe;
 
   throw std::runtime_error{"Unhandled binary operator"};
 }
@@ -49,8 +52,8 @@ static UnaryOperator get_unary_operator(const std::string_view op)
   if (op == "!")  return UnaryOperator::Not;
   if (op == "-")  return UnaryOperator::Negate;
   if (op == "~")  return UnaryOperator::BitwiseNot;
-  if (op == "--")  return UnaryOperator::PreDecrement;
-  if (op == "++")  return UnaryOperator::PreIncrement;
+  if (op == "--") return UnaryOperator::PreDecrement;
+  if (op == "++") return UnaryOperator::PreIncrement;
 
   throw std::runtime_error{"Unhandled unary operator"};
 }
@@ -58,8 +61,8 @@ static UnaryOperator get_unary_operator(const std::string_view op)
 static AssignOperator get_assign_operator(const std::string_view op)
 {
   if (op == "=")  return AssignOperator::Assign;
-  if (op == "+=")  return AssignOperator::Add;
-  if (op == "-=")  return AssignOperator::Sub;
+  if (op == "+=") return AssignOperator::Add;
+  if (op == "-=") return AssignOperator::Sub;
 
   throw std::runtime_error{"Unhandled assign operator"};
 }

@@ -3,9 +3,9 @@
 # Basic string operations
 s := "Hello, world!";
 
-println(fmt("String: {}", s));
-println(fmt("Length: {}", str::size(s)));
-println(fmt("Empty: {}", str::is_empty(s)));
+println("String: ", s);
+println("Length: ", str::size(s));
+println("Empty: ", str::is_empty(s));
 
 # Searching strings
 if (str::contains(s, "Hello", "world")) {
@@ -42,9 +42,9 @@ for (item in items)
 }
 
 # Joining strings
-println(fmt("Packages: {}", str::join(cleaned, ", ")));
-println(fmt("Total packages: {}", array::size(cleaned)));
+println("Packages: ", str::join(cleaned, ", "));
+println("Total packages: ", array::size(cleaned));
 
 # Construct a command string
 command := "pacman -S " + str::join(cleaned, " ");
-println(fmt("Installation command: {}", command));
+println("Installation command: {}", command);
