@@ -474,13 +474,21 @@ VarValue Executor::apply_operator(const NodeBlock& block, const Expression& oper
 
 VarValue Executor::apply_operator(const NodeBlock& block, const Expression& lhs, const Expression& rhs, const BinaryOperator op)
 {
+  using enum BinaryOperator;
+
   const auto& lhs_val = execute(block, lhs).value;
+
+  // Short-circuit logical operators before evaluating the RHS.
+  if (op == LogicalAnd && !std::get<ShlBool>(lhs_val))
+    return ShlBool{false};
+
+  if (op == LogicalOr && std::get<ShlBool>(lhs_val))
+    return ShlBool{true};
+
   const auto& rhs_val = execute(block, rhs).value;
 
   switch (op)
   {
-    using enum BinaryOperator;
-
     case Add:
       return lhs_val + rhs_val;
     case Subtract:

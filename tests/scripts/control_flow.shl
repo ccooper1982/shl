@@ -66,6 +66,24 @@ assert(factorial(1) == 1);
 assert(factorial(5) == 120);
 
 
+# short circuit #
+fn short_circuit_check(count: ref int) -> bool
+{
+    count += 1;
+    return true;
+}
+
+count := 0;
+
+assert(!(false && short_circuit_check(ref count)));
+assert(true || short_circuit_check(ref count));
+assert(count == 0);
+
+assert(true && short_circuit_check(ref count));
+assert(false || short_circuit_check(ref count));
+assert(count == 2);
+
+
 # this lets the self_test confirm we reached the end.
 # using only the exit status doesn't prove we didn't exit prematurely, because
 # if control flow is borked, we can exit successfuly but prematurely
