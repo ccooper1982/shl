@@ -1,4 +1,6 @@
 
+#include <cstddef>
+#include <optional>
 #include <shl/ast/expressions.hpp>
 #include <shl/common.hpp>
 #include <shl/exceptions.hpp>
@@ -13,6 +15,7 @@
 #include <format>
 #include <print>
 #include <pwd.h>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -96,12 +99,13 @@ VarValue error_message(RuntimeContext& rc, const std::span<const VarValue>)
 /// To exit from any point in the script, a dedicated exception is thrown.
 VarValue exit(RuntimeContext&, const std::span<const VarValue> args)
 {
-  const int status = args.empty() ? 0 : static_cast<int>(std::get<ShlInt>(args[0]));
+  const auto status = std::get<ShlInt>(args[0]);
 
   if (status < 0 || status > 255) {
     throw RuntimeError{"Exit status must be in range [0,255]"};
   }
-  throw ScriptExit {status};
+
+  throw ScriptExit{static_cast<int>(status)};
 }
 
 fmt::dynamic_format_arg_store<fmt::format_context> make_fmt_store (const std::span<const VarValue> args)
@@ -145,6 +149,24 @@ VarValue fmt (RuntimeContext&, const std::span<const VarValue> args)
   {
     throw RuntimeError{std::format("Format string is invalid: {}", format_string)};
   }
+}
+
+ValidatorArgResult fmt_validate(const std::span<const VarType> args)
+{
+  using enum NativeType;
+
+  if (args[0] != String) {
+    return ValidatorArgError{0, "Expected str"};
+  }
+
+  size_t index{};
+  const bool valid =  rg::all_of(args.subspan(1), [&index](const VarType& type)
+                      {
+                        ++index;
+                        return type == Int || type == Decimal || type == Bool || type == String;
+                      });
+
+  return valid ? std::nullopt : std::make_optional<ValidatorArgError>(index, "Invalid type");
 }
 
 VarValue prompt (RuntimeContext&, const std::span<const VarValue> args)
@@ -214,18 +236,25 @@ VarValue env_exists(RuntimeContext&, const std::span<const VarValue> args)
 VarValue home(RuntimeContext&, const std::span<const VarValue>)
 {
   if (const char* home = std::getenv("HOME"); home && *home) {
-    return std::string{home};
+    return ShlString{home};
   }
   else
   {
     passwd pwd;
     passwd * result{};
 
-    std::string buffer;
-    buffer.resize(sysconf(_SC_GETPW_R_SIZE_MAX));
+    const long suggested_size = sysconf(_SC_GETPW_R_SIZE_MAX);
 
+    std::string buffer;
+    buffer.resize(std::max<size_t>(suggested_size, 2048));
+
+    // TODO noticed during writing docs, getpwuid_r() can return ERANGE: need to retry with a larger buffer
     if (const int error = getpwuid_r(getuid(), &pwd, buffer.data(), buffer.size(), &result); error != 0) {
       throw RuntimeError{std::format("getpwuid_r() failed: {}", std::strerror(error))};
+    }
+
+    if (!result || !result->pw_dir || !*result->pw_dir) {
+      throw RuntimeError{"Unable to determine home directory"};
     }
 
     return ShlString{result->pw_dir};
@@ -256,7 +285,11 @@ VarValue value_cast(const VarValue& from)
     else if constexpr (IsShlBoolean<To> && IsShlInteger<From>) {
       return v != 0;
     }
-    else if constexpr (IsShlBoolean<To> && IsShlString<From>) {
+    else if constexpr (IsShlBoolean<To> && IsShlString<From>)
+    {
+      if (!(v == "1" || v == "0" || v == "true" || v == "false"))
+        throw RuntimeError{std::format("String '{}' cannot be cast to bool", v)};
+
       return v == "true" || v == "1";
     }
     else if constexpr (IsShlInteger<To> && IsShlString<From>)
@@ -270,7 +303,7 @@ VarValue value_cast(const VarValue& from)
       return std::strtod(trimmed.data(), nullptr);
     }
     else {
-      throw RuntimeError{"Invalid value conversion"};
+      throw std::runtime_error{"value_cast() called with invalid value"};
     }
   };
 

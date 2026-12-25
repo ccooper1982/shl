@@ -1,16 +1,2 @@
-assert(proc::exists("systemctl"), "systemctl required");
 
-pipeline := proc("systemctl", "list-units", "--type=service",
-                 "--state=running", "--no-legend", "--plain")
-          | proc("awk", "{print $1}");
-
-result := exec(pipeline, true);
-assert(exec::success(result));
-
-services := str::split(exec::stdout(result), "\n");
-
-println("Running services: ", array::size(services));
-
-for (service in services) {
-    println("  ", service);
-}
+println(to_bool("falses"));
