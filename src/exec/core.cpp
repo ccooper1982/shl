@@ -1,4 +1,3 @@
-
 #include <cstddef>
 #include <optional>
 #include <shl/ast/expressions.hpp>
@@ -25,6 +24,13 @@
 
 
 namespace core {
+
+static bool to_var_value (const std::string_view arg, auto& val)
+{
+  auto [ptr, ec] = std::from_chars(arg.data(), arg.data() + arg.size(), val);
+  return ec == std::errc{} && ptr == arg.data() + arg.size();
+}
+
 
 VarValue print(RuntimeContext& ctx, const std::span<const VarValue> args)
 {
@@ -113,7 +119,7 @@ fmt::dynamic_format_arg_store<fmt::format_context> make_fmt_store (const std::sp
   fmt::dynamic_format_arg_store<fmt::format_context> store;
 
   // args[0] is the format string
-  for (std::size_t i = 1; i < args.size(); ++i)
+  for (const auto& val : args.subspan(1))
   {
     std::visit([&](const auto& value)
     {
@@ -131,7 +137,7 @@ fmt::dynamic_format_arg_store<fmt::format_context> make_fmt_store (const std::sp
       else {
         throw RuntimeError{"Unsupported type in fmt()"};
       }
-    }, args[i]);
+    }, val);
   }
 
   return store;
@@ -219,13 +225,20 @@ VarValue env(RuntimeContext&, const std::span<const VarValue> args)
   return ShlString {value ? value : ""};
 }
 
-VarValue env_set(RuntimeContext&, const std::span<const VarValue> args)
+VarValue env_set(RuntimeContext& rc, const std::span<const VarValue> args)
 {
-  const auto name = std::get<ShlString>(args[0]).data();
-  const auto value = std::get<ShlString>(args[1]).data();
+  rc.err_code.clear();
 
-  ::setenv(name, value, 1);
-  return make_void_value();
+  const auto name = std::get<ShlString>(args[0]).c_str();
+  const auto value = std::get<ShlString>(args[1]).c_str();
+
+  if (::setenv(name, value, 1) != 0)
+  {
+    rc.err_code = std::error_code{errno, std::generic_category()};
+    return false;
+  }
+
+  return true;
 }
 
 VarValue env_exists(RuntimeContext&, const std::span<const VarValue> args)
@@ -288,19 +301,27 @@ VarValue value_cast(const VarValue& from)
     else if constexpr (IsShlBoolean<To> && IsShlString<From>)
     {
       if (!(v == "1" || v == "0" || v == "true" || v == "false"))
-        throw RuntimeError{std::format("String '{}' cannot be cast to bool", v)};
+        throw RuntimeError{std::format("Failed to convert string '{}' to bool", v)};
 
       return v == "true" || v == "1";
     }
     else if constexpr (IsShlInteger<To> && IsShlString<From>)
     {
-      const std::string_view trimmed = trim_trailing(v);
-      return static_cast<ShlInt>(std::strtoll(trimmed.data(), nullptr, 10));
+      ShlInt i;
+      if (!to_var_value(trim_trailing(v), i)){
+        throw RuntimeError{std::format("Failed to convert string '{}' to int", v)};
+      }
+
+      return i;
     }
     else if constexpr (IsShlDecimal<To> && IsShlString<From>)
     {
-      const std::string_view trimmed = trim_trailing(v);
-      return std::strtod(trimmed.data(), nullptr);
+      ShlDec d;
+      if (!to_var_value(trim_trailing(v), d)){
+        throw RuntimeError{std::format("Failed to convert string '{}' to dec", v)};
+      }
+
+      return d;
     }
     else {
       throw std::runtime_error{"value_cast() called with invalid value"};
@@ -331,13 +352,6 @@ VarValue to_str(RuntimeContext&, const std::span<const VarValue> args)
 }
 
 // argv //
-
-bool to_var_value (const std::string_view arg, auto& val)
-{
-  auto [ptr, ec] = std::from_chars(arg.data(), arg.data() + arg.size(), val);
-  return ec == std::errc{} && ptr == arg.data() + arg.size();
-}
-
 size_t get_argv_index(RuntimeContext& ctx, const std::span<const VarValue> args)
 {
   const auto index = std::get<ShlInt>(args[0]);

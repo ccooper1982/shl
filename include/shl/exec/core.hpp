@@ -1,5 +1,6 @@
 #pragma once
 
+#include "shl/functional.hpp"
 #include <shl/common.hpp>
 #include <shl/exec/define_natives.hpp>
 
@@ -74,7 +75,7 @@ inline const std::map<std::string_view, NativeFunctionDef> NativeCoreFunctions
   DefineNative<core::home>{"home", NativeType::String}(),
   DefineNative<core::env>{"env::get", NativeType::String}
     .params({{"name", NativeType::String}})(),
-  DefineNative<core::env_set>{"env::set"}
+  DefineNative<core::env_set>{"env::set", NativeType::Bool}
     .params({{"name", NativeType::String}, {"value", NativeType::String}})(),
   DefineNative<core::env_exists>{"env::exists", NativeType::Bool}
     .params({{"name", NativeType::String}})(),

@@ -422,7 +422,7 @@ println("Editor: ", editor);
 ### env::set()
 
 ```text
-env::set(name: str, value: str) -> void
+env::set(name: str, value: str) -> bool
 ```
 
 Creates or updates an environment variable in the current process.
@@ -433,36 +433,67 @@ If the variable already exists, its value is replaced.
 
 | Parameter | Description |
 | --- | --- |
-| `name` | The name of the environment variable. |
+| `name` | The name of the environment variable. Must not be empty or contain an `=` character. |
 | `value` | The value to assign. |
 
 Changes affect the current shl process and are inherited by external programs subsequently executed by the script.
 
 Changes do not modify the environment of the parent process.
 
+**Return value**
+
+Returns `true` if the environment variable was successfully created or updated. Otherwise, returns `false`.
+
 **Error behaviour**
 
-The current implementation does not report failures when setting an environment variable.
+The current error state is cleared before attempting to set the environment variable.
 
-**Example**
+If the operation fails, `error_code()` and `error_message()` provide information about the failure.
+
+Possible causes of failure include:
+
+- An empty variable name.
+- A variable name containing an `=` character.
+- Insufficient memory.
+
+**Examples**
+
+Creating an environment variable:
 
 ```shl
-env::set("SHL_EXAMPLE", "Hello");
+assert(env::set("SHL_EXAMPLE", "Hello"));
 
 assert(env::exists("SHL_EXAMPLE"));
 assert(env::get("SHL_EXAMPLE") == "Hello");
 ```
 
+Updating an existing environment variable:
+
+```shl
+assert(env::set("SHL_EXAMPLE", "World"));
+assert(env::get("SHL_EXAMPLE") == "World");
+```
+
 An environment variable can also be assigned an empty value.
 
 ```shl
-env::set("SHL_EXAMPLE", "");
+assert(env::set("SHL_EXAMPLE", ""));
 
 assert(env::exists("SHL_EXAMPLE"));
 assert(env::get("SHL_EXAMPLE") == "");
 ```
 
 Assigning an empty value does not remove the environment variable.
+
+Handling a failed operation:
+
+```shl
+if (!env::set("INVALID=NAME", "Hello")) {
+    println("Failed to set environment variable: ", error_message());
+}
+```
+
+See [Error Handling](../language/errors.md) for further information.
 
 ### env::exists()
 
