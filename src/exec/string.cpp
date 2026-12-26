@@ -16,7 +16,7 @@ namespace str
     const auto& delim = std::get<ShlString>(args[1]);
 
     if (delim.empty()) {
-      throw RuntimeError{"str::split() called empty delimiter"}; // TODO return empty array?
+      throw RuntimeError{"str::split() called empty delimiter"};
     }
 
     auto result = std::make_shared<ShlArray>();
