@@ -636,7 +636,7 @@ A runtime error occurs if:
 
 - A string cannot be parsed as a floating-point number.
 - A string contains additional characters that are not part of the number.
-- String conversion reports a numeric range error.
+- String conversion reports a numeric range error, including NaN, positive infinity or negative infinity
 
 **Examples**
 
@@ -925,7 +925,7 @@ A runtime error occurs if:
 
 - The index is outside the available argument range.
 - The argument cannot be parsed as a floating-point number.
-- The conversion reports a numeric range error.
+- The conversion reports a numeric range error, including NaN, positive infinity or negative infinity.
 - The argument contains additional characters that are not part of the number.
 
 Leading and trailing whitespace are not accepted.

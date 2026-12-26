@@ -331,6 +331,9 @@ VarValue value_cast(const VarValue& from)
       if (!to_var_value(trim_trailing(v), d)){
         throw RuntimeError{std::format("Failed to convert string '{}' to dec", v)};
       }
+      if (!std::isfinite(d)) {
+        throw RuntimeError{"Non-finite decimal value"};
+      }
 
       return d;
     }
@@ -392,11 +395,17 @@ VarValue get_argv_int(RuntimeContext& ctx, const std::span<const VarValue> args)
 VarValue get_argv_dec(RuntimeContext& ctx, const std::span<const VarValue> args)
 {
   const auto index = get_argv_index(ctx, args);
-  if (ShlDec val; to_var_value(ctx.argv[index], val))  {
-    return val;
+  ShlDec val;
+
+  if (!to_var_value(ctx.argv[index], val)) {
+    throw RuntimeError{std::format("argv {} cannot be parsed as a decimal", index)};
   }
 
-  throw RuntimeError{std::format("argv {} cannot be parsed as an decimal", index)};
+  if (!std::isfinite(val)) {
+    throw RuntimeError{std::format("argv {} cannot be parsed as a decimal: non-finite decimal value", index)};
+  }
+
+  return val;
 }
 
 // This is intentionally strict: we could return `false` for "0" and "false", with

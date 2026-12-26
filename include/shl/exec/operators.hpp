@@ -11,7 +11,7 @@
 // binary //
 
 template<class OpF>
-constexpr VarValue do_binary_arithmetic (auto& val_l, auto& val_r, OpF op)
+constexpr VarValue do_binary_arithmetic(auto& val_l, auto& val_r, OpF op)
 {
   using L = std::decay_t<decltype(val_l)>;
   using R = std::decay_t<decltype(val_r)>;
@@ -22,7 +22,6 @@ constexpr VarValue do_binary_arithmetic (auto& val_l, auto& val_r, OpF op)
       throw RuntimeError{"Divide by 0"};
     }
 
-    // check for: `INT64_MIN / -1`
     if (val_l == std::numeric_limits<ShlInt>::min() && val_r == -1) {
       throw RuntimeError{"Integer division overflow"};
     }
@@ -35,32 +34,21 @@ constexpr VarValue do_binary_arithmetic (auto& val_l, auto& val_r, OpF op)
     }
     return result;
   }
-  else if constexpr (std::is_same_v<OpF, std::minus<>> && AreShlInteger<L, R>)
+  else if constexpr (std::is_same_v<OpF, std::minus<>> && AreShlInteger<L,R>)
   {
     L result;
-    if (__builtin_sub_overflow(val_l, val_r, &result))
-        throw RuntimeError{"Integer subtraction overflow"};
-
+    if (__builtin_sub_overflow(val_l, val_r, &result)) {
+      throw RuntimeError{"Integer subtraction overflow"};
+    }
     return result;
   }
-  else if constexpr (std::is_same_v<OpF, std::multiplies<>>)
+  else if constexpr (std::is_same_v<OpF, std::multiplies<>> && AreShlInteger<L,R>)
   {
-    if constexpr (AreShlInteger<L,R>)
-    {
-      L result;
-      if (__builtin_mul_overflow(val_l, val_r, &result)) {
-        throw RuntimeError{"Integer multiplication overflow"};
-      }
-      return result;
+    L result;
+    if (__builtin_mul_overflow(val_l, val_r, &result)) {
+      throw RuntimeError{"Integer multiplication overflow"};
     }
-    else if constexpr (AreShlDecimal<L, R>)
-    {
-      auto res = op(val_l, val_r);
-      if (!std::isfinite(res)) {
-        throw RuntimeError{"Invalid floating-point result"};
-      }
-      return res;
-    }
+    return result;
   }
   else if constexpr (std::is_same_v<OpF, std::modulus<>> && AreShlInteger<L,R>)
   {
@@ -68,13 +56,21 @@ constexpr VarValue do_binary_arithmetic (auto& val_l, auto& val_r, OpF op)
       throw RuntimeError{"Remainder by 0"};
     }
 
-    // check for: `INT64_MIN % -1`
     if (val_l == std::numeric_limits<ShlInt>::min() && val_r == -1) {
       return ShlInt{0};
     }
   }
 
-  return op(val_l, val_r);
+  const auto result = op(val_l, val_r);
+
+  if constexpr (AreShlDecimal<L,R>)
+  {
+    if (!std::isfinite(result)) {
+      throw RuntimeError{"Invalid floating-point result"};
+    }
+  }
+
+  return result;
 }
 
 
@@ -131,21 +127,25 @@ struct MinusAssign
   }
 };
 
+
 template<class OpF>
 inline void do_compound_assignment(VarValue& lhs, const VarValue& rhs, OpF op)
 {
+  // for strings, calls `op` directly, but for int and dec, we outsource
+  // to do_binary_arithmetic() to get range checks
   auto handle = [&](auto& val_l, const auto& val_r)
   {
     using L = std::decay_t<decltype(val_l)>;
     using R = std::decay_t<decltype(val_r)>;
 
-    if constexpr (std::is_same_v<OpF, PlusAssign> && (AreShlString<L, R> || AreShlArithmetic<L,R>)) {
-      // += with str, int or dec
+    if constexpr (std::is_same_v<OpF, PlusAssign> && AreShlString<L,R>) {
       op(val_l, val_r);
     }
+    else if constexpr (std::is_same_v<OpF, PlusAssign> && AreShlArithmetic<L,R>) {
+      val_l = std::get<L>(do_binary_arithmetic(val_l, val_r, std::plus<>{}));
+    }
     else if constexpr (std::is_same_v<OpF, MinusAssign> && AreShlArithmetic<L,R>) {
-      // -= with int or dec
-      op(val_l, val_r);
+      val_l = std::get<L>(do_binary_arithmetic(val_l, val_r, std::minus<>{}));
     }
     else {
       throw std::logic_error{"Called do_compound_assignment() on unsupported types"};

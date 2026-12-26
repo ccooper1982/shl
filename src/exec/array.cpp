@@ -93,7 +93,7 @@ namespace array
   ValidatorArgResult remove_validate(const std::span<const VarType> args)
   {
     if (!args.front().is_array()) {
-      return ValidatorArgError{0, "Exepcted an array"};
+      return ValidatorArgError{0, "Expected an array"};
     }
 
     if (const auto error_index = same_type(args, args.front().element_type()); error_index) {
@@ -173,6 +173,13 @@ namespace array
     if (args.size() == 2 && args[1] != NativeType::Bool) {
       return ValidatorArgError{1, "Expected bool"};
     }
+
+    using enum NativeType;
+
+    if (const auto& type = args[0].element_type(); !(type == Int || type == Decimal || type == Bool || type == String)) {
+      return ValidatorArgError{0, std::format("Cannot sort {}[]", to_string(type))};
+    }
+
     return std::nullopt;
   }
 
@@ -233,7 +240,7 @@ namespace array
     }
 
     if (const auto error_index = same_type(args, args.front().element_type()); error_index) {
-      return ValidatorArgError{*error_index, "Element type as the array"};
+      return ValidatorArgError{*error_index, "Expected the same type as the array's element type"};
     }
 
     return std::nullopt;
