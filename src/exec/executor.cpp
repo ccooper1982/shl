@@ -386,7 +386,7 @@ ExecutionResult Executor::execute (const NodeBlock& block, const FunctionCall& c
           variable.value() = copy_array(result.value);
         }
         else {
-          variable.value() = execute(block, *call.args[i].expr).value;
+          variable.value() = std::move(result.value);
         }
       }
 
