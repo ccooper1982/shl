@@ -187,6 +187,12 @@ fn convert()
     assert(to_int("-123") == -123);
     assert(to_int("0") == 0);
     assert(to_int("9223372036854775807") == 9223372036854775807);
+    assert(to_int(1.5) == 1);
+    assert(to_int(-1.5) == -1);
+    assert(to_int(0.9) == 0);
+    assert(to_int(-0.9) == 0);
+    assert(to_int(42.0) == 42);
+
 
     # Decimal
     assert(to_dec("3.5") == 3.5);

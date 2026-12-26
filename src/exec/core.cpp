@@ -292,8 +292,19 @@ VarValue value_cast(const VarValue& from)
     else if constexpr (IsShlString<To> && IsShlBoolean<From>) {
       return v ? "true" : "false";
     }
-    else if constexpr (IsShlArithmetic<To> && IsShlArithmetic<From>) {
+    else if constexpr (IsShlInteger<To> && IsShlDecimal<From>)
+    {
+      constexpr auto min = static_cast<ShlDec>(std::numeric_limits<ShlInt>::min());
+      constexpr auto upper = -min;
+
+      if (!std::isfinite(v) || v < min || v >= upper) {
+        throw RuntimeError{"Decimal value out of integer range"};
+      }
+
       return static_cast<To>(v);
+    }
+    else if constexpr (IsShlDecimal<From> && IsShlInteger<To>) {
+      return static_cast<To>(v); // int to dec
     }
     else if constexpr (IsShlBoolean<To> && IsShlInteger<From>) {
       return v != 0;
