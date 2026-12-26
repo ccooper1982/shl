@@ -536,7 +536,7 @@ Not every conversion between primitive types is supported.
 | `bool` | No | No | Yes | Yes |
 | `str` | Yes | Yes | Yes | Yes |
 
-Unsupported conversions result in a runtime error.
+Unsupported conversions are rejected during semantic analysis. Invalid values supplied to otherwise supported conversions result in a runtime error.
 
 Arrays, processes, pipelines and execution results are not supported by these conversion functions.
 
@@ -560,23 +560,46 @@ Converts a supported value to an integer.
 - A decimal is converted to an integer by truncating its fractional part towards zero.
 - A string is parsed as a base-10 integer.
 
+When converting a string, the entire string must contain a valid integer representation. Leading and trailing whitespace are not accepted.
+
 **Error behaviour**
 
-Unsupported source types result in a runtime error.
+Unsupported source types are rejected during semantic analysis.
 
-String parsing is permissive: parsing stops at the first character that cannot form part of the integer. A string containing no valid integer representation produces zero.
+A runtime error occurs if:
 
-!!! warning
-    String conversion does not validate the entire input or report numeric overflow. Decimal values must be within the representable integer range before conversion.
+- A string does not contain a valid integer representation.
+- A string contains additional characters that are not part of the integer.
+- The converted value is outside the representable integer range.
+- A decimal value is NaN or infinity.
 
 **Examples**
+
+Converting integers and decimals:
 
 ```shl
 assert(to_int(42) == 42);
 assert(to_int(3.9) == 3);
 assert(to_int(-3.9) == -3);
+assert(to_int(0.9) == 0);
+assert(to_int(-0.9) == 0);
+```
+
+Converting strings:
+
+```shl
 assert(to_int("123") == 123);
 assert(to_int("-42") == -42);
+assert(to_int("0") == 0);
+```
+
+The following conversions produce runtime errors:
+
+```shl
+to_int("123abc");
+to_int("3.5");
+to_int("");
+to_int("9223372036854775808");
 ```
 
 ### to_dec()
@@ -601,21 +624,45 @@ Converts a supported value to a decimal.
 
 Large integers may lose precision when converted to a decimal.
 
+When converting a string, the entire string must contain a valid floating-point representation. Leading and trailing whitespace are not accepted.
+
+Scientific notation is supported when converting strings.
+
 **Error behaviour**
 
-Unsupported source types result in a runtime error.
+Unsupported source types are rejected during semantic analysis.
 
-String parsing is permissive and does not require the entire string to contain a valid number. A string containing no valid numeric representation produces zero.
+A runtime error occurs if:
 
-Numeric range errors are not explicitly reported by this function.
+- A string cannot be parsed as a floating-point number.
+- A string contains additional characters that are not part of the number.
+- String conversion reports a numeric range error.
 
 **Examples**
+
+Converting numeric values:
 
 ```shl
 assert(to_dec(42) == 42.0);
 assert(to_dec(3.5) == 3.5);
+```
+
+Converting strings:
+
+```shl
 assert(to_dec("3.5") == 3.5);
 assert(to_dec("-2.5") == -2.5);
+assert(to_dec("42") == 42.0);
+assert(to_dec("1e3") == 1000.0);
+```
+
+The following conversions produce runtime errors:
+
+```shl
+to_dec("3.5abc");
+to_dec("hello");
+to_dec("");
+to_dec("1e999");
 ```
 
 ### to_bool()
@@ -643,31 +690,55 @@ A Boolean determined according to the following rules:
 | Any non-zero integer | `true` |
 | String `"true"` | `true` |
 | String `"1"` | `true` |
-| Any other string | `false` |
+| String `"false"` | `false` |
+| String `"0"` | `false` |
 
-String comparisons are case-sensitive.
+Only the four specified string representations are accepted. String comparisons are case-sensitive.
 
 **Error behaviour**
 
-Unsupported source types result in a runtime error.
+Unsupported source types are rejected during semantic analysis.
+
+A runtime error occurs if a string does not contain one of the supported Boolean representations.
 
 **Examples**
 
+Converting Boolean values:
+
 ```shl
 assert(to_bool(true));
+assert(!to_bool(false));
+```
+
+Converting integers:
+
+```shl
 assert(to_bool(1));
+assert(to_bool(42));
 assert(to_bool(-10));
 assert(!to_bool(0));
+```
 
+Converting strings:
+
+```shl
 assert(to_bool("true"));
 assert(to_bool("1"));
 assert(!to_bool("false"));
 assert(!to_bool("0"));
-assert(!to_bool(""));
+```
+
+The following conversions produce runtime errors:
+
+```shl
+to_bool("TRUE");
+to_bool("flase");
+to_bool("2");
+to_bool("");
 ```
 
 !!! note
-    Unlike `arg_bool()`, this function does not report an error when a string contains an unrecognised Boolean representation.
+    String conversion is intentionally strict. Unrecognised values, including misspellings, are rejected rather than silently converted.
 
 ### to_str()
 
@@ -721,7 +792,7 @@ shl example.shl Alice 42 3.5 true
 
 Arguments are accessed using zero-based indices.
 
-Typed argument functions perform conversions when retrieving an argument. Unlike the general-purpose string conversion functions, numeric argument functions require the entire argument to contain a valid representation of the requested type.
+Typed argument functions perform conversions when retrieving an argument. Like the general-purpose conversion functions, they perform strict string parsing and reject invalid representations rather than silently converting them.
 
 ### arg_count()
 
