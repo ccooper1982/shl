@@ -1,0 +1,18 @@
+# Verify that by-value function arguments are evaluated exactly once.
+
+fn increment(value: ref int) -> int
+{
+    value += 1;
+    return value;
+}
+
+fn consume(value: int)
+{
+    assert(value == 1);
+}
+
+count := 0;
+
+consume(increment(ref count));
+
+assert(count == 1, "Function argument evaluated more than once");

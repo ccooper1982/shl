@@ -25,6 +25,7 @@ core();
 assign();
 operators();
 control_flow();
+ref();
 procs();
 sequence();
 environment();
@@ -79,6 +80,12 @@ fn control_flow()
 
     assert(exec::success(result));
     assert(exec::stdout(result) == "CONTROL_FLOW_TESTS_PASSED");
+}
+
+fn ref()
+{
+    script := scripts_path + "/ref.shl";
+    assert(exec::success(exec(proc(shl, script))));
 }
 
 fn procs()
