@@ -7,3 +7,5 @@ subprojects/*
 !subprojects/gtest.wrap
 
 grammar/src
+
+/site/

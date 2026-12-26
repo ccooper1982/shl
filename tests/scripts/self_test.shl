@@ -25,6 +25,7 @@ core();
 assign();
 operators();
 control_flow();
+ref();
 procs();
 sequence();
 environment();
@@ -34,6 +35,7 @@ arrays();
 for_each();
 strings();
 ternary();
+convert();
 
 # tests
 
@@ -79,6 +81,12 @@ fn control_flow()
 
     assert(exec::success(result));
     assert(exec::stdout(result) == "CONTROL_FLOW_TESTS_PASSED");
+}
+
+fn ref()
+{
+    script := scripts_path + "/ref.shl";
+    assert(exec::success(exec(proc(shl, script))));
 }
 
 fn procs()
@@ -170,4 +178,31 @@ fn ternary()
 {
     script := scripts_path + "/ternary.shl";
     assert(exec::success(exec(proc(shl, script))));
+}
+
+fn convert()
+{
+    # Integer
+    assert(to_int("123") == 123);
+    assert(to_int("-123") == -123);
+    assert(to_int("0") == 0);
+    assert(to_int("9223372036854775807") == 9223372036854775807);
+    assert(to_int(1.5) == 1);
+    assert(to_int(-1.5) == -1);
+    assert(to_int(0.9) == 0);
+    assert(to_int(-0.9) == 0);
+    assert(to_int(42.0) == 42);
+
+
+    # Decimal
+    assert(to_dec("3.5") == 3.5);
+    assert(to_dec("-3.5") == -3.5);
+    assert(to_dec("42") == 42.0);
+    assert(to_dec("1e3") == 1000.0);
+
+    # Boolean
+    assert(to_bool("true"));
+    assert(to_bool("1"));
+    assert(!to_bool("false"));
+    assert(!to_bool("0"));
 }

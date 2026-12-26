@@ -1,5 +1,6 @@
 #pragma once
 
+#include "shl/functional.hpp"
 #include <shl/common.hpp>
 #include <shl/exec/define_natives.hpp>
 
@@ -9,7 +10,9 @@ namespace core
   // output
   VarValue print(RuntimeContext&, const std::span<const VarValue> args);
   VarValue println(RuntimeContext& ctx, const std::span<const VarValue> args);
+
   VarValue fmt (RuntimeContext&, const std::span<const VarValue> args);
+  ValidatorArgResult fmt_validate(const std::span<const VarType> args);
 
   // input
   VarValue prompt (RuntimeContext&, const std::span<const VarValue> args);
@@ -52,8 +55,9 @@ inline const std::map<std::string_view, NativeFunctionDef> NativeCoreFunctions
     .unnamed_params(1)(),
   DefineVariadic<core::println>{"println"}(),
   DefineVariadic<core::fmt>{"fmt", NativeType::String}
-    .unnamed_params(1)(),
-  DefineNative<core::exit>{"exit", NativeType::String}
+    .unnamed_params(1)
+    .validator(core::fmt_validate)(),
+  DefineNative<core::exit>{"exit", NativeType::Void}
     .params({{"status", NativeType::Int}})(),
   DefineVariadic<core::script_assert>{"assert"}
     .unnamed_params(1, 2)
@@ -71,7 +75,7 @@ inline const std::map<std::string_view, NativeFunctionDef> NativeCoreFunctions
   DefineNative<core::home>{"home", NativeType::String}(),
   DefineNative<core::env>{"env::get", NativeType::String}
     .params({{"name", NativeType::String}})(),
-  DefineNative<core::env_set>{"env::set"}
+  DefineNative<core::env_set>{"env::set", NativeType::Bool}
     .params({{"name", NativeType::String}, {"value", NativeType::String}})(),
   DefineNative<core::env_exists>{"env::exists", NativeType::Bool}
     .params({{"name", NativeType::String}})(),

@@ -1,0 +1,47 @@
+site_name: shl
+site_description: A statically typed shell scripting language
+repo_url: https://github.com/ccooper1982/shl
+
+markdown_extensions:
+  - admonition
+
+theme:
+  name: material
+  palette:
+    scheme: slate
+    primary: blue
+    accent: blue
+
+nav:
+  - Home: index.md
+
+  - Getting Started:
+      - Installation: getting_started/install.md
+      - First Script: getting_started/first_script.md
+
+  - Language Guide:
+      - Types and Variables: language/types_variables.md
+      - Operators: language/operators.md
+      - Control Flow: language/control_flow.md
+      - Functions: language/functions.md
+      - Reference Parameters: language/references.md
+      - Arrays: language/arrays.md
+      - Processes and Pipelines: language/pipelines.md
+      - Error Handling: language/errors.md
+
+  - Standard Library:
+      - Overview: stdlib/index.md
+      - Core Functions: stdlib/core.md
+      - Strings: stdlib/strings.md
+      - Arrays: stdlib/arrays.md
+      - Paths: stdlib/paths.md
+      - Files: stdlib/files.md
+      - Processes: stdlib/processes.md
+      - Execution: stdlib/exec.md
+
+  - Examples:
+      - Working with Strings: examples/strings.md
+      - Working with Arrays: examples/arrays.md
+      - Filesystem Automation: examples/filesystem.md
+      - Working with Pipelines: examples/pipelines.md
+      - Practical Scripts: examples/scripts.md
