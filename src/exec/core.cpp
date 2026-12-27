@@ -1,26 +1,25 @@
-#include <cstddef>
-#include <optional>
 #include <shl/ast/expressions.hpp>
 #include <shl/common.hpp>
 #include <shl/exceptions.hpp>
 #include <shl/exec/core.hpp>
+#include <shl/exec/file.hpp>
 #include <shl/functional.hpp>
 
 #include <fmt/format.h>
 #include <fmt/args.h>
 
+#include <cstddef>
 #include <cstdlib>
 #include <cstring>
 #include <format>
+#include <optional>
 #include <print>
-#include <pwd.h>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <type_traits>
 #include <unistd.h>
 #include <variant>
-
 
 
 namespace core {
@@ -248,30 +247,31 @@ VarValue env_exists(RuntimeContext&, const std::span<const VarValue> args)
 
 VarValue home(RuntimeContext&, const std::span<const VarValue>)
 {
-  if (const char* home = std::getenv("HOME"); home && *home) {
-    return ShlString{home};
-  }
-  else
-  {
-    passwd pwd;
-    passwd * result{};
-
-    const long suggested_size = sysconf(_SC_GETPW_R_SIZE_MAX);
-
-    std::string buffer;
-    buffer.resize(std::max<size_t>(suggested_size, 2048));
-
-    // TODO noticed during writing docs, getpwuid_r() can return ERANGE: need to retry with a larger buffer
-    if (const int error = getpwuid_r(getuid(), &pwd, buffer.data(), buffer.size(), &result); error != 0) {
-      throw RuntimeError{std::format("getpwuid_r() failed: {}", std::strerror(error))};
-    }
-
-    if (!result || !result->pw_dir || !*result->pw_dir) {
-      throw RuntimeError{"Unable to determine home directory"};
-    }
-
-    return ShlString{result->pw_dir};
-  }
+  return file::get_home_directory().string();
+//   if (const char* home = std::getenv("HOME"); home && *home) {
+//     return ShlString{home};
+//   }
+//   else
+//   {
+//     passwd pwd;
+//     passwd * result{};
+//
+//     const long suggested_size = sysconf(_SC_GETPW_R_SIZE_MAX);
+//
+//     std::string buffer;
+//     buffer.resize(std::max<size_t>(suggested_size, 2048));
+//
+//     // TODO noticed during writing docs, getpwuid_r() can return ERANGE: need to retry with a larger buffer
+//     if (const int error = getpwuid_r(getuid(), &pwd, buffer.data(), buffer.size(), &result); error != 0) {
+//       throw RuntimeError{std::format("getpwuid_r() failed: {}", std::strerror(error))};
+//     }
+//
+//     if (!result || !result->pw_dir || !*result->pw_dir) {
+//       throw RuntimeError{"Unable to determine home directory"};
+//     }
+//
+//     return ShlString{result->pw_dir};
+//   }
 }
 
 // conversion //

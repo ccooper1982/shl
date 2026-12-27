@@ -365,7 +365,9 @@ home() -> str
 
 Obtains the current user's home directory.
 
-The `HOME` environment variable is used when it exists and contains a non-empty value. Otherwise, the home directory is obtained from the operating system's user account information.
+The home directory is obtained from the `HOME` environment variable. If `HOME` is unset or empty, the user's home directory is obtained from the system account database.
+
+If the home directory cannot be determined, a runtime error occurs.
 
 **Return value**
 

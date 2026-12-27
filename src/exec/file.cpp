@@ -4,23 +4,59 @@
 #include <shl/exec/file.hpp>
 #include <shl/functional.hpp>
 
+#include <cstring>
 #include <fstream>
+#include <pwd.h>
 #include <system_error>
+#include <unistd.h>
+
 
 namespace file
 {
-  fs::path expand_path (const std::string_view path)
+  fs::path get_home_directory()
   {
-    if (path.starts_with("~/") || path == "~")
+    if (const char* home = std::getenv("HOME"); home && *home) {
+      return ShlString{home};
+    }
+    else
     {
-      if (const char * home = std::getenv("HOME"))
-      {
-        if (path == "~") {
-          return fs::path{home};
-        }
+      passwd pwd;
+      passwd * result{};
 
-        return fs::path{home} / std::string{path.substr(2)};
+      const long suggested_size = sysconf(_SC_GETPW_R_SIZE_MAX);
+
+      std::string buffer;
+      buffer.resize(std::max<size_t>(suggested_size, 2048));
+
+      // TODO noticed during writing docs, getpwuid_r() can return ERANGE: need to retry with a larger buffer
+      if (const int error = getpwuid_r(getuid(), &pwd, buffer.data(), buffer.size(), &result); error != 0) {
+        throw RuntimeError{std::format("getpwuid_r() failed: {}", std::strerror(error))};
       }
+
+      if (!result || !result->pw_dir || !*result->pw_dir) {
+        throw RuntimeError{"Unable to determine home directory"};
+      }
+
+      return ShlString{result->pw_dir};
+    }
+  }
+
+  fs::path expand_path(const std::string_view path)
+  {
+    if (path == "~") {
+      return get_home_directory();
+    }
+
+    if (path.starts_with("~/"))
+    {
+      auto relative = path.substr(2);
+
+      // incase `path` is: "~//SomeDir"
+      while (relative.starts_with('/')) {
+        relative.remove_prefix(1);
+      }
+
+      return get_home_directory() / relative;
     }
 
     return path;
@@ -134,7 +170,7 @@ namespace file
 
   VarValue filename(RuntimeContext&, const std::span<const VarValue> args)
   {
-    const auto path = std::get<ShlString>(args[0]);
+    const auto& path = std::get<ShlString>(args[0]);
     return fs::path{path}.filename().string();
   }
 
@@ -182,7 +218,13 @@ namespace file
 
     while (!rc.err_code && it != fs::directory_iterator{})
     {
-      if (filter(*it, rc.err_code)) {
+      const bool accepted = filter(*it, rc.err_code);
+
+      if (rc.err_code) {
+        break;
+      }
+
+      if (accepted) {
         result->items.emplace_back(full_path ? it->path().string() : it->path().filename().string());
       }
 

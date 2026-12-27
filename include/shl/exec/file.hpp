@@ -4,6 +4,8 @@
 
 namespace file
 {
+  fs::path get_home_directory();
+
   VarValue file_create(RuntimeContext& rc, const std::span<const VarValue> args);
   VarValue write(RuntimeContext& rc, const std::span<const VarValue> args);
   VarValue append(RuntimeContext& rc, const std::span<const VarValue> args);
