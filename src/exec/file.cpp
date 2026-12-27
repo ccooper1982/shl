@@ -77,11 +77,23 @@ namespace file
 
     rc.err_code.clear();
 
-    std::ofstream file {path, std::ios::app};
-    if (!file.is_open()) {
+    std::ofstream file{path, std::ios::app};
+
+    if (!file)
+    {
       rc.err_code = std::error_code(errno, std::generic_category());
+      return false;
     }
-    return file.is_open();
+
+    file.close();
+
+    if (!file)
+    {
+      rc.err_code = std::error_code(errno, std::generic_category());
+      return false;
+    }
+
+    return true;
   }
 
   VarValue dir_create(RuntimeContext& rc, const std::span<const VarValue> args)
