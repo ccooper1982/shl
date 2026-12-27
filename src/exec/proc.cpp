@@ -1,4 +1,5 @@
 
+#include <cstddef>
 #include <shl/common.hpp>
 #include <shl/exceptions.hpp>
 #include <shl/functional.hpp>
@@ -22,6 +23,9 @@ extern "C" {
 
 namespace proc {
 
+  static bool wait_for_process (const pid_t pid, int& exit_status, std::error_code& ec);
+
+
   static std::vector<char*> make_command (const Process& proc)
   {
     std::vector<char*> argv;
@@ -37,15 +41,32 @@ namespace proc {
     return argv;
   }
 
-  static void set_nonblocking(const int fd)
+  static std::error_code set_nonblocking(const int fd)
   {
     const int flags = fcntl(fd, F_GETFL);
+
     if (flags == -1 || fcntl(fd, F_SETFL, flags | O_NONBLOCK) == -1) {
-      throw RuntimeError{"Failed to set non-blocking mode"};
+      return std::error_code(errno, std::generic_category());
+    }
+
+    return {};
+  }
+
+  static void terminate_processes(const std::vector<pid_t>& pids)
+  {
+    for (const auto pid : pids) {
+      kill(pid, SIGKILL);
+    }
+
+    for (const auto pid : pids)
+    {
+      int status{};
+      std::error_code ec;
+      wait_for_process(pid, status, ec);
     }
   }
 
-  static std::vector<pid_t> start_processes(RuntimeContext& rc, const std::vector<Process> processes, const std::vector<Pipe>& pipes)
+  static std::vector<pid_t> start_processes(RuntimeContext& rc, const std::vector<Process>& processes, const std::vector<Pipe>& pipes)
   {
     std::vector<pid_t> pids;
     pids.reserve(processes.size());
@@ -110,6 +131,20 @@ namespace proc {
     }
   }
 
+  static void close_pipes(const std::vector<Pipe>& pipes)
+  {
+    for (const auto& p : pipes)
+    {
+      if (p.read != -1) {
+        close(p.read);
+      }
+
+      if (p.write != -1) {
+        close(p.write);
+      }
+    }
+  }
+
   static bool can_retry_io(const int error)
   {
     return error == EINTR || error == EAGAIN || error == EWOULDBLOCK;
@@ -146,8 +181,18 @@ namespace proc {
     auto& in = poll_fds[0];
     auto& out = poll_fds[1];
 
-    set_nonblocking(in.fd);
-    set_nonblocking(out.fd);
+    auto ec = set_nonblocking(in.fd);
+
+    if (!ec) {
+      ec = set_nonblocking(out.fd);
+    }
+
+    if (ec)
+    {
+      close_fd(in);
+      close_fd(out);
+      return ec;
+    }
 
     if (input.empty()) {
       close_fd(in);
@@ -155,7 +200,6 @@ namespace proc {
 
     char buffer[4096];
     size_t input_pos{};
-    std::error_code ec;
 
     while (in.fd != -1 || out.fd != -1)
     {
@@ -235,6 +279,7 @@ namespace proc {
     return ec;
   }
 
+  // TODO tidy this, it works and handles errors, but is far too verbose. Use RAII.
   static VarValue exec_pipeline (RuntimeContext& rc, const Pipeline& pl, std::string_view input, const bool trim)
   {
     const auto pipe_count = pl.processes.size() + 1;
@@ -244,7 +289,9 @@ namespace proc {
 
     for (size_t i = 0; i < pipe_count; ++i)
     {
-      if (int fds[2]; pipe(fds) == -1) {
+      if (int fds[2]; pipe(fds) == -1)
+      {
+        close_pipes(pipes);
         throw RuntimeError{"pipe() failed"};
       }
       else {
@@ -254,7 +301,10 @@ namespace proc {
 
     const auto pids = start_processes(rc, pl.processes, pipes);
 
-    if (rc.err_code) {
+    if (rc.err_code)
+    {
+      close_pipes(pipes);
+      terminate_processes(pids);
       return make_void_value();
     }
 
@@ -274,6 +324,12 @@ namespace proc {
 
     rc.err_code = read_write(pipes.back().read, pipes.front().write, input, result.stdout);
 
+    if (rc.err_code)
+    {
+      terminate_processes(pids);
+      return make_void_value();
+    }
+
     int exit_status{}; // exit status of the final process
     bool wait_success{true};
 
@@ -292,33 +348,30 @@ namespace proc {
     if (!wait_success) {
       return make_void_value();
     }
-    else if (WIFEXITED(exit_status))
-    {
-      if (trim) {
-        trim_trailing_inplace(result.stdout);
-      }
 
-      result.exit_status = WEXITSTATUS(exit_status);
-      return result;
+    if (trim) {
+      trim_trailing_inplace(result.stdout);
     }
-    else if (WIFSIGNALED(exit_status))
-    {
+
+    if (WIFEXITED(exit_status)) {
+      result.exit_status = WEXITSTATUS(exit_status);
+    }
+    else if (WIFSIGNALED(exit_status)) {
       result.exit_status = 128 + WTERMSIG(exit_status);
-      return result;
     }
     else {
       throw std::runtime_error{"waitpid() encountered an unexpected error"};
     }
+
+    return result;
   }
 
-  VarValue create_proc (RuntimeContext& rc, const std::span<const VarValue> args)
+  VarValue create_proc (RuntimeContext&, const std::span<const VarValue> args)
   {
     Process proc {.executable = std::get<ShlString>(args[0])};
 
-    if (proc.executable.empty())
-    {
-      rc.err_code = std::make_error_code(std::errc::invalid_argument);
-      return make_void_value();
+    if (proc.executable.empty()) {
+      throw RuntimeError{"Executable name cannot be empty"};
     }
 
     for (const auto& arg : args.subspan(1)) {
@@ -330,10 +383,20 @@ namespace proc {
 
   ValidatorArgResult create_proc_validate(const std::span<const VarType> args)
   {
-    if (args[0] != NativeType::String) {
-      return ValidatorArgResult{0};
+    using enum NativeType;
+
+    if (args[0] != String) {
+      return ValidatorArgError{0, "Expected str"};
     }
-    return std::nullopt;
+
+    size_t index{1};
+    const auto valid = rg::all_of(args.subspan(1), [&index](const VarType t)
+      {
+        ++index;
+        return (t == Int || t == Decimal|| t == String || t == Bool) && !t.is_array();
+      });
+
+    return valid ? std::nullopt : std::make_optional<ValidatorArgError>(index-1, std::format("Invalid type: {}", to_string(args[index-1])));
   }
 
   VarValue proc_exists(RuntimeContext&, const std::span<const VarValue> args)
@@ -384,10 +447,13 @@ namespace proc {
 
     if (std::holds_alternative<ShlString>(args[0]))
     {
+      // exec(str, pipe|proc) or exec(str, pipe|proc, bool)
       input = std::get<ShlString>(args[0]);
       pipe_proc_index = 1;
     }
+
     if (std::holds_alternative<ShlBool>(args.back())) {
+      // trim flag is always last param
       trim = std::get<ShlBool>(args.back());
     }
 
@@ -398,7 +464,7 @@ namespace proc {
     }
     else
     {
-      const auto pipeline = std::get<Pipeline>(args[pipe_proc_index]);
+      const auto& pipeline = std::get<Pipeline>(args[pipe_proc_index]);
       return exec_pipeline(rc, pipeline, input, trim);
     }
   }
@@ -413,23 +479,30 @@ namespace proc {
 
     if (args[0] == String)
     {
-      // input supplied
+      if (args.size() < 2) {
+        return ValidatorArgError{0, "Expected process or pipeline after input"};
+      }
+
       if (!(args[1] == Pipeline || args[1] == Process)) {
         return ValidatorArgError{1, "Expected pipeline or process"};
       }
+
       if (args.size() == 3 && args[2] != Bool) {
         return ValidatorArgError{2, "Expected bool"};
       }
     }
     else if (args[0] == Pipeline || args[0] == Process)
     {
-      // output only
+      if (args.size() > 2) {
+        return ValidatorArgError{2, "Unexpected argument"};
+      }
+
       if (args.size() == 2 && args[1] != Bool) {
         return ValidatorArgError{1, "Expected bool"};
       }
     }
     else {
-      return ValidatorArgError{0, "Expected process or pipeline"};
+      return ValidatorArgError{0, "Expected str, process or pipeline"};
     }
 
     return std::nullopt;

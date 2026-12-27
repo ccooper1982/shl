@@ -365,7 +365,9 @@ home() -> str
 
 Obtains the current user's home directory.
 
-The `HOME` environment variable is used when it exists and contains a non-empty value. Otherwise, the home directory is obtained from the operating system's user account information.
+The home directory is obtained from the `HOME` environment variable. If `HOME` is unset or empty, the user's home directory is obtained from the system account database.
+
+If the home directory cannot be determined, a runtime error occurs.
 
 **Return value**
 
@@ -636,7 +638,7 @@ A runtime error occurs if:
 
 - A string cannot be parsed as a floating-point number.
 - A string contains additional characters that are not part of the number.
-- String conversion reports a numeric range error.
+- String conversion reports a numeric range error, including NaN, positive infinity or negative infinity
 
 **Examples**
 
@@ -925,7 +927,7 @@ A runtime error occurs if:
 
 - The index is outside the available argument range.
 - The argument cannot be parsed as a floating-point number.
-- The conversion reports a numeric range error.
+- The conversion reports a numeric range error, including NaN, positive infinity or negative infinity.
 - The argument contains additional characters that are not part of the number.
 
 Leading and trailing whitespace are not accepted.

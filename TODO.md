@@ -7,6 +7,16 @@
 
 # Library
 
+## Processes
+- Tidy: use RAII to ease resource management
+- Handle SIGPIPE
+- Calls to these functions do not handle errors:
+```
+posix_spawn_file_actions_init(&actions);
+posix_spawn_file_actions_adddup2(...);
+posix_spawn_file_actions_addclose(...);
+```
+
 ## Array
 - `array::contains_sorted()` - implemented with binary_search()
 

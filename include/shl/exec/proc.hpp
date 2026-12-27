@@ -15,7 +15,7 @@ namespace proc {
     int write{-1};
   };
 
-  VarValue create_proc (RuntimeContext& rc, const std::span<const VarValue> args);
+  VarValue create_proc (RuntimeContext&, const std::span<const VarValue> args);
   VarValue proc_exists (RuntimeContext& rc, const std::span<const VarValue> args);
 
   VarValue exec (RuntimeContext& rc, const std::span<const VarValue> args);
