@@ -1,6 +1,8 @@
 site_name: shl
 site_description: A statically typed shell scripting language
+site_url: https://ccooper1982.github.io/shl/
 repo_url: https://github.com/ccooper1982/shl
+repo_name: ccooper1982/shl
 
 markdown_extensions:
   - admonition
