@@ -26,6 +26,14 @@ jobs:
             exit 1
           fi
 
+      - name: Verify release notes
+        if: github.ref_type == 'tag'
+        run: |
+          if [[ ! -s "release-notes/$GITHUB_REF_NAME.md" ]]; then
+            echo "Missing or empty release notes for $GITHUB_REF_NAME"
+            exit 1
+          fi
+
       - name: Install dependencies
         run: |
           sudo apt-get update
@@ -135,6 +143,9 @@ jobs:
       contents: write
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Download release artifacts
         uses: actions/download-artifact@v4
         with:
@@ -151,7 +162,7 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --verify-tag \
             --title "shl $GITHUB_REF_NAME" \
-            --generate-notes
+            --notes-file "release-notes/$GITHUB_REF_NAME.md"
 
   deploy:
     if: github.event_name == 'push' && github.ref_type == 'tag'
