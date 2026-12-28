@@ -76,10 +76,18 @@ jobs:
         run: |
           PACKAGE="shl-${VERSION}-linux-x86_64"
 
-          mkdir -p "dist/$PACKAGE"
+          mkdir -p "dist/$PACKAGE/licenses"
 
           install -m 755 build/shl "dist/$PACKAGE/shl"
-          cp LICENSE README.md "dist/$PACKAGE/"
+
+          cp LICENSE README.md THIRD_PARTY_LICENSES.md "dist/$PACKAGE/"
+
+          cp subprojects/tree-sitter-0.26.3/lib/LICENSE "dist/$PACKAGE/licenses/tree-sitter.txt"
+          cp subprojects/tree-sitter-0.26.3/lib/src/unicode/LICENSE "dist/$PACKAGE/licenses/tree-sitter-unicode.txt"
+          cp subprojects/fmt-12.0.0/LICENSE "dist/$PACKAGE/licenses/fmt.txt"
+
+          cp licenses/gcc-copying.txt "dist/$PACKAGE/licenses/"
+          cp licenses/gcc-runtime-exception.txt "dist/$PACKAGE/licenses/"
 
           cd dist
 
