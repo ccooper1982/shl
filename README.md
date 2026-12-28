@@ -120,3 +120,7 @@ ChatGPT has been used throughout development to assist with:
 The language design, architectural direction and implementation remain human-led. AI-generated suggestions and code are reviewed before being incorporated into the project.
 
 AI is used as a collaborative development tool, not as a substitute for understanding the codebase.
+
+# License
+
+shl is licensed under the [MIT License](LICENSE).
