@@ -1,0 +1,6 @@
+option(
+  'portable_release',
+  type: 'boolean',
+  value: false,
+  description: 'Statically link dependencies for binary distribution'
+)

@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repository
@@ -39,7 +39,13 @@ jobs:
         run: tree-sitter generate
 
       - name: Configure
-        run: meson setup build -Dwerror=true --buildtype=release
+        run: >
+          meson setup build
+          -Dwerror=true
+          -Dportable_release=true
+          -Ddefault_library=static
+          --force-fallback-for=fmt,tree-sitter
+          --buildtype=release
         env:
           CC: clang
           CXX: clang++

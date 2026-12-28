@@ -14,8 +14,10 @@ add_project_arguments(
   language: 'cpp',
 )
 
-tree_sitter = dependency('tree-sitter')
-fmt = dependency('fmt')
+portable_release = get_option('portable_release')
+
+tree_sitter = dependency('tree-sitter', static: portable_release)
+fmt = dependency('fmt', static: portable_release)
 gtest = dependency('gtest')
 gtest_main = dependency('gtest_main')
 
@@ -35,9 +37,19 @@ shl_sources = files(
 
 include_dirs = include_directories('grammar/src','include')
 
+shl_link_args = []
+
+if portable_release and host_machine.system() == 'linux'
+  shl_link_args += [
+    '-static-libstdc++',
+    '-static-libgcc',
+  ]
+endif
+
 shl_exec = executable('shl', shl_sources,
   include_directories: include_dirs,
   dependencies: [tree_sitter, fmt],
+  link_args: shl_link_args,
   install: false
 )
 
