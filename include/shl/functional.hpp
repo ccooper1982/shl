@@ -270,6 +270,8 @@ inline std::string_view to_string(const NativeType t)
     case Unset:
       return "Unset";
   }
+
+  throw std::logic_error{"Invalid NativeType"};
 }
 
 

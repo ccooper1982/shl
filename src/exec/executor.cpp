@@ -469,6 +469,8 @@ VarValue Executor::apply_operator(const NodeBlock& block, const Expression& oper
     case PreIncrement:
       return result.value + 1;
   }
+
+  throw std::logic_error{"Invalid UnaryOperator"};
 }
 
 
@@ -518,4 +520,6 @@ VarValue Executor::apply_operator(const NodeBlock& block, const Expression& lhs,
     case Pipe:
       return lhs_val | rhs_val;
   }
+
+  throw std::logic_error{"Invalid BinaryOperator"};
 }
