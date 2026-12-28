@@ -642,3 +642,95 @@ assert(!array::contains(empty, 1));
 
 !!! note
     `array::contains()` checks whether all specified values are present. It does not search for a consecutive sequence of elements
+
+## array::intersect()
+
+Returns a new array containing the elements common to two arrays.
+
+### Signature
+
+```text
+array::intersect(left: T[], right: T[]) -> T[]
+```
+
+### Parameters
+
+| Parameter | Description |
+|---|---|
+| `left` | The first array. |
+| `right` | The second array. |
+
+Both arrays must have the same element type.
+
+### Return value
+
+A new array containing the elements present in both input arrays.
+
+Duplicate elements are removed from the result, and the order of elements from the first array is preserved.
+
+Neither input array is modified.
+
+If the arrays have no common elements, or either array is empty, an empty array is returned.
+
+### Examples
+
+Finding common integers:
+
+```shl
+left := [1, 2, 3, 4, 5];
+right := [3, 4, 5, 6, 7];
+
+result := array::intersect(left, right);
+
+println(result);
+```
+
+Output:
+
+```text
+[3, 4, 5]
+```
+
+Duplicate elements are removed, and the original order is preserved:
+
+```shl
+left := [5, 3, 5, 2, 3];
+right := [2, 3, 5];
+
+println(array::intersect(left, right));
+```
+
+Output:
+
+```text
+[5, 3, 2]
+```
+
+Finding common strings:
+
+```shl
+requested := ["git", "clang", "meson"];
+available := ["meson", "git", "ninja"];
+
+println(array::intersect(requested, available));
+```
+
+Output:
+
+```text
+[git, meson]
+```
+
+### Error behaviour
+
+Passing arrays with different element types results in a semantic error.
+
+### Notes
+
+- The result contains unique elements.
+- The result is not automatically sorted.
+- The order of the arguments may affect the order of the returned elements.
+- String comparisons are case-sensitive.
+- Neither input array requires a reference parameter.
+
+See also: [`array::contains()`](#arraycontains).
