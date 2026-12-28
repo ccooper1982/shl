@@ -553,6 +553,8 @@ inline std::string_view to_string(const BinaryOperator op)
     case LogicalOr:       return "||";
     case Pipe:            return "|";
   }
+
+  throw std::logic_error{"Invalid BinaryOperator"};
 }
 
 inline std::string_view to_string(const UnaryOperator op)
@@ -565,6 +567,8 @@ inline std::string_view to_string(const UnaryOperator op)
     case UnaryOperator::PreIncrement: return "++";
     case UnaryOperator::PreDecrement: return "--";
   }
+
+  throw std::logic_error{"Invalid UnaryOperator"};
 }
 
 inline std::string_view to_string(const Expression& expr)
@@ -598,4 +602,6 @@ inline std::string_view to_string(const Expression& expr)
     case Ternary:
       return "Ternary";
   }
+
+  throw std::logic_error{"Invalid ExpressionType"};
 }
