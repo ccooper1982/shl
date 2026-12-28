@@ -278,7 +278,7 @@ inline VarValue operator|(const VarValue& lhs, const VarValue& rhs)
     [&](const Pipeline& left, const Pipeline& right) -> VarValue
     {
       Pipeline result {left};
-      result.processes.insert_range(result.processes.end(), right.processes);
+      result.processes.insert(result.processes.end(), right.processes.begin(), right.processes.end());
       return result;
     },
     [&](const auto&, const auto&) -> VarValue

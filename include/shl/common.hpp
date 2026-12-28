@@ -60,12 +60,6 @@ private:
   std::string m_msg;
 };
 
-template<typename Expected>
-std::expected<Expected, ShlError> make_error(const std::string_view msg)
-{
-  return std::unexpected(ShlError{msg});
-}
-
 inline std::string_view trim_trailing(std::string_view str)
 {
   while (!str.empty() && std::isspace(static_cast<unsigned char>(str.back()))) {

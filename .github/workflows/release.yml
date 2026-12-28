@@ -34,6 +34,13 @@ jobs:
       - name: Install Tree-sitter CLI
         run: npm install -g tree-sitter-cli
 
+      - name: Inspect toolchain
+        run: |
+          clang++ --version
+          clang++ -v -E -x c++ /dev/null
+          g++ --version
+          ldd --version
+
       - name: Generate parser
         working-directory: grammar
         run: tree-sitter generate
