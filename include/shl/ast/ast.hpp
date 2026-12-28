@@ -344,6 +344,8 @@ inline std::string to_string(const AssignOperator op)
     case Sub:
       return "-=";
   }
+
+  throw std::logic_error{"Unhandled AssignOperator"};
 }
 
 struct VariableAssign : public AstNode

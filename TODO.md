@@ -1,7 +1,7 @@
 # TODO
 
 # General
-- Start docs
+- Introduce a GCC 15 and Clang CI build matrix. Ensure the release build configuration is continuously tested during development
 - Compiler diagnostics: many of them omit useful contextual info
 - Read script from stdin
 
