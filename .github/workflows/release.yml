@@ -29,7 +29,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang meson ninja-build jq
+          sudo apt-get install -y clang g++-14 meson ninja-build jq
 
       - name: Install Tree-sitter CLI
         run: npm install -g tree-sitter-cli
@@ -37,9 +37,9 @@ jobs:
       - name: Inspect toolchain
         run: |
           clang++ --version
-          clang++ -v -E -x c++ /dev/null
-          g++ --version
-          ldd --version
+          g++-14 --version
+          clang++ --gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/14 \
+            -v -E -x c++ /dev/null
 
       - name: Generate parser
         working-directory: grammar
@@ -55,7 +55,7 @@ jobs:
           --buildtype=release
         env:
           CC: clang
-          CXX: clang++
+          CXX: clang++ --gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/14
 
       - name: Determine project version
         run: |
