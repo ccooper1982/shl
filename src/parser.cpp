@@ -44,7 +44,7 @@ static BinaryOperator get_binary_operator(const std::string_view op)
   if (op == "||") return Op::LogicalOr;
   if (op == "|")  return Op::Pipe;
 
-  throw std::runtime_error{"Unhandled binary operator"};
+  throw std::runtime_error{"Unhandled BinaryOperator"};
 }
 
 static UnaryOperator get_unary_operator(const std::string_view op)
@@ -55,7 +55,7 @@ static UnaryOperator get_unary_operator(const std::string_view op)
   if (op == "--") return UnaryOperator::PreDecrement;
   if (op == "++") return UnaryOperator::PreIncrement;
 
-  throw std::runtime_error{"Unhandled unary operator"};
+  throw std::runtime_error{"Unhandled UnaryOperator"};
 }
 
 static AssignOperator get_assign_operator(const std::string_view op)
@@ -64,7 +64,7 @@ static AssignOperator get_assign_operator(const std::string_view op)
   if (op == "+=") return AssignOperator::Add;
   if (op == "-=") return AssignOperator::Sub;
 
-  throw std::runtime_error{"Unhandled assign operator"};
+  throw std::runtime_error{"Unhandled AssignOperator"};
 }
 
 static void set_source_region (const TSNode& ts_node, AstNode& ast_node)
