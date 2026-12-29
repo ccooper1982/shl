@@ -6,6 +6,7 @@ repo_name: ccooper1982/shl
 
 markdown_extensions:
   - admonition
+  - pymdownx.superfences
 
 theme:
   name: material
