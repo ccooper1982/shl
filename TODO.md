@@ -1,15 +1,15 @@
 # TODO
 
-# General
-- Introduce a GCC 15 and Clang CI build matrix. Ensure the release build configuration is continuously tested during development
+# On going
 - Compiler diagnostics: many of them omit useful contextual info
+
+
+# 0.2.0
+- Add operator `=~` for convenient regular expressions
 - Read script from stdin
-
-# Library
-
-## Processes
 - Tidy: use RAII to ease resource management
 - Handle SIGPIPE
+- Introduce the GCC and Clang CI matrix
 - Calls to these functions do not handle errors:
 ```
 posix_spawn_file_actions_init(&actions);
@@ -17,66 +17,71 @@ posix_spawn_file_actions_adddup2(...);
 posix_spawn_file_actions_addclose(...);
 ```
 
-## Array
-- `array::contains_sorted()` - implemented with binary_search()
+# 0.3.0
 
-## Filesystem
-- `file::create_sym(src: str, target: str)`
-- `file::set_perms(path: str, perms: int)` - set permissions
-- `path::perms(path: str) -> int` - get permissions
+- `include` scripts
 
-## String
-- `str::iequals(s1: str, s2: str) -> bool`
-
-## Time
-- `time::now() -> int` 
-- `time::format(timestamp: int, format: str) -> str`
-
-# Language
-
-## include
-
-`foo.shl`:
+`foo_lib.shl`:
 ```
-a := "abc";
+username := "abc";
 
 fn foo()
 {
-  # use a here
+  # use `username` here
 }
 ```
 
+`foo.shl`:
 ```
 include "foo_lib.shl"
 
 foo();
 
-# cannot access a from here
+# cannot access `username` from here
 ```
 
-- Only functions from included files are visible
 
-## for
 
-Either a traditional:
-```
-for ([init_expr] ; <condition_expr:bool> ; [iteration_expr])
-{
-  <NodeBlock>
-}
-```
-
-or use existing foreach:
-
+# 0.4.0
+- `for` loop with `range()`
+- `range(start: int, stop: int, step: int = 1) -> Range`
 ```
 for ([var_decl] in range(min, max))
 {
   <NodeBlock>
 }
 
-for(i in range(0, 100)) {}
-for(i in range(0, array::size(foo_array))) {}
+for(i in range(0, 100)) {
+}
+
+for(i in range(0, 100, 2)) {
+}
+
+for (i in range(10, 0, -1)) {
+}
+
+for(i in range(0, array::size(foo_array))) {
+}
 ```
+
+
+# Backlog
+
+## Array
+- `array::contains_sorted()` - implemented with binary_search()
+
+## Filesystem
+- `file::create_sym(link_path: str, target: str)`
+- `file::set_perms(path: str, perms: int)` - set permissions
+- `path::perms(path: str) -> int` - get permissions
+
+## String
+- `str::iequals(s1: str, s2: str) -> bool`
+- `str::reserve(s: str, size: int)`
+
+## Time
+- `time::now() -> int` 
+- `time::format(timestamp: int, format: str) -> str`
 
 ## Associative Container
 - Implemented with `std::map`
