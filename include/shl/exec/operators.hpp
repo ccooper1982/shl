@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <functional>
+#include <regex>
 #include <stdexcept>
 #include <variant>
 #include <shl/functional.hpp>
@@ -131,8 +132,8 @@ struct MinusAssign
 template<class OpF>
 inline void do_compound_assignment(VarValue& lhs, const VarValue& rhs, OpF op)
 {
-  // for strings, calls `op` directly, but for int and dec, we outsource
-  // to do_binary_arithmetic() to get range checks
+  // for strings, call `op` directly, but for int and dec, we outsource
+  // to do_binary_arithmetic() for range checks
   auto handle = [&](auto& val_l, const auto& val_r)
   {
     using L = std::decay_t<decltype(val_l)>;
@@ -236,6 +237,21 @@ inline bool operator!=(const VarValue& lhs, const VarValue& rhs)
   return std::get<ShlBool>(result);
 }
 
+inline bool regex_search(const VarValue& lhs, const VarValue& rhs)
+{
+  try
+  {
+    const std::regex pattern {std::get<ShlString>(rhs), std::regex::ECMAScript};
+    const auto& input = std::get<ShlString>(lhs);
+
+    return std::regex_search(input, pattern);
+  }
+  catch (const std::regex_error& e)
+  {
+    throw RuntimeError{std::format("Regular expression error: {}", e.what())};
+  }
+}
+
 
 // logical //
 
@@ -283,7 +299,7 @@ inline VarValue operator|(const VarValue& lhs, const VarValue& rhs)
     },
     [&](const auto&, const auto&) -> VarValue
     {
-      throw std::logic_error{"Called do_pipes_operator() on unsupported type"};
+      throw std::logic_error{"Called operator|() on unsupported type"};
     }
   };
 

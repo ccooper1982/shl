@@ -1,0 +1,23 @@
+#!/usr/bin/env shl
+
+# Find C and C++ source and header files in a directory.
+
+directory := arg_count() > 0 ? arg_str(0) : ".";
+
+files := path::list(directory, true);
+assert(error_code() == 0, error_message());
+
+array::sort(ref files);
+
+count := 0;
+
+for (file in files)
+{
+    if (path::is_file(file) && file =~ "[.](c|cpp|h|hpp)$")
+    {
+        println(file);
+        count += 1;
+    }
+}
+
+println("\nFound ", count, " source and header files.");

@@ -513,6 +513,8 @@ VarValue Executor::apply_operator(const NodeBlock& block, const Expression& lhs,
       return lhs_val == rhs_val;
     case NotEqual:
       return lhs_val != rhs_val;
+    case RegSearch:
+      return regex_search(lhs_val, rhs_val);
     case LogicalAnd:
       return lhs_val && rhs_val;
     case LogicalOr:

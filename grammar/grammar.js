@@ -258,7 +258,7 @@ export default grammar({
 
         prec.left(5, seq(
             field("lhs", $.expression),
-            field("op", choice("==", "!=")),
+            field("op", choice("==", "!=", "=~")),
             field("rhs", $.expression),
         )),
 

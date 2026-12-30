@@ -782,6 +782,11 @@ VarType Semantics::process_operator(Context& ctx, const VarType& left_type, cons
         result_type = Bool;
         break;
 
+      case RegSearch:
+        valid = left_type == String;
+        result_type = Bool;
+        break;
+
       case Less:
       case Greater:
       case LessEqual:

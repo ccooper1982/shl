@@ -1,6 +1,6 @@
 # Operators
 
-shl provides operators for arithmetic, comparison, logical operations, assignment, conditional expressions and constructing process pipelines.
+shl provides operators for arithmetic, comparison, regular expression matching, logical operations, assignment, conditional expressions and constructing process pipelines.
 
 The validity of an operator depends on the types of its operands.
 
@@ -85,6 +85,74 @@ assert([1, 2, 3] != [3, 2, 1]);
 ```
 
 Array equality compares the contents of the arrays, including the order of their elements.
+
+## Regular expression matching
+
+The `=~` operator searches a string for a match against a regular expression and returns a `bool`.
+
+| Operator | Description | Example |
+| --- | --- | --- |
+| `=~` | Regular expression search | `value =~ pattern` |
+
+Both operands must be of type `str`. The left-hand operand is the string to search, and the right-hand operand is the regular expression.
+
+Regular expressions use ECMAScript syntax and are case-sensitive by default.
+
+```shl
+assert("hello world" =~ "world");
+assert("abc123" =~ "[0-9]+");
+assert(!("hello" =~ "[0-9]+"));
+```
+
+### Matching an entire string
+
+The operator searches for a match anywhere in the string. Use the `^` and `$` anchors to match from the beginning to the end of the string.
+
+```shl
+filename := "report_2026.txt";
+
+if (filename =~ "^report_[0-9]+[.]txt$") {
+    println("Found report");
+}
+```
+
+### Using regular expressions in conditions
+
+The result of `=~` can be used wherever a Boolean expression is accepted.
+
+For example, a single regular expression can match multiple file extensions:
+
+```shl
+files := path::list(".", true);
+assert(error_code() == 0, error_message());
+
+for (file in files) {
+    if (path::is_file(file) && file =~ "[.](c|cpp|h|hpp)$") {
+        println(file);
+    }
+}
+```
+
+The pattern can also be supplied through a variable or another string expression:
+
+```shl
+pattern := "[0-9]+";
+matched := "abc123" =~ pattern;
+
+assert(matched);
+```
+
+### Precedence and error behaviour
+
+The `=~` operator has the same precedence as `==` and `!=` and is left-associative.
+
+- Non-string operands result in a semantic error.
+- An invalid regular expression results in a runtime error when evaluated.
+- An unsuccessful match returns `false`; it is not an error.
+
+The operator respects short-circuit evaluation when used with logical operators.
+
+The operator returns only a Boolean result. It does not return matched substrings or capture groups, or modify either operand.
 
 ## Logical operators
 
@@ -208,4 +276,4 @@ println(category);
 
 The condition must be a `bool`, and both result expressions must have the same type.
 
-Only the
+Only the selected result expression is evaluated.

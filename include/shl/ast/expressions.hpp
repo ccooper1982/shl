@@ -16,6 +16,7 @@ enum class BinaryOperator
   Remainder,
   Equal,
   NotEqual,
+  RegSearch,
   Less,
   Greater,
   LessEqual,
@@ -545,6 +546,7 @@ inline std::string_view to_string(const BinaryOperator op)
     case Remainder:       return "%";
     case Equal:           return "==";
     case NotEqual:        return "!=";
+    case RegSearch:        return "=~";
     case Less:            return "<";
     case Greater:         return ">";
     case LessEqual:       return "<=";

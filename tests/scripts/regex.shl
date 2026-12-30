@@ -1,0 +1,44 @@
+# Basic substring matching
+assert("hello world" =~ "world");
+assert(!("hello world" =~ "goodbye"));
+
+# Anchored matching
+assert("report_2026.txt" =~ "^report_[0-9]+[.]txt$");
+assert(!("report_abc.txt" =~ "^report_[0-9]+[.]txt$"));
+
+# Case sensitivity
+assert("Hello" =~ "Hello");
+assert(!("Hello" =~ "hello"));
+
+# Empty strings and patterns
+assert("" =~ "^$");
+assert("hello" =~ "");
+assert(!("" =~ "[a-z]+"));
+
+# Variables as operands
+input := "abc123";
+pattern := "[0-9]+";
+
+assert(input =~ pattern);
+
+# Boolean result
+matched: bool = input =~ pattern;
+assert(matched);
+
+# String expressions as operands
+assert(("abc" + "123") =~ ("[0-9]" + "+"));
+
+# Logical operator precedence
+assert(input =~ pattern && true);
+assert(false || input =~ pattern);
+
+# Equality operator precedence and associativity
+assert(input =~ pattern == true);
+
+# Ternary expression
+description := input =~ pattern ? "matched" : "unmatched";
+assert(description == "matched");
+
+# Short-circuit evaluation with an invalid regex
+assert(true || input =~ "[");
+assert(!(false && input =~ "["));
