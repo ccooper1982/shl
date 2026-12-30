@@ -28,6 +28,7 @@ enum class ErrorCode
   FunctionReturnExpression,
   FunctionReturnExprExpected,
   FunctionReturnPaths,
+  FunctionReturnVoidArray,
   UnknownParamType,
   UnknownReturnType,
   UnknownVarType,
@@ -135,6 +136,10 @@ public:
     return rg::count(m_errors, ec, &Issue::code) + rg::count(m_warnings, ec, &Issue::code);
   }
 
+  size_t get_error_count() const
+  {
+    return m_errors.size();
+  }
 
   void dump (std::ostream& os, std::string_view src) const
   {
@@ -321,6 +326,11 @@ namespace issue
     issues.add_warning(std::format("Function '{}' may not return a value on all paths", func_name), ErrorCode::FunctionReturnPaths);
   }
 
+  inline void func_return_void_array (Issues& issues, const std::string_view func_name)
+  {
+    issues.add_error(std::format("Function '{}()' returns void[]", func_name), ErrorCode::FunctionReturnVoidArray);
+  }
+
   inline void return_type_from_func (Issues& issues, const AstNode& node)
   {
     issues.add_error("Return type of expression incompatible with function", node.source, ErrorCode::FunctionReturnExpression);
@@ -351,9 +361,9 @@ namespace issue
     issues.add_error("Variable initialised type incompatible from explicit type", node.source, ErrorCode::VariableInitType);
   }
 
-  inline void var_assign_type_differ (Issues& issues, const AstNode& node)
+  inline void var_assign_type_differ (Issues& issues, const AstNode& node, const std::string_view exp, const std::string_view actual)
   {
-    issues.add_error("Variable assign type incompatible with expression", node.source, ErrorCode::VariableAssignType);
+    issues.add_error(std::format("Variable assign type incompatible. Expected {} got {}", exp, actual), node.source, ErrorCode::VariableAssignType);
   }
 
   inline void var_assign_op_invalid (Issues& issues, const AstNode& node, const std::string_view op, const std::string_view type)

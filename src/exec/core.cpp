@@ -165,10 +165,12 @@ ValidatorArgResult fmt_validate(const std::span<const VarType> args)
   }
 
   size_t index{};
-  const bool valid =  rg::all_of(args.subspan(1), [&index](const VarType& type)
+  const bool valid =  rg::all_of(args.subspan(1), [&index](const VarType& var_type)
                       {
                         ++index;
-                        return type == Int || type == Decimal || type == Bool || type == String;
+                        const auto native_type = var_type.type();
+                        return native_type == Int || native_type == Decimal ||
+                               native_type == Bool || native_type == String;
                       });
 
   return valid ? std::nullopt : std::make_optional<ValidatorArgError>(index, "Invalid type");

@@ -10,7 +10,6 @@
 #include <shl/symbol_table.hpp>
 #include <cstdint>
 #include <memory>
-#include <optional>
 #include <stdexcept>
 #include <utility>
 #include <variant>
@@ -18,11 +17,7 @@
 
 inline static VarValue value_from_type (const VarType type)
 {
-  if (!type.is_type<NativeType>()) {
-    throw std::runtime_error{"Unsupported VarType"};
-  }
-
-  switch (*type.value_as<NativeType>())
+  switch (type.type())
   {
     using enum NativeType;
 

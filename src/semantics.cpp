@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <iostream>
 #include <shl/ast/ast_node.hpp>
 #include "shl/functional.hpp"
@@ -55,6 +56,10 @@ void Semantics::process_function_return_paths(Context& ctx)
 
   walk_nodes<FunctionDef>(ctx.ast.block.nodes(), [&ctx, has_return, this](const FunctionDef& def)
   {
+    if (!m_symbol_table.has_function(def.name)) {
+      return;
+    }
+
     const auto ret_type = m_symbol_table.get_function(def.name).return_type;
 
     if (ret_type == NativeType::Void || has_return(def.body, false))
@@ -223,7 +228,21 @@ void Semantics::process_function_signatures(Context& ctx)
       return;
     }
 
+    const auto return_type = m_symbol_table.get_type(def.return_type);
+    if (!return_type)
+    {
+      issue::unknown_return_type(ctx.issues, def.name, def.return_type);
+      return;
+    }
+    else if (return_type.is_array_of(NativeType::Void))
+    {
+      issue::func_return_void_array(ctx.issues, def.name);
+      return;
+    }
+
     std::vector<ResolvedSymbol> resolved_params;
+    resolved_params.reserve(def.param_count());
+
     for (const auto& param : def.get_params())
     {
       if (const auto type = m_symbol_table.get_type(param.type_name); type) {
@@ -236,15 +255,7 @@ void Semantics::process_function_signatures(Context& ctx)
       }
     }
 
-    if (const auto return_type = m_symbol_table.get_type(def.return_type); !return_type) {
-      issue::unknown_return_type(ctx.issues, def.name, def.return_type);
-    }
-    else if (return_type.is_array() && return_type == NativeType::Void) {
-      issue::unknown_return_type(ctx.issues, def.name, def.return_type);
-    }
-    else {
-      m_symbol_table.add_function(def, std::move(resolved_params), return_type);
-    }
+    m_symbol_table.add_function(def, std::move(resolved_params), return_type);
   });
 }
 
@@ -315,20 +326,34 @@ void Semantics::process_variable_assign(Context& ctx, const NodeBlock& block, co
     return;
   }
 
-  const auto var_type = m_symbol_table.get_variable(assign.name, block).type;
+  // a = b;
+  // a is target
+  // b is source
+  const auto target_type = m_symbol_table.get_variable(assign.name, block).type;
 
-  // when assigning an empty array to an existing array:
+  // annoying special case: assigning an existing array to empty:
   //   d := [1,2,3];
   //   d = []; # <---
-  // handle_expression() will return unresolved_type for `[]` since the type can't be inferred
-  if (var_type.is_array() && assign.value->is_expr_type(ExpressionType::Array)
-                          && static_cast<const ArrayLiteral&>(*assign.value).items.empty()) {
+  // handle_expression() will return unresolved_type for `[]` since the type can't be inferred,
+  // but the executor knows the type at runtime, so we allow this and early exit
+  if (target_type.is_array() && assign.value->is_expr_type(ExpressionType::Array)
+                             && static_cast<const ArrayLiteral&>(*assign.value).items.empty()) {
     return;
   }
 
-  if (assign.is_array())
+  const auto source_type = handle_expression(ctx, assign, block, *assign.value);
+
+  // if variable is subscript: `my_array[0]`
+  if (assign.is_subscript())
   {
-    // check index expression is an int: `my_array[get_index()] = 5;`
+    // is target an array
+    if (!target_type.is_array())
+    {
+      issue::var_unexpected_type(ctx.issues, assign, assign.name, to_string(target_type), to_string(VarType{target_type.type(), true}));
+      return;
+    }
+
+    // is index expression an int: `my_array["42"] = 5;`
     const auto index_expr_type = handle_expression(ctx, assign, block, *assign.index);
 
     if (index_expr_type != NativeType::Int)
@@ -336,27 +361,45 @@ void Semantics::process_variable_assign(Context& ctx, const NodeBlock& block, co
       issue::array_index_type(ctx.issues, assign);
       return;
     }
+
+    // is item type same as source type: my_int_array[0] = "asda"
+    if (source_type.type() != target_type.type())
+    {
+      issue::var_assign_type_differ(ctx.issues, assign, to_string(target_type), to_string(source_type));
+      return;
+    }
+  }
+  else
+  {
+    // not subscript, so assigning the array
+    //   d = ["b"]; # array types must match(i.e. int[] == str[] not permitted)
+    if (source_type != target_type)
+    {
+      issue::var_assign_type_differ(ctx.issues, assign, to_string(target_type), to_string(source_type));
+      return;
+    }
   }
 
-  const auto assign_expr_type = handle_expression(ctx, assign, block, *assign.value);
-
-  if (assign_expr_type != var_type) {
-    issue::var_assign_type_differ(ctx.issues, assign);
-  }
-  else if (assign.op != AssignOperator::Assign)
+  // compound assignment applies to both scalar and arrays:
+  //  my_var += 1;
+  //  my_array[0] += 1;
+  // but source cannot be an array, i.e.:
+  //  my_var += [1];
+  //  my_array[0] += [1];
+  if (assign.op != AssignOperator::Assign)
   {
     // += : int, dec, str
     // -= : int, dec
-    if (assign_expr_type.is_array()) {
-      issue::var_assign_op_invalid(ctx.issues, assign, to_string(assign.op), to_string(assign_expr_type));
+    if (source_type.is_array()) {
+      issue::var_assign_op_invalid(ctx.issues, assign, to_string(assign.op), to_string(source_type));
     }
     else
     {
-      const bool valid = (assign.op == AssignOperator::Add && (var_type == NativeType::Int || var_type == NativeType::Decimal || var_type == NativeType::String)) ||
-                         (assign.op == AssignOperator::Sub && (var_type == NativeType::Int || var_type == NativeType::Decimal));
+      const bool valid = (assign.op == AssignOperator::Add && (target_type.is_type(NativeType::Int) || target_type.is_type(NativeType::Decimal) || target_type.is_type(NativeType::String))) ||
+                         (assign.op == AssignOperator::Sub && (target_type.is_type(NativeType::Int) || target_type.is_type(NativeType::Decimal)));
 
       if (!valid) {
-        issue::var_assign_op_invalid(ctx.issues, assign, to_string(assign.op), to_string(var_type));
+        issue::var_assign_op_invalid(ctx.issues, assign, to_string(assign.op), to_string(target_type));
       }
     }
   }
@@ -444,10 +487,10 @@ VarType Semantics::process_function_call_argument(Context& ctx, const AstNode& p
 {
   const auto& resolved_func = m_symbol_table.get_function(call.name);
   const bool is_variadic = resolved_func.param_mode == ParamMode::VariadicAny;
-  const auto arg_type = is_variadic ? unresolved_type : resolved_func.params[param_index].type.value_as<NativeType>();
+  const auto arg_type = is_variadic ? unresolved_type : resolved_func.params[param_index].type;
   auto param_name = std::to_string(param_index); // because some variadic functions are all unnamed params, like println() and fmt()
 
-  if (!is_variadic && !arg_type) {
+  if (!is_variadic && arg_type == unresolved_type) {
     return unresolved_type;
   }
 
@@ -486,12 +529,12 @@ VarType Semantics::process_function_call_argument(Context& ctx, const AstNode& p
     issue::func_arg_void(ctx.issues, arg_expr, param_name);
     expr_type = unresolved_type;
   }
-  else if (!is_variadic && expr_type && expr_type != *arg_type) {
-    // arg expression is set but type differnt from expected
+  else if (!is_variadic && expr_type && expr_type != arg_type) {
+    // arg expression is set but different from the expected type.
     // the arg is unset if the expression failed semantics, i.e.:
     //   foo(b);
     // but `b` is not declared
-    issue::func_arg_type(ctx.issues, arg_expr, param_name, *arg_type, expr_type);
+    issue::func_arg_type(ctx.issues, call, param_name, arg_type, expr_type);
     expr_type = unresolved_type;
   }
 
@@ -603,41 +646,54 @@ VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const
   }
   else
   {
-    auto element_type_valid = [&ctx](const Expression& expr)
+    auto handle_item = [&](const Expression& item_expr) -> std::pair<bool, VarType>
     {
-      // nested arrays not permitted
-      if (!expr.is_expr_type(ExpressionType::Array)) {
-        return true;
+      static const std::pair<bool, VarType> Failed = {false, unresolved_type};
+
+      const auto item_type = handle_expression(ctx, parent, block, item_expr);
+
+      // item expression failed: a := [foo()]; # perhaps foo() does not exist
+      if (!item_type) {
+        return Failed;
+      }
+      else if (item_type.is_array()) [[unlikely]]
+      {
+        // nested arrays not permitted
+        issue::array_item_type(ctx.issues, item_expr);
+        return Failed;
       }
 
-      issue::array_item_type(ctx.issues, expr);
-      return false;
+      return {true, item_type};
     };
 
     const std::span items {expr.items};
 
-    if (!element_type_valid(*items.front())) {
+    // an array type is determined by the type of the first element.
+    //   a := ["hello", 42]; # item type mismatch
+
+    auto [valid, array_type] = handle_item(*items.front());
+
+    if (!valid) {
       return unresolved_type;
     }
 
-    // the type of each element must be equal, so get the first and check remaining are equal
-    auto element_type = handle_expression(ctx, parent, block, *items.front());
-
     for (const auto& item : items.subspan(1))
     {
-      if (!element_type_valid(*item)) {
+      const auto [valid, item_type] = handle_item(*item);
+
+      if (!valid) {
         return unresolved_type;
       }
 
-      if (element_type != handle_expression(ctx, parent, block, *item))
+      if (array_type != item_type)
       {
         issue::array_item_mismatch(ctx.issues, expr);
         return unresolved_type;
       }
     }
 
-    element_type.is_array(true);
-    return element_type;
+    array_type.is_array(true);
+    return array_type;
   }
 }
 
@@ -680,7 +736,7 @@ VarType Semantics::process_expression(Context& ctx, const AstNode& parent, const
   if (cond_type != NativeType::Bool) {
     issue::condition_not_bool(ctx.issues, expr);
   }
-  else if (true_type != false_type || (true_type.is_array() != false_type.is_array())) {
+  else if (true_type != false_type) {
     issue::ternary_exprs_differ(ctx.issues, expr, to_string(true_type), to_string(false_type));
   }
   else {

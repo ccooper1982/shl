@@ -81,7 +81,7 @@ namespace str
       return ValidatorArgError{1, "Array not permitted"};
     }
 
-    switch (args[0].element_type().native_type())
+    switch (args[0].element_type().type())
     {
       case NativeType::String:
       case NativeType::Int:

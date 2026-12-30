@@ -4,19 +4,25 @@
 - Compiler diagnostics: many of them omit useful contextual info
 
 
-# 0.2.0
+# 0.1.1
+- [x] Fix handling of scalar and array in assigment and function arguments
 - [x] Add operator `=~` for convenient regular expression boolean search
+- [x] Not allowing user defined types, remove related code
+
+
+# 0.2.0
 - [ ] Read script from stdin
+- [ ] Introduce the GCC and Clang CI matrix
 - [ ] Processes
   - Use RAII to ease resource management
   - Handle SIGPIPE
-- [ ] Introduce the GCC and Clang CI matrix
 - [ ] Calls to these functions do not handle errors:
 ```
 posix_spawn_file_actions_init(&actions);
 posix_spawn_file_actions_adddup2(...);
 posix_spawn_file_actions_addclose(...);
 ```
+
 
 # 0.3.0
 
