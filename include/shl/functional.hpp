@@ -138,12 +138,6 @@ inline static const std::map<const std::string_view, const NativeType> NativeTyp
 };
 
 
-struct UserType
-{
-  std::string_view name;
-};
-
-// TODO decide if shl will support user types. If not, rip out
 struct VarType
 {
   VarType() : m_type (NativeType::Unset)
@@ -154,14 +148,9 @@ struct VarType
     , m_is_array(is_array)
   {}
 
-  const auto& value() const { return m_type; }
-
-  NativeType native_type() const
+  NativeType type() const
   {
-    if (!is_type<NativeType>()) {
-      throw std::logic_error{"VarType::native_type() called on non-NativeType"};
-    }
-    return std::get<NativeType>(m_type);
+    return m_type;
   }
 
   bool is_array() const
@@ -174,23 +163,9 @@ struct VarType
     m_is_array = array;
   }
 
-  template<typename T>
-  const std::optional<T> value_as() const
-  {
-    if (const auto param_type = std::get_if<T>(&m_type); param_type)
-      return *param_type;
-    return std::nullopt;
-  }
-
-  template<typename T>
-  bool is_type() const requires(std::is_same_v<T, NativeType>)
-  {
-    return std::holds_alternative<T>(m_type);
-  }
-
   bool is_type(const NativeType t) const
   {
-    return is_type<NativeType>() && *(value_as<NativeType>()) == t;
+    return m_type == t;
   }
 
   bool is_array_of(const NativeType t) const
@@ -200,9 +175,11 @@ struct VarType
 
   VarType element_type() const
   {
-    auto type = *this;
-    type.is_array(false);
-    return type;
+    if (!is_array()) {
+      throw std::logic_error{"VarType::element_type() called on scalar"};
+    }
+
+    return VarType{type(), false};
   }
 
   explicit operator bool() const
@@ -211,7 +188,7 @@ struct VarType
   }
 
 private:
-  std::variant<NativeType, UserType> m_type;
+  NativeType m_type;
   bool m_is_array{};
 };
 
@@ -220,28 +197,26 @@ inline VarType array_of(const NativeType t)
   return VarType{t, true};
 }
 
-inline bool operator==([[maybe_unused]] const UserType& a, [[maybe_unused]] const UserType& b)
-{
-  throw std::runtime_error{"Comparing unsupported UserType"};
-}
-
 inline bool operator==(const VarType& a, const VarType& b)
 {
-  return a.value() == b.value();
+  return a.type() == b.type() && a.is_array() == b.is_array();
 }
 
-
+// Checks all `types` are the same NativeType as `expected`, ignoring array flag.
 inline std::optional<size_t> same_type(const std::span<const VarType>& types, const VarType& expected_type)
 {
   size_t index{};
-  const bool equal = rg::all_of(types, [&](const VarType& var_type)
-                      {
-                        const bool equal = var_type == expected_type;
-                        if (equal) {
-                          ++index;
-                        }
-                        return equal;
-                      });
+
+  auto are_same = [&](const VarType& var_type)
+  {
+    const bool equal = var_type.type() == expected_type.type();
+    if (equal) {
+      ++index;
+    }
+    return equal;
+  };
+
+  const bool equal = rg::all_of(types, are_same);
   return equal ? std::nullopt : std::make_optional(index);
 }
 
@@ -277,12 +252,7 @@ inline std::string_view to_string(const NativeType t)
 
 inline std::string to_string(const VarType& t)
 {
-  if (t.is_type<NativeType>()) {
-    return std::format("{}{}", to_string(std::get<NativeType>(t.value())), (t.is_array() ? "[]" : "")) ;
-  }
-  else {
-     throw std::runtime_error{"UserType not implemented"};
-  }
+  return std::format("{}{}", to_string(t.type()), t.is_array() ? "[]" : "") ;
 }
 
 inline std::string to_string(const VarValue& v)
@@ -362,7 +332,7 @@ inline VarValue make_void_value()
   return std::monostate{};
 }
 
-inline VarValue copy_array(const VarValue src)
+inline VarValue copy_array(const VarValue& src)
 {
   auto array = std::make_shared<ShlArray>();
   array->items = std::get<ShlArrayPtr>(src)->items;

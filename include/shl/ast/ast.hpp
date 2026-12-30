@@ -363,7 +363,7 @@ struct VariableAssign : public AstNode
     value->dump(os, tab);
   }
 
-  bool is_array() const
+  bool is_subscript() const
   {
     return index != nullptr;
   }

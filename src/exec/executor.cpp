@@ -209,7 +209,7 @@ void Executor::execute (const NodeBlock& block, const VariableAssign& assign)
   {
     auto& var = get_variable(assign.name);
 
-    if (assign.is_array())
+    if (assign.is_subscript())
     {
       auto index = std::get<ShlInt>(execute(block, *assign.index).value);
       auto& array  = std::get<ShlArrayPtr>(var.value());

@@ -210,6 +210,86 @@ TEST(Semantics, FuncCall)
     ASSERT_TRUE(script.issues->have_errors());
     ASSERT_EQ(script.issues->get_count(ErrorCode::FunctionCallArgType), 3);
   }
+
+  {
+    const std::string_view src = R"(
+      fn scalar(a: int) {}
+      fn array(a: int[]) {}
+
+      scalar(1);
+      array([1,2]);
+
+      scalar([1,2]);
+      array(1);
+    )";
+
+    Parser parser;
+    auto script = parser.parse(src);
+
+    Semantics sem;
+    sem.process(script);
+
+    ASSERT_TRUE(script.issues->have_errors());
+    ASSERT_EQ(script.issues->get_count(ErrorCode::FunctionCallArgType), 2);
+  }
+
+  {
+    const std::string_view src = R"(
+      fn scalar_ref(a: ref int) {}
+      fn array_ref(a: ref int[]) {}
+
+      i :int;
+      ints := [1,2];
+      strs := ["a", "b"];
+
+      scalar_ref(ref i);
+      array_ref(ref ints);
+
+      scalar_ref(i);          # no 'ref'
+      array_ref(ref strs);    # 'ref' but wrong type
+
+    )";
+
+    Parser parser;
+    auto script = parser.parse(src);
+
+    Semantics sem;
+    sem.process(script);
+
+    ASSERT_EQ(script.issues->get_error_count(), 2);
+    ASSERT_EQ(script.issues->get_count(ErrorCode::FunctionCallArgType), 1);
+    ASSERT_EQ(script.issues->get_count(ErrorCode::FunctionCallRefRequired), 1);
+  }
+
+  {
+    const std::string_view src = R"(
+      fn get_scalar() -> int {
+          return 1;
+      }
+
+      fn get_array() -> int[] {
+          return [1,2];
+      }
+
+      fn array(a: int[]) {}
+      fn scalar(a: int) {}
+
+      array(get_array());
+      scalar(get_scalar());
+
+      scalar(get_array());
+      array(get_scalar());
+    )";
+
+    Parser parser;
+    auto script = parser.parse(src);
+
+    Semantics sem;
+    sem.process(script);
+
+    ASSERT_EQ(script.issues->get_error_count(), 2);
+    ASSERT_EQ(script.issues->get_count(ErrorCode::FunctionCallArgType), 2);
+  }
 }
 
 
@@ -410,7 +490,7 @@ TEST(Semantics, FuncDef_ReturnInvalid)
     sem.process(script);
 
     ASSERT_TRUE(script.issues->have_errors());
-    ASSERT_EQ(script.issues->get_count(ErrorCode::UnknownReturnType), 1);
+    ASSERT_EQ(script.issues->get_count(ErrorCode::FunctionReturnVoidArray), 1);
   }
 }
 
@@ -816,11 +896,12 @@ TEST(Semantics, VariableDecl_ArrayInvalid)
   {
     const std::string_view src = R"(
       a := ["a", "b", "c"];
-      b := ["a", 1];
-      c := ["a", true];
-      d := [["a"]]; # item type: nested arrays not permitted
-      e := ["c", a];
-      f := [a, "c"];
+      b := [["a"]];       # nested arrays not permitted
+      c := ["x", 1];      # item types differ
+      d := [1, "x"];      # item types differ
+      e := ["c", ["x"]];  # nested array from literal
+      f := [a, "c"];      # nested array from variable
+      g := [foo()];       # foo() does not exist
     )";
 
     Parser parser;
@@ -831,7 +912,8 @@ TEST(Semantics, VariableDecl_ArrayInvalid)
 
     ASSERT_TRUE(script.issues->have_errors());
     ASSERT_EQ(script.issues->get_count(ErrorCode::ArrayItemTypeMismatch), 2);
-    ASSERT_EQ(script.issues->get_count(ErrorCode::ArrayItemType), 1);
+    ASSERT_EQ(script.issues->get_count(ErrorCode::ArrayItemType), 3);
+    ASSERT_EQ(script.issues->get_count(ErrorCode::FunctionNotExist), 1);
   }
 
   {
@@ -1014,11 +1096,15 @@ TEST(Semantics, VarAssign)
 
   {
     const std::string_view src = R"(
-      a :str;
-      a -= "sda";
+      a: str;
+      a -= "sda";   # cannot subtract a string
+      a += ["sda"]; # array not allowed
 
-      b :bool;
-      b += true;
+      b: bool;
+      b += true; # cannot add bool
+
+      c := [1,2];
+      c += [3,4]; # array not allowed
     )";
 
     Parser parser;
@@ -1027,8 +1113,38 @@ TEST(Semantics, VarAssign)
     auto script = parser.parse(src);
     sem.process(script);
 
-    ASSERT_TRUE(script.issues->have_errors());
-    ASSERT_EQ(script.issues->get_count(ErrorCode::VariableAssignOpType), 2);
+    ASSERT_EQ(script.issues->get_error_count(), 4);
+    ASSERT_EQ(script.issues->get_count(ErrorCode::VariableAssignOpType), 3);
+    ASSERT_EQ(script.issues->get_count(ErrorCode::VariableAssignType), 1);
+  }
+
+  {
+    const std::string_view src = R"(
+      fn get_scalar() -> int {
+        return 1;
+      }
+
+      fn get_array() -> int[] {
+        return [1,2];
+      }
+
+      i := get_scalar();
+      ints := get_array();
+
+      i = get_array();      # array to scalar
+      ints = get_scalar();  # scalar to array
+
+      ints[0] = "a";
+    )";
+
+    Parser parser;
+    Semantics sem;
+
+    auto script = parser.parse(src);
+    sem.process(script);
+
+    ASSERT_EQ(script.issues->get_error_count(), 3);
+    ASSERT_EQ(script.issues->get_count(ErrorCode::VariableAssignType), 3);
   }
 }
 
