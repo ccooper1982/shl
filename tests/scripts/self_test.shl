@@ -36,6 +36,8 @@ for_each();
 strings();
 ternary();
 convert();
+regex();
+
 
 # tests
 
@@ -205,4 +207,10 @@ fn convert()
     assert(to_bool("1"));
     assert(!to_bool("false"));
     assert(!to_bool("0"));
+}
+
+fn regex()
+{
+    script := scripts_path + "/regex.shl";
+    assert(exec::success(exec(proc(shl, script))));
 }

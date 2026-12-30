@@ -36,6 +36,7 @@ static BinaryOperator get_binary_operator(const std::string_view op)
   if (op == "%")  return Op::Remainder;
   if (op == "==") return Op::Equal;
   if (op == "!=") return Op::NotEqual;
+  if (op == "=~") return Op::RegSearch;
   if (op == "<")  return Op::Less;
   if (op == ">")  return Op::Greater;
   if (op == "<=") return Op::LessEqual;

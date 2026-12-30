@@ -1,16 +1,17 @@
 # TODO
 
-# On going
+# Continuous
 - Compiler diagnostics: many of them omit useful contextual info
 
 
 # 0.2.0
-- Add operator `=~` for convenient regular expressions
-- Read script from stdin
-- Tidy: use RAII to ease resource management
-- Handle SIGPIPE
-- Introduce the GCC and Clang CI matrix
-- Calls to these functions do not handle errors:
+- [x] Add operator `=~` for convenient regular expression boolean search
+- [ ] Read script from stdin
+- [ ] Processes
+  - Use RAII to ease resource management
+  - Handle SIGPIPE
+- [ ] Introduce the GCC and Clang CI matrix
+- [ ] Calls to these functions do not handle errors:
 ```
 posix_spawn_file_actions_init(&actions);
 posix_spawn_file_actions_adddup2(...);
@@ -46,11 +47,6 @@ foo();
 - `for` loop with `range()`
 - `range(start: int, stop: int, step: int = 1) -> Range`
 ```
-for ([var_decl] in range(min, max))
-{
-  <NodeBlock>
-}
-
 for(i in range(0, 100)) {
 }
 
@@ -61,6 +57,29 @@ for (i in range(10, 0, -1)) {
 }
 
 for(i in range(0, array::size(foo_array))) {
+}
+```
+- Perhaps: `range(array: T[], start: int = 0, stop: int = array::size(array), step: int = 1) -> Range`
+```
+strs := ["a", "b", "c"];
+
+for(value in range(strs)) {
+ # "a", "b", "c"
+}
+
+for(i in range(strs, array::size(strs), 0, -1)) {  
+  # "c", "b", "a"
+}
+```
+- `range()` returns a `Range` object so it can be stored:
+```
+ranger := range(strs);
+
+if (descending) {
+  ranger = range(strs, array::size(strs), 0, -1));
+}
+
+for (val in ranger) {
 }
 ```
 
