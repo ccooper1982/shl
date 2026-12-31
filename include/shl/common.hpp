@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cctype>
-#include <expected>
 #include <filesystem>
 #include <string_view>
 #include <ranges>
@@ -11,7 +10,7 @@ namespace rg = std::ranges;
 namespace vw = std::views;
 
 
-// helper type for the visiting
+// helper type for visiting
 template<class... Ts>
 struct overloads : Ts... { using Ts::operator()...; };
 

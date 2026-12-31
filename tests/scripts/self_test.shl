@@ -37,7 +37,7 @@ strings();
 ternary();
 convert();
 regex();
-
+script_stdin();
 
 # tests
 
@@ -213,4 +213,24 @@ fn regex()
 {
     script := scripts_path + "/regex.shl";
     assert(exec::success(exec(proc(shl, script))));
+}
+
+fn script_stdin()
+{
+    src_simple := "println(123);";
+
+    result := exec(src_simple, proc(shl, "-"), true);
+
+    assert(error_code() == 0, error_message());
+    assert(exec::success(result));
+    assert(exec::stdout(result) == "123");
+
+
+    src_loop := "i := 0; j := 5; while (i < 5) { ++i; --j; } println(j);";
+
+    result = exec(src_loop, proc(shl, "-"), true);
+
+    assert(error_code() == 0, error_message());
+    assert(exec::success(result));
+    assert(exec::stdout(result) == "0");
 }

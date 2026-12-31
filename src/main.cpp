@@ -5,9 +5,12 @@
 #include <shl/parser.hpp>
 #include <shl/semantics.hpp>
 
+#include <cstring>
 #include <exception>
 #include <filesystem>
 #include <iostream>
+#include <string_view>
+#include <sys/stat.h>
 #include <unistd.h>
 
 
@@ -33,11 +36,13 @@ static bool startup_valid(const int argc, char **& argv)
 
   if (argc < 2)
   {
-    std::cerr << "No input source file:\n";
+    std::cerr << "No input source file. To read from stdin use: " << argv[0] << " -\n";
     return false;
   }
 
-  if (const fs::path file = argv[1]; !fs::exists(file))
+  const bool is_stdin = std::string_view{argv[1]} == "-";
+
+  if (const fs::path file = argv[1]; !is_stdin && !fs::exists(file))
   {
     std::cerr << "File does not exist: " << file.string() << '\n';
     return false;
@@ -59,8 +64,7 @@ static std::vector<std::string> get_script_args (const std::span<char *> argv)
   return args;
 }
 
-// TODO
-//  - separate into libshl and shl executable
+
 int main (int argc, char ** argv)
 {
   if (!startup_valid(argc, argv)) {
@@ -69,7 +73,33 @@ int main (int argc, char ** argv)
 
   try
   {
-    script = parser.parse(fs::path{argv[1]});
+    if (std::string_view{argv[1]} == "-")
+    {
+      std::string source;
+      char buffer[4096];
+
+      while(true)
+      {
+        const auto n = ::read(STDIN_FILENO, buffer, sizeof(buffer));
+
+        if (n > 0) {
+          source.append(buffer, n);
+        }
+        else if (n == 0) {
+          break;
+        }
+        else if (errno != EINTR)
+        {
+          std::cerr << "Failed to read stdin: " << std::strerror(errno) << '\n';
+          return 1;
+        }
+      }
+
+      script = parser.parse(std::string_view{source});
+    }
+    else {
+      script = parser.parse(fs::path{argv[1]});
+    }
   }
   catch (const std::exception& ex)
   {
