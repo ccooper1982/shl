@@ -11,17 +11,17 @@
 
 
 # 0.2.0
-- [ ] Read script from stdin
+- [x] Read script from stdin
 - [ ] Introduce the GCC and Clang CI matrix
 - [ ] Processes
-  - Use RAII to ease resource management
-  - Handle SIGPIPE
-- [ ] Calls to these functions do not handle errors:
-```
-posix_spawn_file_actions_init(&actions);
-posix_spawn_file_actions_adddup2(...);
-posix_spawn_file_actions_addclose(...);
-```
+  - [ ] Use RAII to ease resource management
+  - [ ] Handle SIGPIPE
+  - [ ] Calls to these functions do not handle errors:
+  ```
+  posix_spawn_file_actions_init(&actions);
+  posix_spawn_file_actions_adddup2(...);
+  posix_spawn_file_actions_addclose(...);
+  ```
 
 
 # 0.3.0

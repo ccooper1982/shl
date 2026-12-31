@@ -20,6 +20,7 @@ nav:
 
   - Getting Started:
       - Installation: getting_started/install.md
+      - Running: getting_started/running.md
       - First Script: getting_started/first_script.md
 
   - Language Guide:

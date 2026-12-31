@@ -42,7 +42,7 @@ Download the latest version from [GitHub Releases](https://github.com/ccooper198
 
 shl can also be built from source using Meson and a compatible C++23 toolchain.
 
-See the [Installation Guide](https://ccooper1982.github.io/shl/getting_started/install/) for installation and build instructions.
+- [Install Guide](https://ccooper1982.github.io/shl/getting_started/install/)
 
 Once installed, run a script using:
 
@@ -50,18 +50,22 @@ Once installed, run a script using:
 shl example.shl
 ```
 
+- [Running Guide](https://ccooper1982.github.io/shl/getting_started/running/)
+
+
 # Build
 Building requires a C++ compiler with C++23 support and other tools.
 
-See [Build Guide](https://ccooper1982.github.io/shl/getting_started/install/#building-from-source).
+- [Build Guide](https://ccooper1982.github.io/shl/getting_started/install/#building-from-source)
 
 # Use of AI
 The development of `shl` is AI-assisted, not AI-driven.
 
 ChatGPT has been used throughout development to assist with:
 
-- Discussing language design, syntax and semantics
-- Reviewing implementation and architectural decisions
+- Tree-Sitter grammar
+- Discussing shl's design, syntax and semantics
+- Reviewing implementation and architectural decisions (i.e. code review)
 - Identifying potential bugs and edge cases
 - Generating test cases, example scripts and the documentation
 
