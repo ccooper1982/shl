@@ -11,7 +11,7 @@
 
 
 # 0.2.0
-- [ ] Read script from stdin
+- [x] Read script from stdin
 - [ ] Introduce the GCC and Clang CI matrix
 - [ ] Processes
   - [ ] Use RAII to ease resource management
