@@ -1,0 +1,40 @@
+
+i := 0;
+j := 0;
+
+while (i < 5)
+{
+    ++i;
+
+    if (i > 1) {
+        if (i < 4) {
+            continue;
+        }
+    }
+
+    ++j;
+}
+
+assert(i == 5);
+assert(j == 3);
+
+
+count := 0;
+outer := 0;
+
+for (i in [1, 2, 3])
+{
+    for (j in [1, 2, 3])
+    {
+        if (j == 2) {
+            continue;
+        }
+
+        ++count;
+    }
+
+    ++outer;
+}
+
+assert(count == 6);
+assert(outer == 3);
