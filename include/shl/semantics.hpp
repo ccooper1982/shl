@@ -203,6 +203,7 @@ private:
 
 private:
   SymbolTable m_symbol_table;
+  size_t m_loop_depth{};
 };
 
 

@@ -12,6 +12,8 @@
 
 # 0.2.0
 - [x] Read script from stdin
+- [x] Add `continue` 
+- [ ] Add `break`
 - [ ] Introduce the GCC and Clang CI matrix
 - [ ] Processes
   - [ ] Use RAII to ease resource management
@@ -92,6 +94,37 @@ for (val in ranger) {
 
 # Backlog
 
+## Switch
+
+- `case` expression only supporting literals
+- No implicit fallthrough
+- Reject duplicate case values
+- Mandatory braces around case bodies
+
+```
+value := get_value();
+switch (value)
+{
+case 0:
+case 1:
+  {
+    # block
+  }
+default:
+  {
+    # block
+  }
+}
+```
+
+## if
+- Allow initial expression, similar to C++
+```
+if (x := foo() ; x > 4) {
+
+}
+```
+
 ## Array
 - `array::contains_sorted()` - implemented with binary_search()
 
@@ -109,7 +142,7 @@ for (val in ranger) {
 - `time::format(timestamp: int, format: str) -> str`
 
 ## Associative Container
-- Implemented with `std::map`
+- Implement with `std::map`
 - Denoted with `{` and `}`
 
 ```

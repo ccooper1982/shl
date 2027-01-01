@@ -155,6 +155,7 @@ struct ExecutionResult
 
   VarValue value{std::monostate{}};
   bool returned{};
+  bool continued{};
 };
 
 class Executor
@@ -162,7 +163,7 @@ class Executor
 public:
   Executor(const SymbolTable& sym_table, RuntimeContext& rt_context);
 
-  #ifdef CPY_UNIT_TESTS
+  #ifdef SHL_UNIT_TESTS
     virtual ~Executor(){}
   #else
     ~Executor() = default;
@@ -188,7 +189,7 @@ private:
   // variables //
   Variable& get_variable (const VarName name);
 
-#ifdef CPY_UNIT_TESTS
+#ifdef SHL_UNIT_TESTS
   // this for the child class TestExecutor
   protected:
     virtual void push_stack (const NodeBlock& block, std::map<VarName, Variable> func_args = {});
@@ -209,7 +210,7 @@ private:
 };
 
 
-#ifdef CPY_UNIT_TESTS
+#ifdef SHL_UNIT_TESTS
 
 #include <algorithm>
 

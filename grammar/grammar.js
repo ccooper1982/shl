@@ -92,6 +92,7 @@ export default grammar({
             field("var_assign", $.var_assign),
             field("return", $.return),
             field("increment", $.increment_statement),
+            field("continue", $.continue_statement),
           ),
           ";"
         ),
@@ -118,6 +119,8 @@ export default grammar({
         optional(field("ref", $.ref_modifier)),
         field("expression", $.expression),
       ),
+
+    continue_statement: ($) => "continue",
 
     condition_if: ($) =>
       seq(

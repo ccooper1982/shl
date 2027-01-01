@@ -13,6 +13,7 @@ fn test_early_return() -> bool
 
 assert(test_early_return());
 
+
 # return from inside loop #
 fn loop_if() -> int
 {
@@ -64,6 +65,49 @@ fn factorial(n: int) -> int
 assert(factorial(0) == 1);
 assert(factorial(1) == 1);
 assert(factorial(5) == 120);
+
+
+# continue #
+i := 0;
+j := 0;
+
+while (i < 5)
+{
+    ++i;
+
+    if (i > 1) {
+        if (i < 4) {
+            continue;
+        }
+    }
+
+    ++j;
+}
+
+assert(i == 5);
+assert(j == 3);
+
+
+count := 0;
+outer := 0;
+
+for (i in [1, 2, 3])
+{
+    for (j in [1, 2, 3])
+    {
+        if (j == 2) {
+            continue;
+        }
+
+        ++count;
+    }
+
+    ++outer;
+}
+
+assert(count == 6);
+assert(outer == 3);
+
 
 # this lets the self_test confirm we reached the end.
 # using only the exit status doesn't prove we didn't exit prematurely, because

@@ -73,7 +73,7 @@ shl_tests = executable(
   ),
   include_directories: include_dirs,
   dependencies: [tree_sitter, fmt, gtest, gtest_main],
-  cpp_args: ['-DCPY_UNIT_TESTS'],
+  cpp_args: ['-DSHL_UNIT_TESTS'],
 )
 
 
