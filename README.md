@@ -42,7 +42,7 @@ Download the latest version from [GitHub Releases](https://github.com/ccooper198
 
 shl can also be built from source using Meson and a compatible C++23 toolchain.
 
-- [Install Guide](https://ccooper1982.github.io/shl/getting_started/install/)
+- [Installation and Running Guide](https://ccooper1982.github.io/shl/getting_started/install/)
 
 Once installed, run a script using:
 
@@ -50,11 +50,8 @@ Once installed, run a script using:
 shl example.shl
 ```
 
-- [Running Guide](https://ccooper1982.github.io/shl/getting_started/running/)
-
-
 # Build
-Building requires a C++ compiler with C++23 support and other tools.
+Building requires a C++ compiler with C++23 support.
 
 - [Build Guide](https://ccooper1982.github.io/shl/getting_started/install/#building-from-source)
 
@@ -74,5 +71,4 @@ The language design, architectural direction and implementation remain human-led
 AI is used as a collaborative development tool, not as a substitute for understanding the codebase.
 
 # License
-
 shl is licensed under the [MIT License](LICENSE).
