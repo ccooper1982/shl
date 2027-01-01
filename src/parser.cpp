@@ -352,6 +352,7 @@ NodePtr<AstNode> Parser::parse_statement (const TSNode& ts_statement)
   const auto loop_while = child_by_field_name(ts_statement, "loop_while");
   const auto increment = child_by_field_name(ts_statement, "increment");
   const auto loop_for_each = child_by_field_name(ts_statement, "loop_for_each");
+  const auto continue_ = child_by_field_name(ts_statement, "continue");
 
   NodePtr<AstNode> node;
 
@@ -381,6 +382,11 @@ NodePtr<AstNode> Parser::parse_statement (const TSNode& ts_statement)
   }
   else if(!ts_node_is_null(increment)) {
     node = parse_expression(increment);
+  }
+  else if(!ts_node_is_null(continue_))
+  {
+    node = make_node<Continue>();
+    set_source_region(continue_, *node);
   }
 
   return node;

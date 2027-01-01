@@ -93,11 +93,14 @@ ExecutionResult Executor::execute(const NodeBlock& block, std::map<VarName, Vari
       case NodeType::VariableAssign:
         execute(block, static_cast<const VariableAssign&>(*node));
         break;
+      case NodeType::Continue:
+        result.continued = true;
+        break;
       default:
         throw std::runtime_error{"Unexpected node type in block"};
     }
 
-    if (result.returned) {
+    if (result.returned || result.continued) {
       break;
     }
   }
@@ -110,7 +113,6 @@ ExecutionResult Executor::execute(const NodeBlock& block, std::map<VarName, Vari
 
 ExecutionResult Executor::execute (const NodeBlock& block, const LoopWhile& loop)
 {
-  // execute the loop's condition expression on each iteration
   ExecutionResult result;
 
   while (is_true(execute(block, *loop.expr)))
@@ -119,6 +121,8 @@ ExecutionResult Executor::execute (const NodeBlock& block, const LoopWhile& loop
       break;
     }
   }
+
+  result.continued = false;
 
   return result;
 }
@@ -371,17 +375,20 @@ ExecutionResult Executor::execute (const NodeBlock& block, const FunctionCall& c
 
       if (def.params[i].is_ref)
       {
+        // param is passed by reference
+
         //  a: int;
-        //  foo (ref a);
-        // we need to find `a`
+        //  foo (ref x);
+        // we need to find `a` so `x` acts on `a`
         const auto& var_ref = static_cast<const VariableUse&>(*call.args[i].expr);
         variable.set_ref_target(&get_variable(var_ref.name));
       }
       else
       {
-        // must copy arrays
+        // param is passed by value
         auto result = execute(block, *call.args[i].expr);
 
+        // must copy arrays otherwise we're passing the same shared_ptr
         if (std::holds_alternative<ShlArrayPtr>(result.value)) {
           variable.value() = copy_array(result.value);
         }

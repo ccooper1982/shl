@@ -51,6 +51,7 @@ enum class ErrorCode
   ConditionNotBool,
   StringLiteralEscapes,
   ReturnFromRoot,
+  ContinueInvalid,
   Unsupported,
   SyntaxError,
   OutOfRange,
@@ -461,5 +462,10 @@ namespace issue
     issues.add_error(std::format("Ternary expressions do not resolve to the same type: {} and {}", true_type, false_type),
       node.source,
       ErrorCode::ForEachIterable);
+  }
+
+  inline void continue_invalid(Issues& issues, const AstNode& node)
+  {
+    issues.add_error("continue only permitted in a loop", node.source, ErrorCode::ContinueInvalid);
   }
 }

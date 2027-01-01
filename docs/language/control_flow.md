@@ -2,7 +2,7 @@
 
 Control flow statements determine the order in which statements are executed.
 
-shl provides conditional statements, loops and return statements to control the execution of a script.
+shl provides conditional statements, loops, continue statements and return statements to control the execution of a script.
 
 ## Conditional statements
 
@@ -243,6 +243,101 @@ for (a in [1, 2, 3]) {
 }
 ```
 
+## Continue statements
+
+The `continue` statement skips the remaining statements in the current loop iteration and proceeds to the next iteration.
+
+It can be used within both `while` and `for` loops.
+
+### Continue in a while loop
+
+In a `while` loop, `continue` transfers control back to the loop condition.
+
+```shl
+i := 0;
+
+while (i < 5) {
+    ++i;
+
+    if (i == 2) {
+        continue;
+    }
+
+    println(i);
+}
+```
+
+Output:
+
+```text
+1
+3
+4
+5
+```
+
+!!! warning
+    Ensure that any counter or state required for the loop to terminate is updated before executing `continue`. Otherwise, the loop may run indefinitely.
+
+### Continue in a for loop
+
+In a `for` loop, `continue` skips to the next element of the array.
+
+```shl
+for (number in [1, 2, 3, 4, 5, 6]) {
+    if (number % 2 != 0) {
+        continue;
+    }
+
+    println(number);
+}
+```
+
+Output:
+
+```text
+2
+4
+6
+```
+
+### Nested control flow
+
+A `continue` statement applies to the innermost enclosing loop, regardless of how many conditional statements or blocks surround it.
+
+```shl
+for (a in [1, 2]) {
+    for (b in [1, 2, 3]) {
+        if (b == 2) {
+            continue;
+        }
+
+        println(a, ": ", b);
+    }
+}
+```
+
+Output:
+
+```text
+1: 1
+1: 3
+2: 1
+2: 3
+```
+
+Only the inner loop skips an iteration. The outer loop is unaffected.
+
+### Invalid usage
+
+A `continue` statement must appear within a loop in the current function or script. Using it outside a loop results in a semantic error.
+
+```shl
+if (true) {
+    continue; # Invalid: not within a loop.
+}
+```
+
 ## Return statements
 
 The `return` statement terminates execution of the current function, optionally returning a value to the caller.
@@ -314,4 +409,4 @@ The general syntax is:
 return expression if (condition);
 ```
 
-The condition is evaluated first. If it evaluates to `true`, the return expression
+The condition is evaluated first. If it evaluates to `true`, the return expression is evaluated and its value is returned. Otherwise, the return expression is not evaluated and execution continues with the next statement.

@@ -17,6 +17,7 @@ enum class NodeType
   VariableDecl,
   VariableAssign,
   ConditionIf,
+  Continue,
   LoopWhile,
   LoopForEach
 };

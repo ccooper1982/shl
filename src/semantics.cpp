@@ -47,6 +47,18 @@ void Semantics::process(Script& script)
   m_symbol_table.exit_scope();
 }
 
+/// A basic check, without implementing a control flow graph, to ensure functions return a value.
+/// This creates a warning rather than an error because the check is
+/// not completely determined.
+///
+/// Expressions are not evaluated at compile time, i.e.:
+//    fn foo1() -> int
+//    {
+//        while (true) {
+//          return 1;
+//        }
+//    }
+/// We don't know that this loop will always execute (similar for `if(true)`).
 void Semantics::process_function_return_paths(Context& ctx)
 {
   auto has_return = [this](const NodeBlock& block, const bool recurse)
@@ -65,22 +77,11 @@ void Semantics::process_function_return_paths(Context& ctx)
     if (ret_type == NativeType::Void || has_return(def.body, false))
       return;
 
-    // there is not a return statement at the function's root. So if/elseif/else must contain a return.
-    // Loops can also contain return, but we don't know if they will be executed, so we ignore them, but it means
-    // this is considered is a not returning:
-    // ```
-    //  fn foo1(a: int, b: int) -> int
-    //  {
-    //      while (true) {
-    //          return 1;
-    //      }
-    //  }
-    // ```
-
-    auto condition_nodes = def.body.nodes() | vw::filter([](const NodePtr<AstNode>& n){ return n->is_node_type(NodeType::ConditionIf); });
+    // TODO revisit this: it only visits If blocks, which may suffice, but review.
+    auto condition_nodes = vw::filter([](const NodePtr<AstNode>& n){ return n->is_node_type(NodeType::ConditionIf); });
 
     bool returns{};
-    for (const auto& node : condition_nodes)
+    for (const auto& node : def.body.nodes() | condition_nodes)
     {
       bool all_paths_return{};
 
@@ -143,7 +144,9 @@ void Semantics::process_loop_block(Context& ctx, const AstNode& parent, const Lo
 {
   m_symbol_table.enter_scope(&loop.body);
 
+  ++m_loop_depth;
   process_block(ctx, parent, loop.body, false);
+  --m_loop_depth;
 
   m_symbol_table.exit_scope();
 }
@@ -152,9 +155,14 @@ void Semantics::process_loop_block(Context& ctx, const AstNode& parent, const Lo
 {
   m_symbol_table.enter_scope(&loop.body);
 
+  // add the loop's iterable variable to symbol map:
+  //  for (name : ["a", "b"]) {}
+  // we're adding `name` to this block's symbol tree
   m_symbol_table.add_variable(loop.var_name, element_type, loop.source.start);
 
+  ++m_loop_depth;
   process_block(ctx, parent, loop.body, false);
+  --m_loop_depth;
 
   m_symbol_table.exit_scope();
 }
@@ -190,6 +198,14 @@ void Semantics::process_block(Context& ctx, const AstNode& parent, const NodeBlo
         case NodeType::Expression:
           handle_expression(ctx, parent, block, static_cast<const Expression&>(*node));
           break;
+        case NodeType::Continue:
+        {
+          if (m_loop_depth == 0)
+          {
+            issue::continue_invalid(ctx.issues, *node);
+          }
+          break;
+        }
         default:
           std::unreachable();
           break;
