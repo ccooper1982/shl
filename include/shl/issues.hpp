@@ -468,4 +468,9 @@ namespace issue
   {
     issues.add_error("continue only permitted in a loop", node.source, ErrorCode::ContinueInvalid);
   }
+
+  inline void break_invalid(Issues& issues, const AstNode& node)
+  {
+    issues.add_error("break only permitted in a loop", node.source, ErrorCode::ContinueInvalid);
+  }
 }

@@ -56,7 +56,8 @@ protected:
   Nodes m_nodes;
 };
 
-// continue //
+
+// continue and break //
 struct Continue : public AstNode
 {
   static constexpr NodeType Type = NodeType::Continue;
@@ -70,6 +71,18 @@ struct Continue : public AstNode
   }
 };
 
+struct Break : public AstNode
+{
+  static constexpr NodeType Type = NodeType::Break;
+
+  Break() : AstNode(Type)
+  {}
+
+  void dump (std::ostream& os, const uint8_t) const override
+  {
+    os << "break;";
+  }
+};
 
 // Conditions //
 
@@ -430,5 +443,6 @@ inline bool is_node_executable (const std::unique_ptr<AstNode>& node)
           node->node_type() == NodeType::ConditionIf ||
           node->node_type() == NodeType::LoopWhile ||
           node->node_type() == NodeType::LoopForEach ||
-          node->node_type() == NodeType::Continue;
+          node->node_type() == NodeType::Continue ||
+          node->node_type() == NodeType::Break;
 }

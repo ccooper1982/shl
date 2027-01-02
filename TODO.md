@@ -4,16 +4,10 @@
 - Compiler diagnostics: many of them omit useful contextual info
 
 
-# 0.1.1
-- [x] Fix handling of scalar and array in assigment and function arguments
-- [x] Add operator `=~` for convenient regular expression boolean search
-- [x] Not allowing user defined types, remove related code
-
-
 # 0.2.0
 - [x] Read script from stdin
 - [x] Add `continue` 
-- [ ] Add `break`
+- [x] Add `break`
 - [ ] Introduce the GCC and Clang CI matrix
 - [ ] Processes
   - [ ] Use RAII to ease resource management

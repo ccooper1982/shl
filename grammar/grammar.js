@@ -93,6 +93,7 @@ export default grammar({
             field("return", $.return),
             field("increment", $.increment_statement),
             field("continue", $.continue_statement),
+            field("break", $.break_statement),
           ),
           ";"
         ),
@@ -121,6 +122,7 @@ export default grammar({
       ),
 
     continue_statement: ($) => "continue",
+    break_statement: ($) => "break",
 
     condition_if: ($) =>
       seq(

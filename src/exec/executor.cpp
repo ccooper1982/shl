@@ -96,11 +96,14 @@ ExecutionResult Executor::execute(const NodeBlock& block, std::map<VarName, Vari
       case NodeType::Continue:
         result.continued = true;
         break;
+      case NodeType::Break:
+        result.broken = true;
+        break;
       default:
         throw std::runtime_error{"Unexpected node type in block"};
     }
 
-    if (result.returned || result.continued) {
+    if (result.returned || result.continued || result.broken) {
       break;
     }
   }
@@ -117,12 +120,13 @@ ExecutionResult Executor::execute (const NodeBlock& block, const LoopWhile& loop
 
   while (is_true(execute(block, *loop.expr)))
   {
-    if (result = execute(loop.body); result.returned) {
+    if (result = execute(loop.body); result.returned || result.broken) {
       break;
     }
   }
 
   result.continued = false;
+  result.broken = false;
 
   return result;
 }
@@ -132,16 +136,19 @@ ExecutionResult Executor::execute (const NodeBlock& block, const LoopForEach& lo
 {
   ExecutionResult result;
 
-  auto result_array = execute(block, *loop.iterable) ;
+  auto iterable_result = execute(block, *loop.iterable) ;
 
-  const auto array = std::get<std::shared_ptr<ShlArray>> (result_array.value);
+  const auto array = std::get<std::shared_ptr<ShlArray>> (iterable_result.value);
 
   for (const auto& item : array->items)
   {
-    if (result = execute(loop.body, {{loop.var_name, item}}); result.returned) {
+    if (result = execute(loop.body, {{loop.var_name, item}}); result.returned || result.broken) {
       break;
     }
   }
+
+  result.continued = false;
+  result.broken = false;
 
   return result;
 }

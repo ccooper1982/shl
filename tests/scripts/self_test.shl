@@ -25,6 +25,8 @@ core();
 assign();
 operators();
 control_flow();
+cf_break();
+cf_continue();
 ref();
 procs();
 sequence();
@@ -38,6 +40,8 @@ ternary();
 convert();
 regex();
 script_stdin();
+
+
 
 # tests
 
@@ -83,6 +87,18 @@ fn control_flow()
 
     assert(exec::success(result));
     assert(exec::stdout(result) == "CONTROL_FLOW_TESTS_PASSED");
+}
+
+fn cf_break()
+{
+    script := scripts_path + "/break.shl";
+    assert(exec::success(exec(proc(shl, script))));
+}
+
+fn cf_continue()
+{
+    script := scripts_path + "/continue.shl";
+    assert(exec::success(exec(proc(shl, script))));
 }
 
 fn ref()

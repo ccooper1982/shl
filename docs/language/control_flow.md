@@ -2,7 +2,7 @@
 
 Control flow statements determine the order in which statements are executed.
 
-shl provides conditional statements, loops, continue statements and return statements to control the execution of a script.
+shl provides conditional statements, loops, continue statements, break statements and return statements to control the execution of a script.
 
 ## Conditional statements
 
@@ -140,7 +140,7 @@ while (true) {
 }
 ```
 
-Unless execution is interrupted or otherwise terminated, the loop continues indefinitely.
+Unless execution is interrupted or otherwise terminated, the loop continues indefinitely. A `break` statement can be used to terminate the loop.
 
 ## For loops
 
@@ -338,6 +338,119 @@ if (true) {
 }
 ```
 
+## Break statements
+
+The `break` statement immediately terminates the innermost enclosing loop. Execution resumes with the first statement following that loop.
+
+Unlike `continue`, which skips the remainder of the current iteration, `break` prevents any further iterations of the loop.
+
+### Break in a while loop
+
+```shl
+i := 0;
+
+while (i < 10) {
+    i += 1;
+
+    if (i == 5) {
+        break;
+    }
+
+    println(i);
+}
+
+assert(i == 5);
+```
+
+Output:
+
+```text
+1
+2
+3
+4
+```
+
+When `break` is executed, the remaining statements in the loop body are skipped and the loop condition is not evaluated again.
+
+A `break` statement can also be used to terminate an unconditional loop:
+
+```shl
+i := 0;
+
+while (true) {
+    i += 1;
+
+    if (i == 5) {
+        break;
+    }
+}
+
+assert(i == 5);
+```
+
+### Break in a for loop
+
+A `break` statement terminates iteration over an array before all its elements have been visited.
+
+```shl
+for (number in [10, 20, 30, 40, 50]) {
+    if (number == 30) {
+        break;
+    }
+
+    println(number);
+}
+```
+
+Output:
+
+```text
+10
+20
+```
+
+### Nested control flow
+
+A `break` statement can appear within nested conditional statements inside a loop. It terminates the innermost enclosing loop regardless of how many conditional blocks surround it.
+
+When loops are nested, only the innermost enclosing loop is terminated.
+
+```shl
+for (a in [1, 2]) {
+    for (b in [1, 2, 3]) {
+        if (b == 3) {
+            break;
+        }
+
+        println(a, ": ", b);
+    }
+}
+```
+
+Output:
+
+```text
+1: 1
+1: 2
+2: 1
+2: 2
+```
+
+The outer loop continues normally after the inner loop terminates.
+
+### Invalid usage
+
+A `break` statement must appear within a loop in the current function or script. Using it outside a loop results in a semantic error.
+
+```shl
+if (true) {
+    break; # Invalid: not within a loop.
+}
+```
+
+A function cannot use `break` to terminate a loop belonging to its caller.
+
 ## Return statements
 
 The `return` statement terminates execution of the current function, optionally returning a value to the caller.
@@ -395,6 +508,10 @@ greet("Alice");
 
 shl provides a concise syntax for returning from a function when a condition is satisfied.
 
+Conditional returns can be used both with and without a return value.
+
+#### Returning a value
+
 ```shl
 fn absolute(value: int) -> int {
     return -value if (value < 0);
@@ -410,3 +527,36 @@ return expression if (condition);
 ```
 
 The condition is evaluated first. If it evaluates to `true`, the return expression is evaluated and its value is returned. Otherwise, the return expression is not evaluated and execution continues with the next statement.
+
+#### Returning without a value
+
+Functions that do not return a value can also use a conditional return to terminate execution early.
+
+```shl
+fn foo(value: int) {
+    return if (value < 0);
+
+    println("continue execution");
+}
+
+foo(-4);
+foo(4);
+```
+
+Output:
+
+```text
+continue execution
+```
+
+The general syntax is:
+
+```text
+return if (condition);
+```
+
+If the condition evaluates to `true`, execution of the current function terminates immediately. Otherwise, execution continues with the next statement.
+
+In both forms, the condition must evaluate to a `bool`.
+
+Conditional returns follow the same return type requirements as ordinary return statements.

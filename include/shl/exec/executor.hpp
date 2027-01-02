@@ -156,6 +156,7 @@ struct ExecutionResult
   VarValue value{std::monostate{}};
   bool returned{};
   bool continued{};
+  bool broken{}; // found `break;`
 };
 
 class Executor

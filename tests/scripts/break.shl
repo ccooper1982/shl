@@ -1,0 +1,86 @@
+
+i := 0;
+j := 0;
+outer := 0;
+inner := 0;
+count := 0;
+
+
+while (i < 10)
+{
+    ++i;
+
+    if (i == 5) {
+        break;
+    }
+}
+
+assert(i == 5);
+
+
+count = 0;
+
+for (number in [1, 2, 3, 4, 5])
+{
+    if (number == 3) {
+        break;
+    }
+
+    ++count;
+}
+
+assert(count == 2);
+
+
+i = 0;
+j = 0;
+
+while (i < 10)
+{
+    ++i;
+
+    if (i > 2)
+    {
+        if (i == 5) {
+            break;
+        }
+    }
+
+    ++j;
+}
+
+assert(i == 5);
+assert(j == 4);
+
+
+
+for (i in [1, 2, 3])
+{
+    for (j in [1, 2, 3])
+    {
+        if (j == 2) {
+            break;
+        }
+
+        ++inner;
+    }
+
+    ++outer;
+}
+
+assert(outer == 3);
+assert(inner == 3);
+
+
+i = 0;
+
+while (true)
+{
+    ++i;
+
+    if (i == 5) {
+        break;
+    }
+}
+
+assert(i == 5);

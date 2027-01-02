@@ -200,9 +200,15 @@ void Semantics::process_block(Context& ctx, const AstNode& parent, const NodeBlo
           break;
         case NodeType::Continue:
         {
-          if (m_loop_depth == 0)
-          {
+          if (m_loop_depth == 0) {
             issue::continue_invalid(ctx.issues, *node);
+          }
+          break;
+        }
+        case NodeType::Break:
+        {
+          if (m_loop_depth == 0) {
+            issue::break_invalid(ctx.issues, *node);
           }
           break;
         }
